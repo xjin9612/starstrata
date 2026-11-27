@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
-from playwright.sync_api import Locator, Page, Route, expect
+from playwright.sync_api import FloatRect, Locator, Page, Route, expect
 
 from tests.e2e.conftest import (
     COLLECTED_AT,
@@ -61,6 +61,10 @@ def _card(page: Page, name: str) -> Locator:
 def _loaded(page: Page) -> None:
     expect(page.locator("#view h2").first).to_be_attached()
     page.wait_for_load_state("networkidle")
+
+
+# 等兩個畫格：rAF 與 IntersectionObserver 的回呼都在繪製前執行，之後再斷言「沒有發生」的事。
+_TWO_FRAMES = "new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))"
 
 
 def _with_run(**run: Any) -> Any:
@@ -229,7 +233,7 @@ def test_report_reader(page: Page, base_url: str) -> None:
 
     report.locator('a[href="#/repo/hot/rocket"]').click()
     expect(page.locator("h2")).to_contain_text("hot/rocket")
-    page.locator("[data-back]").click()
+    page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/reports/weekly/2026-W47")
 
 
@@ -473,7 +477,7 @@ def test_tracked_back_restores_sort_and_shown(page: Page, base_url: str) -> None
     expect(page.locator(".card")).to_have_count(36)
     page.locator(".card .name a", has_text="late/single").click()
     expect(page.locator("h2")).to_contain_text("late/single")
-    page.locator("[data-back]").click()
+    page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
     expect(page.locator(".card")).to_have_count(36)
 
@@ -532,7 +536,7 @@ def test_back_restores_filter(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending?lang=python")
     page.locator(".card .name a", has_text="o/steady").click()
     expect(page.locator("h2")).to_contain_text("o/steady")
-    page.locator("[data-back]").click()
+    page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/trending?lang=python")
     expect(page.locator('#filters [data-lang="python"]')).to_have_attribute("aria-pressed", "true")
 
@@ -550,7 +554,7 @@ def test_back_and_forward_restore_scroll_focus_and_range(page: Page, base_url: s
     page.locator('[data-range="30"]').click()
     expect(page.locator('[data-range="30"]')).to_have_attribute("aria-pressed", "true")
 
-    page.locator("[data-back]").click()
+    page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/tracked")
     page.wait_for_function("y => window.scrollY === y", arg=scroll_y)
     expect(page.locator(f'#view .card .name a[href="{href}"]')).to_be_focused()
@@ -559,6 +563,89 @@ def test_back_and_forward_restore_scroll_focus_and_range(page: Page, base_url: s
     page.go_forward()
     expect(page.locator('[data-range="30"]')).to_have_attribute("aria-pressed", "true")
     expect(page.locator('[data-range="all"]')).to_have_attribute("aria-pressed", "false")
+
+
+def _box(page: Page, selector: str) -> FloatRect:
+    box = page.locator(selector).bounding_box()
+    assert box is not None
+    return box
+
+
+def _open_repo_from_trending(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/trending")
+    page.locator(".card .name a", has_text="hot/rocket").click()
+    _loaded(page)
+
+
+def test_repo_mini_bar_appears_after_name_scrolls_out(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    _open_repo_from_trending(page, base_url)
+    mini = page.locator("#view .d-mini")
+    expect(mini).to_be_hidden()
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    expect(mini).to_be_visible()
+    subnav = _box(page, "#subnav")
+    assert _box(page, "#view .d-mini")["y"] == pytest.approx(subnav["y"] + subnav["height"], abs=1)
+    expect(mini.locator(".d-mini-title")).to_have_text("hot/rocket")
+    page.evaluate("window.scrollTo(0, 0)")
+    expect(mini).to_be_hidden()
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    mini.locator("[data-back]").click()
+    expect(page).to_have_url(f"{base_url}#/trending")
+
+
+def test_scroll_padding_leaves_room_for_mini_bar(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    _loaded(page)
+    padding = page.evaluate(
+        "parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)"
+    )
+    # 分頁列 + 精簡列（--mini-h 56px）+ 8px 間距
+    assert padding == pytest.approx(_box(page, "#subnav")["height"] + 56 + 8, abs=1)
+
+
+def test_repo_mini_bar_is_not_shown_on_mobile(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 360, "height": 600})
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    _loaded(page)
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.evaluate(_TWO_FRAMES)
+    expect(page.locator("#view .d-mini")).to_be_hidden()
+
+
+@pytest.mark.parametrize("width", [768, 1024])
+def test_long_repo_name_wraps_at_top_and_scrolling_does_not_jump(
+    page: Page, base_url: str, patch_json: Patch, width: int
+) -> None:
+    name = "o/" + "very-long-repository-name-" * 3
+    patch_json("repos/hot/rocket", lambda det: det | {"full_name": name})
+    page.set_viewport_size({"width": width, "height": 600})
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    _loaded(page)
+    h2 = page.locator("#view .d-head h2")
+    assert _box(page, "#view .d-head h2")["height"] > 36
+    assert h2.evaluate("el => el.scrollWidth <= el.clientWidth")
+    expect(page.locator("#view .d-badges .btn")).to_be_in_viewport(ratio=1)
+    # 精簡列出現與消失時不能改變版面，否則捲動錨定會讓捲動位置跳動。
+    jumps = page.evaluate(
+        """async () => {
+          const raf = () => new Promise(r => requestAnimationFrame(r));
+          const down = [...Array(60).keys()].map(i => i * 8);
+          const bad = [];
+          for (const y of down.concat([...down].reverse())) {
+            window.scrollTo(0, y); await raf(); await raf();
+            if (Math.round(window.scrollY) !== y) bad.push([y, window.scrollY]);
+          }
+          return bad;
+        }"""
+    )
+    assert jumps == []
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    title = page.locator("#view .d-mini-title")
+    expect(title).to_be_visible()
+    assert title.evaluate("el => el.scrollWidth > el.clientWidth")
+    assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
 
 
 def test_theme_persists_after_reload(page: Page, base_url: str) -> None:

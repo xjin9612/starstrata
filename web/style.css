@@ -15,7 +15,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius-md: 10px; --radius-sm: 6px; --radius-pill: 999px;
-  --content-max: 2560px; --page-pad: clamp(16px, 2.5vw, 48px);
+  --content-max: 2560px; --page-pad: clamp(16px, 2.5vw, 48px); --mini-h: 56px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -272,10 +272,11 @@ table.data { width: 100%; border-collapse: collapse; }
 .added { color: var(--accent); font-weight: 700; }
 
 .back { margin: 20px 0 12px; }
-.d-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: start; }
 .d-head h2 { margin: 0; font-size: 28px; line-height: 36px; overflow-wrap: anywhere; }
-.d-head h2 .own { font-weight: 400; color: var(--muted); }
+.d-head h2 .own, .d-mini-title .own { font-weight: 400; color: var(--muted); }
 .d-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.d-mini { display: none; }
+.d-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: start; }
 .state { font-size: 14px; line-height: 22px; padding: 0 10px; border-radius: var(--radius-pill); font-weight: 600; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
 .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .state.active { background: var(--accent-soft); color: var(--ink); }
@@ -353,9 +354,15 @@ table.data { width: 100%; border-collapse: collapse; }
 
 
 @media (min-width: 721px) {
-  /* 桌面：篩選列接在分頁列下方一起吸頂 */
+  /* 桌面：篩選列接在分頁列下方一起吸頂；repo 詳細頁的精簡列固定在分頁列下方，不佔版面 */
   .filters { position: sticky; top: var(--tabs-h, 49px); z-index: 14; }
   .filters.is-stuck { border-bottom-color: var(--border); }
+  .d-mini { position: fixed; top: var(--tabs-h, 49px); left: 0; right: 0; z-index: 13; padding-inline: var(--page-pad); background: var(--bg); border-bottom: 1px solid var(--border); }
+  .d-mini:not([hidden]) { display: block; }
+  .d-mini-in { max-width: calc(var(--content-max) - 2 * var(--page-pad)); height: var(--mini-h); margin-inline: auto; display: flex; align-items: center; gap: 16px; }
+  .d-mini-back { flex: 0 1 auto; max-width: 45%; height: 36px; }
+  .d-mini-back > span, .d-mini-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .d-mini-title { flex: 1 1 auto; font-size: 18px; font-weight: 600; }
 }
 @media (max-width: 1100px) {
   /* 桌面窄寬度：搜尋框可縮小，頁首的更新時間交給數字列顯示 */

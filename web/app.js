@@ -510,14 +510,15 @@ const RANGES = { '30': 30, '90': 90, '365': 365, all: Infinity };
 const SRC_LABEL = { b: 'chart.backfill', s: 'chart.measured', i: 'chart.estimated' };
 let detailSeries = null;
 
-function backHtml(fallbackHref = '#/trending', fallbackLabel = t('repo.toTrending')) {
+// cls：頁面上的返回按鈕用 back；repo 詳細頁精簡列裡的那一份用 d-mini-back，兩者行為相同
+function backHtml(fallbackHref = '#/trending', fallbackLabel = t('repo.toTrending'), cls = 'back') {
   const from = history.state?.from;
   if (from) {
     const label = from.label;
     const sep = LOCALE === 'en' || /^[A-Za-z0-9]/.test(label) ? ' ' : '';
-    return `<button type="button" class="btn back" data-back>${ICON.back}${esc(t('repo.back', { sep, label }))}</button>`;
+    return `<button type="button" class="btn ${cls}" data-back>${ICON.back}<span>${esc(t('repo.back', { sep, label }))}</span></button>`;
   }
-  return `<a class="btn back" href="${fallbackHref}">${ICON.back}${fallbackLabel}</a>`;
+  return `<a class="btn ${cls}" href="${fallbackHref}">${ICON.back}<span>${fallbackLabel}</span></a>`;
 }
 
 async function viewRepo(route) {
@@ -584,6 +585,7 @@ async function viewRepo(route) {
     : `<div class="chart-empty" style="height:120px">${t('hist.none')}</div>`);
 
   return `${backHtml()}
+    <div class="d-mini" hidden><div class="d-mini-in">${backHtml(undefined, undefined, 'd-mini-back')}<span class="d-mini-title">${nameHtml(full)}</span></div></div>
     <div class="d-head">
       <h2 tabindex="-1">${nameHtml(full)}</h2>
       <div class="d-badges">
@@ -867,11 +869,17 @@ function measureSticky() {
   const subH = $('#subnav').offsetHeight;
   const filters = $('#filters');
   const desktop = matchMedia('(min-width: 721px)').matches;
-  document.documentElement.style.setProperty('--tabs-h', subH + 'px');
-  document.documentElement.style.setProperty('--sticky-h', (subH + (filters && desktop ? filters.offsetHeight : 0) + 8) + 'px');
+  const root = document.documentElement;
+  // repo 詳細頁的精簡列是 fixed，不佔版面；捲動定位仍要讓出它的高度
+  const miniH = $('#view .d-mini') && desktop ? parseFloat(getComputedStyle(root).getPropertyValue('--mini-h')) : 0;
+  root.style.setProperty('--tabs-h', subH + 'px');
+  root.style.setProperty('--sticky-h', (subH + (filters && desktop ? filters.offsetHeight : 0) + miniH + 8) + 'px');
   updateStuck();
 }
 function updateStuck() {
+  // repo 詳細頁：名稱捲到分頁列底下之後才顯示精簡列
+  const mini = $('#view .d-mini');
+  if (mini) mini.hidden = $('#view .d-head h2').getBoundingClientRect().bottom > $('#subnav').getBoundingClientRect().bottom;
   const f = $('#filters');
   if (!f) return;
   const top = parseFloat(getComputedStyle(f).top) || 0;
