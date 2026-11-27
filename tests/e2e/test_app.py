@@ -369,6 +369,43 @@ def test_search_ranks_name_prefix_before_owner_match(
     expect(names).to_have_text(["hot/rocket", "rocketeer/tools"])
 
 
+def _failing_search_index(page: Page) -> None:
+    """第一次讀取 search-index 時連線失敗，之後照常回應。"""
+    failed: list[bool] = []
+
+    def handle(route: Route) -> None:
+        if failed:
+            route.fallback()
+        else:
+            failed.append(True)
+            route.abort()
+
+    page.route("**/data/search-index.json", handle)
+
+
+@pytest.mark.parametrize("key", ["Enter", " "])
+def test_search_retry_with_keyboard(page: Page, base_url: str, key: str) -> None:
+    _failing_search_index(page)
+    page.goto(base_url)
+    page.locator("#q").fill("rocket")
+    retry = page.locator("#qRetry")
+    expect(retry).to_be_visible()
+    page.locator("#q").press("Tab")
+    expect(retry).to_be_focused()
+    page.keyboard.press(key)
+    expect(page.locator("#qList .dd-item .dd-name").first).to_have_text("hot/rocket")
+    expect(page.locator("#q")).to_be_focused()
+
+
+def test_search_retry_with_mouse_keeps_focus_in_search_box(page: Page, base_url: str) -> None:
+    _failing_search_index(page)
+    page.goto(base_url)
+    page.locator("#q").fill("rocket")
+    page.locator("#qRetry").click()
+    expect(page.locator("#qList .dd-item .dd-name").first).to_have_text("hot/rocket")
+    expect(page.locator("#q")).to_be_focused()
+
+
 def test_search_without_results(page: Page, base_url: str) -> None:
     page.goto(base_url)
     page.locator("#q").fill("zzz-none")

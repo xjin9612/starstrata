@@ -1091,7 +1091,10 @@ q.addEventListener('keydown', e => {
 panel.addEventListener('mousedown', e => {
   const li = e.target.closest('.dd-item');
   if (li) { e.preventDefault(); openRepo(li.dataset.full); return; }
-  if (e.target.closest('#qRetry')) { e.preventDefault(); idx.basic.state = 'idle'; loadBasic(); updateSearch(); }
+  if (e.target.closest('#qRetry')) e.preventDefault(); // 焦點留在搜尋框
+});
+panel.addEventListener('click', e => {
+  if (e.target.closest('#qRetry')) { idx.basic.state = 'idle'; q.focus(); loadBasic(); updateSearch(); }
 });
 listEl.addEventListener('mousemove', e => { const li = e.target.closest('.dd-item'); if (li) { active = [...listEl.children].indexOf(li); syncActive(); } });
 document.addEventListener('mousedown', e => { if (!e.target.closest('.search')) closeSearch(); });
