@@ -163,7 +163,12 @@ def test_stale_and_partial_notice(page: Page, base_url: str, patch_json: Patch) 
     expect(notice).to_contain_text("有 3 個 repo 在 2026-11-24 沒有收集到數字。")
 
 
+def _scroll_to_list_end(page: Page) -> None:
+    page.locator("#listMore").scroll_into_view_if_needed()
+
+
 def test_new_shows_search_only_and_more(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
     page.goto(f"{base_url}#/new")
     search_only = _card(page, "s/new-00")
     expect(search_only.locator(".per.src")).to_have_text("來自 Search，沒有今日 Trending 數字")
@@ -171,9 +176,9 @@ def test_new_shows_search_only_and_more(page: Page, base_url: str) -> None:
 
     total = SEARCH_ONLY_NEW + 1
     expect(page.locator(".card")).to_have_count(24)
-    page.locator("#moreNew").click()
+    _scroll_to_list_end(page)
     expect(page.locator(".card")).to_have_count(total)
-    expect(page.locator(".all-shown")).to_have_text(f"已顯示全部 {total} 筆")
+    expect(page.locator("#listMore")).to_have_text(f"已顯示全部 {total} 筆")
     trending_only = _card(page, "late/single")
     expect(trending_only.locator(".delta")).to_have_text("—")
     expect(trending_only.locator(".per.src")).to_have_count(0)
@@ -417,6 +422,7 @@ def test_search_without_results(page: Page, base_url: str) -> None:
 
 
 def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
     page.goto(f"{base_url}#/trending")
     page.locator('.kpi-link[href="#/tracked"]').click()
     expect(page).to_have_url(f"{base_url}#/tracked")
@@ -424,9 +430,132 @@ def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
     expect(page.locator(".view-head.compact p")).to_have_text("全部語言・共 36 個・依今日新增排序")
     assert _cards(page)[:4] == ["hot/rocket", "late/burst", "o/steady", "o/typed"]
     expect(page.locator(".card")).to_have_count(24)
-    page.locator("#moreTracked").click()
+    expect(page.locator("#listMore .list-status")).to_have_text("已顯示 24 / 36 筆")
+    expect(page.locator("#moreBtn")).to_have_text("顯示更多（還有 12 筆）")
+    _scroll_to_list_end(page)
     expect(page.locator(".card")).to_have_count(36)
-    expect(page.locator(".all-shown")).to_have_text("已顯示全部 36 筆")
+    expect(page.locator("#listMore")).to_have_text("已顯示全部 36 筆")
+    expect(page.locator("#live")).to_have_text("已顯示全部 36 筆")
+
+
+def test_list_loads_more_without_moving_keyboard_focus(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    expect(page.locator(".card")).to_have_count(24)
+    last = page.locator(".card .name a").nth(23)
+    href = last.get_attribute("href")
+    last.focus()
+    expect(page.locator(".card")).to_have_count(36)
+    assert page.evaluate("document.activeElement.getAttribute('href')") == href
+
+
+def test_list_keeps_loading_while_its_end_stays_in_view(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    def more_items(data: Any) -> Any:
+        extra = [it | {"full_name": f"extra/r{i:02}"} for i, it in enumerate(data["items"])]
+        return data | {"items": data["items"] + extra + extra[:8]}
+
+    patch_json("tracked", more_items)
+    page.set_viewport_size({"width": 1440, "height": 2400})
+    page.goto(f"{base_url}#/tracked")
+    # 第一次判定接上第 2 批；接上後清單底部仍在範圍內時要再接，否則停在 48 筆。
+    page.wait_for_function("document.querySelectorAll('.card').length > 48")
+    page.wait_for_function(
+        "document.querySelectorAll('.card').length === 80"
+        " || document.querySelector('#listMore').getBoundingClientRect().top > innerHeight + 400"
+    )
+    assert page.evaluate("window.scrollY") == 0
+
+
+def test_list_loads_with_button_without_intersection_observer(page: Page, base_url: str) -> None:
+    page.add_init_script("delete window.IntersectionObserver")
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    _scroll_to_list_end(page)
+    expect(page.locator(".card")).to_have_count(24)
+    page.locator("#moreBtn").click()
+    expect(page.locator(".card")).to_have_count(36)
+    expect(page.locator("#listMore")).to_have_text("已顯示全部 36 筆")
+
+
+def test_auto_loading_waits_while_more_button_has_focus(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    button = page.locator("#moreBtn")
+    button.focus()
+    page.evaluate(_TWO_FRAMES)
+    expect(button).to_be_focused()
+    expect(page.locator(".card")).to_have_count(24)
+    page.keyboard.press("Enter")
+    expect(page.locator(".card")).to_have_count(36)
+    expect(page.locator(".card .name a").nth(24)).to_be_focused()
+
+
+def test_more_button_moves_focus_to_first_new_card(page: Page, base_url: str) -> None:
+    page.add_init_script("delete window.IntersectionObserver")
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    page.locator("#moreBtn").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator(".card")).to_have_count(36)
+    expect(page.locator(".card .name a").nth(24)).to_be_focused()
+    expect(page.locator("#live")).to_have_text("已顯示全部 36 筆")
+
+
+def test_auto_loading_stops_at_cap_so_footer_is_reachable(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    def many(data: Any) -> Any:
+        extra = [
+            it | {"full_name": f"extra/r{k}-{i:02}"}
+            for k in range(4)
+            for i, it in enumerate(data["items"])
+        ]
+        return data | {"items": data["items"] + extra}
+
+    patch_json("tracked", many)
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    cards = page.locator(".card")
+    for expected in (48, 72, 96):
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        expect(cards).to_have_count(expected)
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.evaluate(_TWO_FRAMES)
+    expect(cards).to_have_count(96)
+    expect(page.locator(".foot")).to_be_in_viewport()
+    expect(page.locator("#moreBtn")).to_have_text("顯示更多（還有 84 筆）")
+    page.locator("#moreBtn").click()
+    expect(page.locator(".card")).to_have_count(120)
+
+
+def test_cards_loaded_by_scrolling_are_recorded_as_seen(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    names = _cards(page)
+    _scroll_to_list_end(page)
+    expect(page.locator(".card")).to_have_count(36)
+    later = _cards(page)[24:]
+    seen = page.evaluate("Object.keys(JSON.parse(localStorage.getItem('starstrata-seen')))")
+    assert set(names + later) <= set(seen)
+
+
+def test_filter_change_resets_loaded_count(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    _scroll_to_list_end(page)
+    expect(page.locator(".card")).to_have_count(36)
+    page.evaluate("window.scrollTo(0, 0)")
+    page.locator('#filters [data-sort="total"]').click()
+    expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
+    expect(page.locator(".card")).to_have_count(24)
 
 
 @pytest.mark.parametrize(
@@ -472,13 +601,19 @@ def test_tracked_sort_and_filter(page: Page, base_url: str) -> None:
 
 
 def test_tracked_back_restores_sort_and_shown(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
     page.goto(f"{base_url}#/tracked?sort=total")
-    page.locator("#moreTracked").click()
+    _loaded(page)
+    _scroll_to_list_end(page)
     expect(page.locator(".card")).to_have_count(36)
-    page.locator(".card .name a", has_text="late/single").click()
-    expect(page.locator("h2")).to_contain_text("late/single")
+    # 第 2 批的卡片：返回時要先畫出同樣的筆數，焦點才回得來。
+    link = page.locator(".card .name a").nth(30)
+    href = link.get_attribute("href")
+    link.click()
+    expect(page.locator("#view h2")).to_be_focused()
     page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
+    expect(page.locator(f'#view .card .name a[href="{href}"]')).to_be_focused()
     expect(page.locator(".card")).to_have_count(36)
 
 

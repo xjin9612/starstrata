@@ -3,7 +3,8 @@
  * 資料格式見 docs/DEVELOPMENT.md「Dashboard」；介面文字在 i18n.js。 */
 
 const DATA_BASE = 'data/';
-const PAGE_SIZE = 24;          // 新上榜與追蹤清單每次多顯示的筆數
+const PAGE_SIZE = 24;          // 新上榜與追蹤清單一開始與每次多顯示的筆數
+const AUTO_LOAD_MAX = PAGE_SIZE * 4; // 捲到底自動載入到這個筆數為止，之後只用按鈕，頁尾才捲得到
 const SKELETON_DELAY = 150;    // 載入超過這個毫秒數才顯示骨架，避免閃爍
 const STALE_HOURS = 36;        // collected_at（收集完成時間）距今超過這個時數就提示資料過期；GitHub 排程常延後數小時（實測 7.5 小時），提示條只表示流程停擺
 const SEEN_MAX = 5000;         // 「上次造訪後新出現」最多記住的 repo 數
@@ -82,7 +83,7 @@ const ICON = {
   dark: '<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>'
 };
 
-// 每筆歷史紀錄的 history.state 存 { id, from }；捲動位置、已展開筆數、點過的連結、
+// 每筆歷史紀錄的 history.state 存 { id, from }；捲動位置、已載入筆數、點過的連結、
 // 圖表期間存在 entryStore[id]，並寫進 sessionStorage，重新整理也能還原。
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const STORE_KEY = 'starstrata-entries';
@@ -379,16 +380,57 @@ async function viewTrending(route, meta) {
     ${body}`;
 }
 
+// 清單資料放在 route.more，render 完成後由 watchMore 接上後續批次
+function moreListHtml(route, meta, items, key, card, label) {
+  const shown = items.slice(0, entry()[key] || PAGE_SIZE);
+  recordSeenLater(route, shown, meta);
+  route.more = { items, key, card, date: meta.data_date || '' };
+  return `<ol class="grid" aria-label="${label}">${shown.map(card).join('')}</ol>
+    <div class="list-more" id="listMore">${listMoreHtml(shown.length, items.length)}</div>`;
+}
+const listMoreHtml = (shown, total) => shown < total
+  ? `<p class="list-status">${esc(t('list.progress', { shown: fmt(shown), n: fmt(total) }))}</p><button type="button" class="btn" id="moreBtn">${esc(t('list.more', { n: fmt(total - shown) }))}</button>`
+  : `<p class="list-status">${esc(t('list.allShown', { n: fmt(total) }))}</p>`;
+
+// 新的卡片接在清單後面，不重繪已顯示的卡片，鍵盤焦點與捲動位置不受影響。
+// 按鈕給螢幕閱讀器與鍵盤使用：瀏覽模式移動閱讀位置時不一定捲動頁面，自動載入不一定會觸發。
+let moreIO = null;
+let loadMore = null;
+function watchMore(more) {
+  const list = $('#view ol.grid'), box = $('#listMore');
+  if (!list || !box) return;
+  loadMore = () => {
+    const from = list.children.length;
+    if (from >= more.items.length) return false;
+    const batch = more.items.slice(from, from + PAGE_SIZE);
+    list.insertAdjacentHTML('beforeend', batch.map(more.card).join(''));
+    const shown = from + batch.length;
+    entry()[more.key] = shown;
+    recordSeen(batch.map(i => i.full_name), more.date);
+    box.innerHTML = listMoreHtml(shown, more.items.length);
+    $('#live').textContent = box.querySelector('.list-status').textContent;
+    return true;
+  };
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(records => {
+    // 焦點在按鈕上時不自動載入：載完最後一批會移除按鈕，焦點會掉回 body
+    if (!records.some(r => r.isIntersecting) || document.activeElement?.id === 'moreBtn') return;
+    if (list.children.length >= AUTO_LOAD_MAX || !loadMore()) { io.disconnect(); return; }
+    // 接上後清單下方的區塊仍在範圍內時不會再觸發，重新觀察以取得新的初始判定
+    io.unobserve(box);
+    io.observe(box);
+  }, { rootMargin: '0px 0px 400px 0px' });
+  moreIO = io;
+  io.observe(box);
+}
+
 async function viewNew(route, meta) {
   const head = `<div class="view-head"><h2 tabindex="-1">${t('new.title')}</h2><p>${t('new.desc')}</p></div>`;
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), t('new.day1'));
   const all = (await getData('new')).items;
   if (!all.length) return head + emptyHtml('quiet', t('new.none'), t('new.noneText'), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`);
-  const shown = all.slice(0, entry().newShown || PAGE_SIZE);
-  recordSeenLater(route, shown, meta);
-  const rest = all.length - shown.length;
-  return head + `<ol class="grid" aria-label="${t('new.list')}">${shown.map(it => cardHtml(it, { unit: t('unit.daily'), created: true, showNew: false, markSeen: true, nullLabel: it.from_search ? t('card.fromSearch') : '' })).join('')}</ol>
-    ${rest > 0 ? `<div class="more"><button type="button" class="btn" id="moreNew">${esc(t('new.more', { n: fmt(rest) }))}</button></div>` : `<p class="all-shown">${esc(t('new.allShown', { n: fmt(all.length) }))}</p>`}`;
+  const card = it => cardHtml(it, { unit: t('unit.daily'), created: true, showNew: false, markSeen: true, nullLabel: it.from_search ? t('card.fromSearch') : '' });
+  return head + moreListHtml(route, meta, all, 'newShown', card, t('new.list'));
 }
 
 const TRACKED_ORDER = {
@@ -411,11 +453,8 @@ async function viewTracked(route, meta) {
     + filtersHtml(route, langs, null, TRACKED_SORTS)
     + `<div class="view-head compact"><p>${esc(t('tracked.summary', { lang: lname, n: fmt(list.length) }) + t('tracked.by.' + route.sort))}</p></div>`;
   if (!list.length) return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
-  const shown = list.slice(0, entry().trackedShown || PAGE_SIZE);
-  recordSeenLater(route, shown, meta);
-  const rest = list.length - shown.length;
-  return head + `<ol class="grid" aria-label="${t('tracked.list')}">${shown.map(it => cardHtml(it, { unit: t('unit.daily'), firstSeen: route.sort === 'recent', markSeen: true })).join('')}</ol>
-    ${rest > 0 ? `<div class="more"><button type="button" class="btn" id="moreTracked">${esc(t('new.more', { n: fmt(rest) }))}</button></div>` : `<p class="all-shown">${esc(t('new.allShown', { n: fmt(list.length) }))}</p>`}`;
+  const card = it => cardHtml(it, { unit: t('unit.daily'), firstSeen: route.sort === 'recent', markSeen: true });
+  return head + moreListHtml(route, meta, list, 'trackedShown', card, t('tracked.list'));
 }
 
 async function viewDaily(route, meta) {
@@ -796,6 +835,8 @@ async function render(mode = 'update') {
   currentRoute = route;
   detailSeries = null;
   chartRO.disconnect();
+  moreIO?.disconnect();
+  moreIO = null;
   const view = $('#view');
   document.title = (route.name === 'repo' ? route.full : route.name === 'report' ? routeLabel(route) : t('route.' + route.name)) + t('title.suffix');
   renderTabs(route, META);
@@ -845,6 +886,7 @@ async function render(mode = 'update') {
   }
   measureSticky();
   afterPaint(mode, route, false);
+  if (route.more) watchMore(route.more);
 }
 
 // restore 模式在骨架階段不捲動、不移焦點，內容到了才還原捲動與焦點。
@@ -938,15 +980,14 @@ document.addEventListener('click', e => {
     const kind = b.dataset.rkind;
     history.replaceState(history.state, '', '#/reports' + (kind === 'all' ? '' : '?kind=' + kind));
     render('update').then(() => $(`[data-rkind="${kind}"]`)?.focus({ preventScroll: true }));
+  } else if (b.id === 'moreBtn') {
+    const first = $('#view ol.grid').children.length;
+    loadMore();
+    $('#view ol.grid').children[first]?.querySelector('.name a')?.focus();
   } else if (b.dataset.range) {
     entry().range = b.dataset.range;
     document.querySelectorAll('[data-range]').forEach(x => x.setAttribute('aria-pressed', x.dataset.range === b.dataset.range));
     drawCharts();
-  } else if (b.id === 'moreNew' || b.id === 'moreTracked') {
-    const before = document.querySelectorAll('#view .card').length;
-    const key = b.id === 'moreNew' ? 'newShown' : 'trackedShown';
-    entry()[key] = (entry()[key] || PAGE_SIZE) + PAGE_SIZE;
-    render('update').then(() => document.querySelectorAll('#view .card .name a')[before]?.focus());
   } else if (b.hasAttribute('data-back')) {
     history.back();
   } else if (b.hasAttribute('data-retry')) {
