@@ -15,7 +15,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --radius-md: 10px; --radius-sm: 6px; --radius-pill: 999px;
-  --content-max: 2560px; --page-pad: clamp(16px, 2.5vw, 48px); --mini-h: 56px;
+  --content-max: 1680px; --page-pad: clamp(16px, 2.5vw, 48px); --mini-h: 56px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -213,7 +213,7 @@ button { font: inherit; color: inherit; }
 .rp-head h2 { margin: 0; font-size: 28px; line-height: 36px; }
 .rp-meta { margin: 6px 0 16px; display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 14px; }
 .rp-meta a { color: var(--ink); font-weight: 600; }
-.report { max-width: 100ch; }
+.rp-page { max-width: 100ch; margin: 0 auto; }
 .report h3 { font-size: 20px; line-height: 28px; margin: 28px 0 10px; }
 .report h4 { font-size: 17px; line-height: 24px; margin: 20px 0 6px; }
 .report p, .report ul { margin: 0 0 10px; }

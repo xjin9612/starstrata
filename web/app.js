@@ -495,14 +495,14 @@ async function viewReport(route) {
       ${older ? `<a class="btn" href="${reportHref(older)}">${ICON.back}${esc(t('reports.older', { period: older.period }))}</a>` : '<span></span>'}
       ${newer ? `<a class="btn" href="${reportHref(newer)}">${esc(t('reports.newer', { period: newer.period }))}<span class="rot">${ICON.back}</span></a>` : ''}
     </nav>` : '';
-  return `${backHtml('#/reports', t('reports.toList'))}
+  return `<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
     <div class="rp-head">
       <h2 tabindex="-1">${esc(t('reports.title.' + rp.kind, { period: rp.period }))}</h2>
       <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(rp.end)}</span>
         ${rp.url ? `<a href="${esc(rp.url)}" target="_blank" rel="noopener noreferrer">${t('reports.source')} ↗<span class="sr">${t('newTab')}</span></a>` : ''}</p>
     </div>
     <div class="report"${rp.lang ? ` lang="${esc(rp.lang)}"` : ''}>${rp.html}</div>
-    ${nav}`;
+    ${nav}</div>`;
 }
 
 const RANGES = { '30': 30, '90': 90, '365': 365, all: Infinity };

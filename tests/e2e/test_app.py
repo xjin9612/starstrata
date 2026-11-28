@@ -683,6 +683,32 @@ def test_report_body_keeps_its_own_language(page: Page, base_url_en: str) -> Non
     expect(page.locator(".report")).to_have_attribute("lang", "zh-Hant")
 
 
+def test_content_width_is_capped_on_wide_screens(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 2560, "height": 900})
+    page.goto(f"{base_url}#/trending")
+    _loaded(page)
+    assert _box(page, "header")["width"] == 2560
+    for selector in [".hdr-in", "#main", ".foot-in"]:
+        box = _box(page, selector)
+        assert box["width"] == 1680
+        assert box["x"] == pytest.approx((2560 - 1680) / 2, abs=1)
+    columns = page.evaluate(
+        "getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length"
+    )
+    assert columns == 5
+
+
+@pytest.mark.parametrize("width", [1440, 2560])
+def test_report_reader_is_centered_in_content(page: Page, base_url: str, width: int) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    expect(page.locator(".report")).to_be_visible()
+    main, reader = _box(page, "#main"), _box(page, ".rp-page")
+    assert reader["width"] < main["width"] - 200
+    assert reader["x"] + reader["width"] / 2 == pytest.approx(main["x"] + main["width"] / 2, abs=1)
+    assert _box(page, ".rp-page .back")["x"] == pytest.approx(reader["x"], abs=1)
+
+
 @pytest.mark.parametrize("width", [360, 768, 1440, 2560])
 @pytest.mark.parametrize("route", ROUTES)
 def test_no_horizontal_scroll(page: Page, base_url: str, width: int, route: str) -> None:
