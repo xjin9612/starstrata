@@ -442,6 +442,42 @@ def test_search_without_results(page: Page, base_url: str) -> None:
     expect(page.locator("#qPanel")).to_contain_text("找不到符合「zzz-none」的 repo")
 
 
+def test_tabs_and_kpis_share_the_same_order(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/tracked")
+    tabs = page.locator("#tabs a.tab")
+    expect(tabs).to_have_count(6)
+    assert [a.get_attribute("href") for a in tabs.all()] == [
+        "#/trending",
+        "#/alerts",
+        "#/new",
+        "#/daily",
+        "#/tracked",
+        "#/reports",
+    ]
+    expect(page.locator('#tabs a[href="#/tracked"]')).to_have_attribute("aria-current", "page")
+    expect(page.locator(".kpi dt")).to_have_text(
+        ["資料日期", "今日爆紅", "今日新上榜", "追蹤中 repo"]
+    )
+    assert [a.get_attribute("href") for a in page.locator(".kpi-link").all()] == [
+        "#/alerts",
+        "#/new",
+        "#/tracked",
+    ]
+
+
+def test_loading_kpis_use_the_same_order(page: Page, base_url: str) -> None:
+    held: list[Route] = []
+    page.route("**/data/meta.json", lambda route: held.append(route))
+    page.goto(base_url)
+    expect(page.locator(".kpi dt")).to_have_text(
+        ["資料日期", "今日爆紅", "今日新上榜", "追蹤中 repo"]
+    )
+    expect(page.locator(".kpi .sk")).to_have_count(4)
+    page.unroute("**/data/meta.json")
+    held[0].fallback()
+    expect(page.locator(".kpi .sk")).to_have_count(0)
+
+
 def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
     page.set_viewport_size({"width": 1440, "height": 600})
     page.goto(f"{base_url}#/trending")

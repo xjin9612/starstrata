@@ -414,13 +414,14 @@ JSON 檔：
 |---|---|
 | `#/trending?lang=<key>&period=<period>&sort=stars` | Trending，篩選與排序寫在網址，預設值不寫 |
 | `#/new`、`#/daily`、`#/alerts` | 新上榜、日增排行、爆紅警示。數字列的「今日新上榜」「今日爆紅」也連到 `#/new`、`#/alerts`，首日不連結 |
-| `#/tracked?lang=<key>&sort=total\|recent` | 追蹤中的 repo，由數字列的「追蹤中 repo」進入，不在分頁列。排序預設依今日新增，預設值不寫 |
+| `#/tracked?lang=<key>&sort=total\|recent` | 追蹤中的 repo，排序預設依今日新增，預設值不寫 |
 | `#/reports?kind=weekly\|monthly` | 報告列表 |
 | `#/reports/<kind>/<period>` | 報告閱讀 |
 | `#/repo/<owner>/<name>` | repo 詳細頁 |
 
 規則：
 
+- 分頁列依序是 Trending、爆紅警示、新上榜、日增排行、追蹤中、報告：先放今天的變化，再放全部 repo，最後是報告。數字列依序是資料日期、今日爆紅、今日新上榜、追蹤中 repo，與分頁同序；後三格連到對應的分頁，首日只有「追蹤中 repo」是連結。
 - 介面文字只寫在 `i18n.js`，程式用 `t(key, vars)` 取用。兩種語言的 key 與變數必須相同，新增文字時兩種語言一起補。`tests/test_i18n.py` 檢查 key 一致、`app.js` 用到的 key 都存在；以「字面前綴 + 變數」組成的 key，要在測試的 `_dynamic_keys` 列出變數的所有值。e2e 測試檢查英文介面沒有中文。
 - 介面語言取自 `site_page` 寫入的 `<html lang>`。千分位一律用 `en-US`；圖表刻度縮寫 `zh-TW` 用「萬」，`en` 用 k、M；日期寫 `YYYY-MM-DD`，時間依 `meta.timezone` 換算。
 - 插入 HTML 的資料一律先經過 `esc()` 跳脫，作者短評也一樣。報告的 `html` 已由 `report_html` 跳脫，直接插入。

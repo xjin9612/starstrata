@@ -201,7 +201,7 @@ function renderHeaderAndNotice(meta) {
 }
 
 function renderKpis(meta) {
-  const labels = ['kpi.date', 'kpi.tracked', 'kpi.new', 'kpi.hot'];
+  const labels = ['kpi.date', 'kpi.hot', 'kpi.new', 'kpi.tracked'];
   if (meta === undefined) {
     $('#kpis').innerHTML = labels.map(k => `<div class="kpi"><dt>${t(k)}</dt><dd><span class="sk h24 w50"></span><span class="sr">${t('kpi.loading')}</span></dd></div>`).join('');
     return;
@@ -214,17 +214,18 @@ function renderKpis(meta) {
   const fd = `<dd class="none">${t('kpi.firstDay')}</dd>`;
   $('#kpis').innerHTML = `
     <div class="kpi"><dt>${t('kpi.date')}</dt><dd class="mono">${esc(meta.data_date || '—')}${meta.collected_at ? `<small class="kpi-upd">${esc(t('kpi.updated', { time: fmtTime(meta.collected_at, meta.timezone || 'Asia/Taipei') }))}</small>` : ''}</dd></div>
-    <div class="kpi"><dt>${t('kpi.tracked')}</dt><dd><a class="kpi-link" href="#/tracked">${fmt(meta.tracked_count)}<span class="sr">${t('kpi.trackedLink')}</span></a></dd></div>
+    <div class="kpi"><dt>${t('kpi.hot')}</dt>${first ? fd : `<dd class="${hot ? 'hot' : ''}"><a class="kpi-link" href="#/alerts">${hot ? '▲ ' : ''}${fmt(hot)}<span class="sr">${t('kpi.hotLink')}</span></a></dd>`}</div>
     <div class="kpi"><dt>${t('kpi.new')}</dt>${first ? fd : `<dd class="acc"><a class="kpi-link" href="#/new">${fmt(meta.new_count)}<span class="sr">${t('kpi.newLink')}</span></a></dd>`}</div>
-    <div class="kpi"><dt>${t('kpi.hot')}</dt>${first ? fd : `<dd class="${hot ? 'hot' : ''}"><a class="kpi-link" href="#/alerts">${hot ? '▲ ' : ''}${fmt(hot)}<span class="sr">${t('kpi.hotLink')}</span></a></dd>`}</div>`;
+    <div class="kpi"><dt>${t('kpi.tracked')}</dt><dd><a class="kpi-link" href="#/tracked">${fmt(meta.tracked_count)}<span class="sr">${t('kpi.trackedLink')}</span></a></dd></div>`;
 }
 
 function renderTabs(route, meta) {
   const items = [
     ['trending', ''],
+    ['alerts', meta && meta.hot_count ? `<span class="badge hot">${fmt(meta.hot_count)}<span class="sr">${t('badge.alerts')}</span></span>` : ''],
     ['new', meta && !meta.is_first_day && meta.new_count ? `<span class="badge">${fmt(meta.new_count)}<span class="sr">${t('badge.items')}</span></span>` : ''],
     ['daily', ''],
-    ['alerts', meta && meta.hot_count ? `<span class="badge hot">${fmt(meta.hot_count)}<span class="sr">${t('badge.alerts')}</span></span>` : ''],
+    ['tracked', ''],
     ['reports', meta && meta.reports_new ? `<span class="badge">${t('reports.newBadge')}<span class="sr">${esc(t('reports.newSr', { n: meta.reports_new }))}</span></span>` : '']
   ];
   $('#tabs').innerHTML = items.map(([k, extra]) =>
