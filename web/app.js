@@ -301,7 +301,7 @@ function cardHtml(it, opts = {}) {
     ${opts.firstSeen && it.first_seen ? `<div class="created">${esc(t('card.firstSeen', { date: it.first_seen }))}</div>` : ''}
     <div class="nums">${it.period_stars == null
       ? (opts.nullLabel ? `<span class="per src">${opts.nullLabel}</span>` : `<span class="delta">—</span><span class="per">${opts.unit}</span>`)
-      : `<span class="delta">${signed(it.period_stars)}</span><span class="per">${opts.unit}</span>`}${sparkHtml(it.spark)}</div>
+      : `<span class="delta${it.period_stars < 0 ? ' neg' : ''}">${signed(it.period_stars)}</span><span class="per">${opts.unit}</span>`}${sparkHtml(it.spark)}</div>
     ${desc}${ai}
   </article></li>`;
 }
@@ -581,7 +581,7 @@ async function viewRepo(route) {
   const none = `<dd class="none">${t('tile.none')}</dd>`;
   const statTile = (label, n) => {
     const v = series ? sumLast(series, n, end) : null;
-    return `<div class="kpi"><dt>${t(label)}</dt>${v === null ? none : `<dd class="acc">${signed(v)}${tileNote(n) ? `<small>${tileNote(n)}</small>` : ''}</dd>`}</div>`;
+    return `<div class="kpi"><dt>${t(label)}</dt>${v === null ? none : `<dd class="${v < 0 ? 'neg' : 'acc'}">${signed(v)}${tileNote(n) ? `<small>${tileNote(n)}</small>` : ''}</dd>`}</div>`;
   };
   const days = new Set((det.trending || []).map(r => r[0])).size;
   const ghUrl = 'https://github.com/' + full.split('/').map(encodeURIComponent).join('/');

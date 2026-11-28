@@ -281,6 +281,8 @@ def test_repo_with_fewer_stars_shows_negative_gains(
     expect(page.locator("h2")).to_contain_text("o/gappy")
     assert _kpi(page, "近 7 日新增") == "-28含推算"
     assert _kpi(page, "近 30 日新增") == "-32含推算"
+    tile = page.locator(".kpi", has=page.locator("dt", has_text="近 7 日新增")).locator("dd")
+    expect(tile).to_have_class("neg")
     chart = page.locator("#chartDaily")
     zero = float(chart.locator("line.zero").get_attribute("y1") or "nan")
     bars = chart.locator("svg > rect")
@@ -476,6 +478,37 @@ def test_loading_kpis_use_the_same_order(page: Page, base_url: str) -> None:
     page.unroute("**/data/meta.json")
     held[0].fallback()
     expect(page.locator(".kpi .sk")).to_have_count(0)
+
+
+def test_negative_gains_are_not_accent_colored(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    def shrink(data: Any) -> Any:
+        items = [
+            it | {"period_stars": -7} if it["full_name"] == "o/typed" else it
+            for it in data["items"]
+        ]
+        return data | {"items": items}
+
+    patch_json("tracked", shrink)
+    page.goto(f"{base_url}#/tracked")
+    first = _card(page, "o/typed").locator(".delta")
+    second = _card(page, "o/steady").locator(".delta")
+    expect(first).to_have_text("-7")
+    expect(first).to_have_class(re.compile(r"\bneg\b"))
+    expect(second).not_to_have_class(re.compile(r"\bneg\b"))
+    muted = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--muted')")
+    color = first.evaluate("el => getComputedStyle(el).color")
+    accent = second.evaluate("el => getComputedStyle(el).color")
+    assert color != accent
+    probe = page.evaluate(
+        "c => { const d = document.createElement('i'); d.style.color = c; document.body.append(d);"
+        " const v = getComputedStyle(d).color; d.remove(); return v; }",
+        muted.strip(),
+    )
+    assert color == probe
+    unit = _card(page, "o/typed").locator(".per").evaluate("el => getComputedStyle(el).color")
+    assert unit == probe
 
 
 def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
