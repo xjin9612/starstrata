@@ -39,6 +39,16 @@ def test_multiplier_boundary() -> None:
     assert alerts.evaluate(CFG, DAY, _series(100, 100, 100, 199)) is None
 
 
+def test_star_loss_is_never_an_alert() -> None:
+    assert alerts.evaluate(CFG, DAY, _series(10, 10, 10, -500)) is None
+
+
+def test_baseline_with_star_loss_keeps_negative_average() -> None:
+    # 基準期間 star 減少時平均為負，倍數門檻必定通過，只看最低日增。
+    assert alerts.evaluate(CFG, DAY, _series(-300, 0, 0, 100)) == (100, -100.0)
+    assert alerts.evaluate(CFG, DAY, _series(-300, 0, 0, 99)) is None
+
+
 def test_insufficient_baseline_uses_minimum_only() -> None:
     assert alerts.evaluate(CFG, DAY, _series(500, 100)) == (100, None)
 

@@ -39,6 +39,12 @@ def test_series_uses_backfill_before_first_snapshot() -> None:
     assert daily == [["2026-11-01", 5, "b"], ["2026-11-02", 3, "b"], ["2026-11-04", 5, "s"]]
 
 
+def test_series_keeps_star_loss_between_snapshots() -> None:
+    points, daily = repo_series(snapshots=[("2026-11-01", 100), ("2026-11-02", 90)], backfill=[])
+    assert points == [["2026-11-01", 100, "s"], ["2026-11-02", 90, "s"]]
+    assert daily == [["2026-11-02", -10, "s"]]
+
+
 def test_series_without_backfill_or_snapshots() -> None:
     assert repo_series([], []) == ([], [])
     assert repo_series([], [("2026-11-01", 2)]) == (

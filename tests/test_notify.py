@@ -179,10 +179,18 @@ def test_trending_is_ordered_by_gain(cfg: Config, tmp_path: Path) -> None:
     assert "o/r2" not in sent[0].text
 
 
-def test_top_gainers_exclude_flat_repos(cfg: Config, tmp_path: Path) -> None:
+def test_top_gainers_exclude_flat_and_shrinking_repos(cfg: Config, tmp_path: Path) -> None:
     data = tmp_path / "data"
-    write_day(data, day(1), repos=[repo("R_up", 10, full_name="o/up"), repo("R_flat", 10)])
-    write_day(data, day(2), repos=[repo("R_up", 11, full_name="o/up"), repo("R_flat", 10)])
+    write_day(
+        data,
+        day(1),
+        repos=[repo("R_up", 10, full_name="o/up"), repo("R_flat", 10), repo("R_down", 50)],
+    )
+    write_day(
+        data,
+        day(2),
+        repos=[repo("R_up", 11, full_name="o/up"), repo("R_flat", 10), repo("R_down", 20)],
+    )
     sync(tmp_path / "db.sqlite", cfg, data)
     conn = db.connect(tmp_path / "db.sqlite")
     try:

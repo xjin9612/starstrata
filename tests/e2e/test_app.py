@@ -320,6 +320,27 @@ def test_repo_not_found(page: Page, base_url: str, failed_requests: list[str]) -
     failed_requests.clear()
 
 
+def test_spark_with_star_loss_stays_inside_its_box(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    def shrink(data: Any) -> Any:
+        items = [it | {"spark": [5, -40, 3, None, -2, 10, -15]} for it in data["items"]]
+        return data | {"items": items}
+
+    patch_json("tracked", shrink)
+    page.goto(f"{base_url}#/tracked")
+    spark = page.locator(".card svg.spark").first
+    expect(spark).to_be_visible()
+    ys = page.evaluate(
+        """el => [...el.querySelectorAll('path, circle')].flatMap(n => n.tagName === 'circle'
+            ? [+n.getAttribute('cy')]
+            : [...n.getAttribute('d').matchAll(/[ML][\\d.]+,(-?[\\d.]+)/g)].map(m => +m[1]))""",
+        spark.element_handle(),
+    )
+    assert ys and all(0 <= y <= 22 for y in ys)
+    expect(page.locator(".card .sr", has_text="近 7 日共新增 -39 star").first).to_be_attached()
+
+
 def test_cards_show_translation_note_and_spark(page: Page, base_url: str) -> None:
     page.goto(base_url)
     steady = _card(page, "o/steady")
