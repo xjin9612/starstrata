@@ -6,7 +6,7 @@ const DATA_BASE = 'data/';
 const PAGE_SIZE = 24;          // 新上榜與追蹤清單一開始與每次多顯示的筆數
 const AUTO_LOAD_MAX = PAGE_SIZE * 4; // 捲到底自動載入到這個筆數為止，之後只用按鈕，頁尾才捲得到
 const SKELETON_DELAY = 150;    // 載入超過這個毫秒數才顯示骨架，避免閃爍
-const STALE_HOURS = 36;        // collected_at（收集完成時間）距今超過這個時數就提示資料過期；GitHub 排程常延後數小時（實測 7.5 小時），提示條只表示流程停擺
+const STALE_HOURS = 36;        // collected_at（收集完成時間）距今超過這個時數就提示資料過期；門檻要高於 24 小時加上排程延後，理由見 docs/DEVELOPMENT.md
 const SEEN_MAX = 5000;         // 「上次造訪後新出現」最多記住的 repo 數
 
 // 語言由 site_page.py 依 i18n.locale 寫入的 <html lang> 決定
