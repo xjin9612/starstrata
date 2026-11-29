@@ -12,7 +12,7 @@ uv sync
 
 `uv sync` 依 `uv.lock` 建立 `.venv`，安裝執行與開發用的相依套件，以及 starstrata 本身。
 
-提交前四項檢查都要通過，與 CI 相同：
+每個 commit 前四項檢查都要通過，與 CI 相同：
 
 ```sh
 uv run ruff check .
@@ -21,10 +21,11 @@ uv run mypy
 uv run pytest
 ```
 
-改了 `web/` 或 `site.py` 時，另外跑瀏覽器測試。第一次執行前先下載 Chromium：
+改了 `web/` 或 `site.py` 時另外跑瀏覽器測試。開發期間只跑和改動相關的測試函式（`-k` 篩選），push 前再跑一次整套。整套約 1.5 分鐘，佔用大量 CPU 與記憶體。第一次執行前先下載 Chromium：
 
 ```sh
 uv run playwright install chromium
+uv run pytest -m e2e -k <測試名稱的關鍵字>
 uv run pytest -m e2e
 ```
 
