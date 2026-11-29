@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from starstrata.config import Config, I18nConfig, load_config
+from starstrata.config import Config, I18nConfig, SiblingConfig, load_config
 from starstrata.site_page import detect_repo, fill_index
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -19,6 +19,12 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <footer>
+  <!-- site:starcore-link -->
+  <a class="core" href="__STARCORE_URL__">starcore</a>
+  <!-- /site:starcore-link -->
+  <!-- site:starfault-link -->
+  <a class="fault" href="__STARFAULT_URL__">starfault</a>
+  <!-- /site:starfault-link -->
   <!-- site:repo-link -->
   <a href="__REPO_URL__">__REPO_NAME__</a>
   <!-- /site:repo-link -->
@@ -34,10 +40,19 @@ def cfg() -> Config:
 
 
 def _with(
-    cfg: Config, *, locale: str = "zh-TW", site_url: str = "https://u.github.io/s/"
+    cfg: Config,
+    *,
+    locale: str = "zh-TW",
+    site_url: str = "https://u.github.io/s/",
+    starcore: str = "https://u.github.io/core/",
+    starfault: str = "https://u.github.io/fault/",
 ) -> Config:
     return replace(
-        cfg, i18n=I18nConfig(locale=locale), notify=replace(cfg.notify, site_url=site_url)
+        cfg,
+        i18n=I18nConfig(locale=locale),
+        notify=replace(cfg.notify, site_url=site_url),
+        starcore=SiblingConfig(url=starcore),
+        starfault=SiblingConfig(url=starfault),
     )
 
 
@@ -47,15 +62,30 @@ def test_fill_index_with_site_url_and_repo(cfg: Config) -> None:
     assert '<meta property="og:url" content="https://u.github.io/s/">' in page
     assert '<meta property="og:image" content="https://u.github.io/s/social-preview.png">' in page
     assert '<a href="https://github.com/o/r">o/r</a>' in page
-    assert "site:" not in page and "__REPO" not in page
+    assert '<a class="core" href="https://u.github.io/core/">starcore</a>' in page
+    assert '<a class="fault" href="https://u.github.io/fault/">starfault</a>' in page
+    assert "site:" not in page and "__" not in page
 
 
 def test_fill_index_english_without_site_url_or_repo(cfg: Config) -> None:
-    page = fill_index(PAGE, _with(cfg, locale="en", site_url=""), None)
+    page = fill_index(PAGE, _with(cfg, locale="en", site_url="", starcore="", starfault=""), None)
     assert '<html lang="en">' in page
     assert 'name="description" content="starstrata collects GitHub trends' in page
     assert "og:url" not in page and "og:image" not in page
     assert "<a " not in page and "site:" not in page
+
+
+@pytest.mark.parametrize(("starcore", "starfault"), [("https://c/", ""), ("", "https://f/")])
+def test_sibling_links_are_removed_one_by_one(cfg: Config, starcore: str, starfault: str) -> None:
+    page = fill_index(PAGE, _with(cfg, starcore=starcore, starfault=starfault), "o/r")
+    assert ('class="core"' in page) == bool(starcore)
+    assert ('class="fault"' in page) == bool(starfault)
+    assert "site:" not in page and "__" not in page
+
+
+def test_sibling_url_is_escaped(cfg: Config) -> None:
+    page = fill_index(PAGE, _with(cfg, starcore='https://c/"&/'), None)
+    assert 'href="https://c/&quot;&amp;/"' in page
 
 
 def test_site_url_without_trailing_slash(cfg: Config) -> None:

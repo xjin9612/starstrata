@@ -14,6 +14,8 @@ from tests.e2e.conftest import (
     GITHUB_REPO,
     SEARCH_ONLY_NEW,
     SITE_URL,
+    STARCORE_URL,
+    STARFAULT_URL,
     Patch,
     store_seen,
 )
@@ -25,7 +27,7 @@ COLLECTED = datetime.fromisoformat(COLLECTED_AT)
 _UI_TEXT_JS = """() => {
   const c = document.body.cloneNode(true);
   c.querySelectorAll('.desc,.pop,.d-desc,.note-box,.dd-snip,.topics,.name,.dd-name,td.repo,'
-    + '.report,.rp-tops,.gh-link span:not(.sr)').forEach(e => e.remove());
+    + '.report,.rp-tops,.foot-src span:not(.sr)').forEach(e => e.remove());
   const attrs = [...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(e =>
     ["aria-label", "title", "placeholder"].map(a => e.getAttribute(a)).join(" "));
   return c.innerText + ' ' + attrs.join(' ') + ' ' + document.title;
@@ -890,9 +892,20 @@ def test_page_meta_and_footer(page: Page, base_url: str) -> None:
     expect(page.locator('meta[property="og:image"]')).to_have_attribute(
         "content", f"{SITE_URL}social-preview.png"
     )
-    link = page.locator(".gh-link")
+    link = page.locator(".foot-src")
     expect(link).to_have_attribute("href", f"https://github.com/{GITHUB_REPO}")
     expect(link).to_contain_text(GITHUB_REPO)
+    expect(page.locator(".fam-name")).to_have_text("地層觀測站")
+    buttons = page.locator(".fam-links .fam-btn")
+    expect(buttons).to_have_text(
+        ["starstrata 每日趨勢", "starcore 項目收藏（另開分頁）", "starfault CVE 警示（另開分頁）"]
+    )
+    current = buttons.nth(0)
+    expect(current).to_have_attribute("aria-current", "page")
+    assert current.evaluate("el => el.tagName") == "SPAN"
+    for i, url in ((1, STARCORE_URL), (2, STARFAULT_URL)):
+        expect(buttons.nth(i)).to_have_attribute("href", url)
+        expect(buttons.nth(i)).to_have_attribute("target", "_blank")
 
 
 @pytest.mark.parametrize("route", ROUTES)

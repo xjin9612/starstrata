@@ -34,6 +34,8 @@ LAST_DAY = date(2026, 11, 24)
 SEARCH_ONLY_NEW = 30
 GITHUB_REPO = "me/site"
 SITE_URL = "https://me.example/site/"
+STARCORE_URL = "https://me.example/core/"
+STARFAULT_URL = "https://me.example/fault/"
 # 最後一天的收集完成時間（台北 07:38）。
 COLLECTED_AT = "2026-11-23T23:38:00+00:00"
 NOW = datetime.fromisoformat(COLLECTED_AT) + timedelta(hours=2)
@@ -136,6 +138,9 @@ def _config(locale: str) -> str:
     for key, value in [("site_url", SITE_URL), ("locale", locale), ("target", "zh-TW")]:
         text, count = re.subn(rf"(?m)^{key} = .*$", f'{key} = "{value}"', text)
         assert count == 1, key
+    for section, url in [("starcore", STARCORE_URL), ("starfault", STARFAULT_URL)]:
+        text, count = re.subn(rf"(?ms)(^\[{section}\]\n.*?^url = ).*?$", rf'\g<1>"{url}"', text)
+        assert count == 1, section
     return text
 
 

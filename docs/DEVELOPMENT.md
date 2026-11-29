@@ -92,7 +92,7 @@ uv run python scripts/screenshot.py
 | `site` | 從 SQLite 產生 dashboard |
 | `report_html` | 把報告 Markdown 轉成 dashboard 用的 HTML |
 | `notes` | 讀取並驗證作者短評 `notes.toml` |
-| `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤與 GitHub 連結 |
+| `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結與 GitHub 連結 |
 | `cli` | 命令列入口 |
 
 dashboard 前端放在 `web/`，是純 HTML/JS/CSS，不經過建置。
@@ -347,6 +347,7 @@ Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 
 - `<html lang>`：`i18n.locale` 為 `zh-TW` 時填 `zh-Hant`，`en` 時填 `en`。
 - `<!-- site:meta -->`：依 `i18n.locale` 的說明、Open Graph 與 Twitter card 標籤。`og:url`、`og:image` 用 `notify.site_url` 組成絕對網址；`site_url` 是空字串時不輸出這兩個。
 - `<!-- site:repo-link -->` 到 `<!-- /site:repo-link -->`：頁尾的 GitHub 連結，`__REPO_URL__`、`__REPO_NAME__` 換成實際值。repo 依序取 `GITHUB_REPOSITORY` 環境變數與 git 的 `origin` remote；都取不到時移除整段。
+- `<!-- site:starcore-link -->` 到 `<!-- /site:starcore-link -->`、`<!-- site:starfault-link -->` 到 `<!-- /site:starfault-link -->`：頁尾家族導覽裡的 starcore、starfault 連結，`__STARCORE_URL__`、`__STARFAULT_URL__` 換成 `starcore.url`、`starfault.url`；空字串時移除整段。
 
 JSON 檔：
 
@@ -459,6 +460,8 @@ JSON 檔：
 - 內容最寬 1680 px（`--content-max`），寬螢幕時置中、左右留白；頁首與頁尾的底色仍然滿版。卡片格線用 `repeat(auto-fill, minmax(300px, 1fr))`，1440 px 排 4 欄，1680 px 以上排 5 欄，手機排 1 欄。
 - 資料型頁面（列表、repo 詳細頁）用滿內容寬度。閱讀型頁面（報告閱讀頁）連同返回按鈕與上下期連結收窄到 100ch，在內容區置中。
 - 內容不足一個畫面高時，頁尾貼齊畫面底部。報告只從「報告」分頁進入，不放在頁尾。
+- 頁尾是三站共用的家族導覽：左邊是「地層觀測站」與三站的按鈕，依序是 starstrata、starcore、starfault；右邊是 GitHub 原始碼按鈕。starstrata 是目前這站，用主色框標出、不做連結；其他站另開分頁。720 px 以下改成上下排列。
+- `web/family/` 的 icon 複製自其他 repo，對方換 icon 時要重新複製：`starcore.svg`、`starfault.svg` 來自各 repo 的 `assets/icon.svg`，`observatory.svg` 來自家族規劃 repo starbedrock（私有）的 `telegram/group-photo.svg`。
 - 字型只用系統字型（`--font-sans`、`--font-mono`）。內文 16 px 是最小字級；標籤、徽章、表頭、圖表刻度用 14 px。
 - 底色用 `bg`；卡片、面板、表格用 `surface`；浮層用 `surface-raised` 加 `shadow-pop`。文字用 `ink`，次要文字用 `muted`。可操作元件的外框用 `control-border`。
 - `accent` 用在主要數字與單位、選取狀態與目前分頁、可點元件的 hover 外框、名次上升、搜尋命中的字、走勢線、上次造訪與追蹤中狀態的圓點，以及實測資料。新增為負的數字與它的單位用 `muted`，不用 `accent`。

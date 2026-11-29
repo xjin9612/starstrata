@@ -71,3 +71,13 @@ request_interval_seconds = 4
 [i18n]
 # dashboard、Telegram 訊息與週報月報的語言：zh-TW 或 en。repo 說明的翻譯另由 [translation] 決定。
 locale = "zh-TW"
+
+[starcore]
+# 家族的 starcore 網站，用在頁尾的家族連結；空字串表示不列出。
+# 必須是 https:// 網址，不可含 ? 與 #。
+url = "https://xjin9612.github.io/starcore/"
+
+[starfault]
+# 家族的 starfault 網站，用在頁尾的家族連結；空字串表示不列出。
+# 必須是 https:// 網址，不可含 ? 與 #。
+url = "https://xjin9612.github.io/starfault/"

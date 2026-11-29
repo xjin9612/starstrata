@@ -31,7 +31,7 @@ starstrata collects GitHub trends every day and keeps them as a long-term histor
 ## Deploy your own
 
 1. Fork this repo and keep it public. If the Actions tab asks you to enable workflows, enable them.
-2. In `config.toml`, set `notify.site_url` to `https://<your-user>.github.io/<repo>/`, or to `""` to omit the dashboard button in Telegram and the page URL and image in the share preview tags. The footer link to the GitHub project is filled in automatically.
+2. In `config.toml`, set `notify.site_url` to `https://<your-user>.github.io/<repo>/`, or to `""` to omit the dashboard button in Telegram and the page URL and image in the share preview tags. The footer link to the GitHub project is filled in automatically. `starcore.url` and `starfault.url` are the sibling sites in the footer; set them to `""` to hide them.
    Set `translation.target` to the language for repo descriptions (for example `ja`), or to `""` to skip translation. Set `i18n.locale` to `en` for an English dashboard, Telegram messages and reports.
    Empty `notes.toml`: its notes are the original author's personal comments.
 3. Create repository secrets in Settings → Secrets and variables → Actions:
@@ -96,6 +96,7 @@ All settings live in `config.toml`, with a comment on every key. Unknown keys an
 | `[reports]` | AI provider, model, fallback models and how many repos to summarize |
 | `[i18n]` | Language of the dashboard, Telegram messages and reports: `zh-TW` or `en` |
 | `[translation]` | Target language for descriptions (`target`, empty to disable), batch size, per-run limit and request interval |
+| `[starcore]`, `[starfault]` | URLs of the sibling sites linked in the footer; empty to hide |
 
 The run time is the `cron` line in `.github/workflows/daily.yml`.
 

@@ -31,7 +31,7 @@ starstrata 每天收集 GitHub 趨勢，累積成長期歷史，讓你看出什�
 ## 部署自己的版本
 
 1. fork 這個 repo，保持公開。Actions 頁面要求啟用 workflow 時，選擇啟用。
-2. 在 `config.toml` 把 `notify.site_url` 改成 `https://<你的帳號>.github.io/<repo>/`；設為 `""` 則 Telegram 不附 dashboard 按鈕，網頁的分享預覽標籤也不帶網址與圖片。頁尾的 GitHub 專案連結會自動帶入。
+2. 在 `config.toml` 把 `notify.site_url` 改成 `https://<你的帳號>.github.io/<repo>/`；設為 `""` 則 Telegram 不附 dashboard 按鈕，網頁的分享預覽標籤也不帶網址與圖片。頁尾的 GitHub 專案連結會自動帶入。`starcore.url`、`starfault.url` 是頁尾的家族網站，設為 `""` 則不列出。
    把 `translation.target` 設成 repo 說明要翻成的語言（例如 `ja`）；設為 `""` 則不翻譯。把 `i18n.locale` 改成 `en`，dashboard、Telegram 訊息與報告都會改用英文。
    清空 `notes.toml`：裡面的短評是原作者的個人內容。
 3. 在 Settings → Secrets and variables → Actions 建立 secrets：
@@ -96,6 +96,7 @@ starstrata 每天收集 GitHub 趨勢，累積成長期歷史，讓你看出什�
 | `[reports]` | AI 供應商、模型、備用模型與解讀的專案數 |
 | `[i18n]` | dashboard、Telegram 訊息與報告的語言：`zh-TW` 或 `en` |
 | `[translation]` | 說明翻譯的目標語言（`target`，空字串表示不翻譯）、每批則數、每次上限與請求間隔 |
+| `[starcore]`、`[starfault]` | 頁尾家族連結的網址，空字串表示不列出 |
 
 執行時間寫在 `.github/workflows/daily.yml` 的 `cron`。
 

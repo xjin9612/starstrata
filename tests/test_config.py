@@ -121,6 +121,41 @@ def test_empty_site_url_is_allowed() -> None:
     assert cfg.notify.site_url == ""
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        '"http://u.example/"',
+        '"https://u.example/?x=1"',
+        '"https://u.example/#/a"',
+        '"https://u.example/a b"',
+        '"https://u.example/\\"x"',
+        '"ftp://u.example/"',
+        "1",
+    ],
+)
+def test_sibling_url_must_be_https_without_query_or_fragment(value: str) -> None:
+    text = re.sub(
+        r"(?ms)(^\[starcore\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _repo_config_text()
+    )
+    with pytest.raises(ConfigError, match=re.escape("starcore.url: ")):
+        parse_config(text)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ('""', ""),
+        ('"https://u.example/s"', "https://u.example/s/"),
+        ('" https://u.example/ "', "https://u.example/"),
+    ],
+)
+def test_sibling_url_is_normalized(value: str, expected: str) -> None:
+    text = re.sub(
+        r"(?ms)(^\[starfault\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _repo_config_text()
+    )
+    assert parse_config(text).starfault.url == expected
+
+
 def test_missing_file_is_config_error(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="無法讀取設定檔"):
         load_config(tmp_path / "nope.toml")

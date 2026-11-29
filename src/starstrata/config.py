@@ -8,6 +8,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from starstrata.gemini import MODEL_PATTERN
@@ -17,6 +18,19 @@ TRENDING_PERIODS = ("daily", "weekly", "monthly")
 
 # Search API 每個查詢最多回傳 1000 筆。
 SEARCH_MAX_RESULTS = 1_000
+
+
+# 網址會寫進 HTML 屬性，這些字元一律拒絕。
+_UNSAFE = re.compile(r"[\s<>\"'`\\]")
+
+
+def _https_host(url: str) -> str | None:
+    """https:// 網址的主機名稱；其他 scheme 或無法解析（例如不合法的 IPv6）時回傳 None。"""
+    try:
+        parts = urlsplit(url)
+        return parts.hostname if parts.scheme == "https" else None
+    except ValueError:
+        return None
 
 
 class ConfigError(ValueError):
@@ -109,6 +123,12 @@ class I18nConfig:
 
 
 @dataclass(frozen=True)
+class SiblingConfig:
+    # 家族其他站的網址，以 / 結尾；空字串表示不連結。
+    url: str
+
+
+@dataclass(frozen=True)
 class Config:
     schedule: ScheduleConfig
     trending: TrendingConfig
@@ -120,6 +140,8 @@ class Config:
     reports: ReportsConfig
     translation: TranslationConfig
     i18n: I18nConfig
+    starcore: SiblingConfig
+    starfault: SiblingConfig
 
 
 class _Section:
@@ -184,6 +206,15 @@ class _Section:
         if len(set(value)) != len(value):
             raise self._error(key, "不可有重複項目")
         return tuple(value)
+
+    def get_url(self, key: str) -> str:
+        """https:// 網址或空字串，回傳時補上結尾的 /。不可含 ? 與 #：呼叫端會在後面接路徑與路由。"""
+        value = self.get_optional_str(key).strip()
+        if not value:
+            return ""
+        if not _https_host(value) or "?" in value or "#" in value or _UNSAFE.search(value):
+            raise self._error(key, "必須是空字串或 https:// 網址，不可含空白、引號、<、>、\\、?、#")
+        return value if value.endswith("/") else value + "/"
 
     def finish(self) -> None:
         unknown = sorted(set(self._data) - self._read)
@@ -344,7 +375,16 @@ _SECTIONS = (
     "reports",
     "translation",
     "i18n",
+    "starcore",
+    "starfault",
 )
+
+
+def _sibling(root: dict[str, Any], name: str) -> SiblingConfig:
+    s = _Section(root, name)
+    cfg = SiblingConfig(url=s.get_url("url"))
+    s.finish()
+    return cfg
 
 
 def parse_config(text: str) -> Config:
@@ -367,6 +407,8 @@ def parse_config(text: str) -> Config:
         reports=_reports(root),
         translation=_translation(root),
         i18n=_i18n(root),
+        starcore=_sibling(root, "starcore"),
+        starfault=_sibling(root, "starfault"),
     )
 
 
