@@ -17,6 +17,7 @@ from starstrata.messages import EN, ZH_TW
 from starstrata.notes import parse_notes
 from starstrata.site import build_site, repo_path, repo_series
 from starstrata.snapshots import write_json, write_jsonl
+from starstrata.starcore import Review
 from starstrata.translate import text_key
 from tests.snapshot_builder import gone, meta, repo, search, trending, write_day
 
@@ -786,3 +787,23 @@ def test_alerts_cover_last_thirty_days(cfg: Config, tmp_path: Path) -> None:
         conn.close()
     items = _read(out / "data" / "alerts.json")["items"]
     assert [i["date"] for i in items] == ["2026-11-01"]
+
+
+def test_repo_detail_links_starcore_review(cfg: Config, tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    write_day(
+        data,
+        date(2026, 11, 1),
+        repos=[
+            repo("R_a", 10, full_name="Owner/A", meta=meta()),
+            repo("R_b", 5, full_name="o/b", meta=meta()),
+        ],
+        trending_rows=[trending("Owner/A"), trending("o/b", 2)],
+    )
+    review = Review(url="https://u.example/core/#/a/owner/a", rating="必備")
+    out, _ = _build(cfg, tmp_path, data, reviews={"owner/a": review})
+    assert _read(_repo_json(out, "Owner/A"))["starcore"] == {
+        "url": "https://u.example/core/#/a/owner/a",
+        "rating": "必備",
+    }
+    assert _read(_repo_json(out, "o/b"))["starcore"] is None

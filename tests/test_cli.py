@@ -190,6 +190,12 @@ def test_site_with_invalid_notes_keeps_existing_output(tmp_path: Path) -> None:
     assert (out / "keep.txt").read_text(encoding="utf-8") == "old"
 
 
+@pytest.mark.parametrize("option", ["--starcore-articles", "--starcore-tags"])
+def test_site_needs_both_starcore_files(tmp_path: Path, option: str) -> None:
+    args = _args(tmp_path, "site", "--out", str(tmp_path / "_site"), option, "x.json")
+    assert main(args) == EXIT_USAGE
+
+
 def test_notify_telegram_failure_is_partial(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

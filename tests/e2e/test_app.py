@@ -875,6 +875,24 @@ def test_long_repo_name_wraps_at_top_and_scrolling_does_not_jump(
     assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
 
 
+def test_repo_detail_links_starcore_review(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    box = page.locator("#view .core-box")
+    expect(box.locator("h3")).to_have_text("starcore 評測")
+    expect(box.locator("p")).to_contain_text("推薦程度：必備")
+    link = box.locator("a")
+    expect(link).to_have_attribute("href", f"{STARCORE_URL}#/a/Hot/Rocket")
+    expect(link).to_have_attribute("target", "_blank")
+    page.goto(f"{base_url}#/repo/late/single")
+    expect(page.locator("#view .d-head h2")).to_contain_text("late/single")
+    expect(page.locator("#view .core-box")).to_have_count(0)
+
+
+def test_starcore_rating_follows_interface_language(page: Page, base_url_en: str) -> None:
+    page.goto(f"{base_url_en}#/repo/hot/rocket")
+    expect(page.locator("#view .core-box p")).to_contain_text("Rating: Must-have")
+
+
 def test_theme_persists_after_reload(page: Page, base_url: str) -> None:
     page.goto(base_url)
     html = page.locator("html")

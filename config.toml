@@ -73,8 +73,8 @@ request_interval_seconds = 4
 locale = "zh-TW"
 
 [starcore]
-# 家族的 starcore 網站，用在頁尾的家族連結；空字串表示不列出。
-# 必須是 https:// 網址，不可含 ? 與 #。
+# 家族的 starcore 網站，用在頁尾的家族連結；建置時也讀它的 data/articles.json 與 data/tags.json，
+# 在 repo 詳細頁附上評測連結。空字串表示不列出、不讀取。必須是 https:// 網址，不可含 ? 與 #。
 url = "https://xjin9612.github.io/starcore/"
 
 [starfault]

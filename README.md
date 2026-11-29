@@ -16,7 +16,7 @@ starstrata collects GitHub trends every day and keeps them as a long-term histor
 **Live dashboard: <https://xjin9612.github.io/starstrata/>** (interface in Traditional Chinese)
 
 - Daily snapshots of GitHub Trending (overall plus six languages; daily, weekly and monthly), newly created repos from the Search API, and star counts of every tracked repo.
-- A dashboard with trending cards (rank changes, 7-day sparklines, sort by stars gained), new entries, daily gainers, breakout alerts, the list of tracked repos, weekly and monthly reports, and per-repo star history with optional author notes. The interface, Telegram messages and reports are available in Traditional Chinese or English.
+- A dashboard with trending cards (rank changes, 7-day sparklines, sort by stars gained), new entries, daily gainers, breakout alerts, the list of tracked repos, weekly and monthly reports, and per-repo star history with optional author notes and starcore review links. The interface, Telegram messages and reports are available in Traditional Chinese or English.
 - A Telegram daily summary and breakout alerts; weekly and monthly reports with AI summaries.
 - Repo descriptions translated into the language set in `translation.target` (Traditional Chinese here). Runs entirely on GitHub Actions: no server and no database host.
 
@@ -96,7 +96,7 @@ All settings live in `config.toml`, with a comment on every key. Unknown keys an
 | `[reports]` | AI provider, model, fallback models and how many repos to summarize |
 | `[i18n]` | Language of the dashboard, Telegram messages and reports: `zh-TW` or `en` |
 | `[translation]` | Target language for descriptions (`target`, empty to disable), batch size, per-run limit and request interval |
-| `[starcore]`, `[starfault]` | URLs of the sibling sites linked in the footer; empty to hide |
+| `[starcore]`, `[starfault]` | URLs of the sibling sites linked in the footer; empty to hide. `starcore.url` is also read for reviews shown on repo pages |
 
 The run time is the `cron` line in `.github/workflows/daily.yml`.
 

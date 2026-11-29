@@ -592,6 +592,9 @@ async function viewRepo(route) {
   const note = det.note ? `<section class="note-box" aria-labelledby="noteT"><h3 id="noteT">${ICON.note}${t('note.title')}</h3><p>${esc(det.note.text)}</p>
       <div class="note-foot">${det.note.updated ? `<span>${esc(t('note.updated', { date: det.note.updated }))}</span>` : ''}${det.note.article_url ? `<a href="${esc(det.note.article_url)}" target="_blank" rel="noopener noreferrer">${t('note.read')} ↗<span class="sr">${t('newTab')}</span></a>` : ''}</div></section>` : '';
 
+  const core = det.starcore ? `<section class="core-box" aria-labelledby="coreT"><h3 id="coreT"><span class="core-ic" aria-hidden="true"></span>${t('core.title')}</h3>
+      <p>${esc(t('core.rating', { rating: det.starcore.rating }))}<a href="${esc(det.starcore.url)}" target="_blank" rel="noopener noreferrer">${t('core.read')} ↗<span class="sr">${t('newTab')}</span></a></p></section>` : '';
+
   const tiles = `<dl class="tiles" aria-label="${t('tiles.label')}">
     <div class="kpi"><dt>${t('tile.total')}</dt>${total !== null ? `<dd>${fmt(total)}</dd>` : none}</div>
     ${statTile('tile.d7', 7)}${statTile('tile.d30', 30)}
@@ -637,7 +640,7 @@ async function viewRepo(route) {
         ${text ? `<p><span${translated ? ` lang="${esc(trLang())}"` : ''}>${esc(text)}</span>${translated ? ` <span class="ai" style="cursor:default" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.ai')}</span>` : ''}</p>` : `<p style="color:var(--muted)">${t('card.noDesc')}</p>`}
         ${translated && det.description ? `<p class="orig"><b>${t('repo.original')}</b>${esc(det.description)}</p>` : ''}
       </div>
-      ${note}
+      ${note}${core}
       <dl class="d-meta">
         <div><dt>${t('repo.lang')}</dt><dd>${langHtml(det.language)}</dd></div>
         <div><dt>${t('repo.created')}</dt><dd class="mono">${esc(det.created_at || '—')}</dd></div>

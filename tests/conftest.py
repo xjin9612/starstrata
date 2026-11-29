@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 import pytest
 
+from starstrata import cli, starcore
 from starstrata.github.http import GitHubClient
 
 TEST_TOKEN = "test-token-value"
@@ -202,3 +203,16 @@ def history_weeks(newest_sunday: str, counts: list[list[int]]) -> list[dict[str,
         }
         for i, days in enumerate(counts)
     ]
+
+
+@pytest.fixture(autouse=True)
+def _no_starcore_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """測試不連網路：CLI 的 site 沒有給 starcore 的本機檔案時，當成讀不到 starcore。"""
+    real = starcore.load_reviews
+
+    def load(cfg: Any, **kwargs: Any) -> dict[str, starcore.Review]:
+        if kwargs.get("articles_file") is None:
+            return {}
+        return real(cfg, **kwargs)
+
+    monkeypatch.setattr(cli, "load_reviews", load)

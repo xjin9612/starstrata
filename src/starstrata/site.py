@@ -26,6 +26,7 @@ from starstrata.report_html import title, to_html, top_repos
 from starstrata.reports import MONTHLY, WEEKLY, Period, parse_period, report_locale
 from starstrata.site_page import fill_index
 from starstrata.snapshots import RUN_FILE, day_dir
+from starstrata.starcore import Review
 from starstrata.translate import lookup, normalize
 
 # 日增排行的數量與爆紅警示列出的天數。
@@ -97,9 +98,11 @@ class _Context:
         latest: date | None,
         translations: Mapping[str, str],
         notes: Mapping[str, Note],
+        reviews: Mapping[str, Review],
     ) -> None:
         self.translations = translations
         self.notes = notes
+        self.reviews = reviews
         self.repos = {
             r["node_id"]: _Repo(
                 node_id=r["node_id"],
@@ -169,6 +172,10 @@ class _Context:
             "spark": self.spark(node_id),
             "has_note": (repo.full_name if repo else full_name).lower() in self.notes,
         }
+
+    def review(self, full_name: str) -> dict[str, str] | None:
+        review = self.reviews.get(full_name.lower())
+        return {"url": review.url, "rating": review.rating} if review else None
 
     def note(self, full_name: str) -> dict[str, Any] | None:
         note = self.notes.get(full_name.lower())
@@ -480,6 +487,7 @@ def build_site(
     github_repo: str | None = None,
     notes: Mapping[str, Note] | None = None,
     reports_root: Path | None = None,
+    reviews: Mapping[str, Review] | None = None,
 ) -> SiteStats:
     """清空 out_dir 後重新產生整個網站。
 
@@ -488,6 +496,7 @@ def build_site(
     github_repo 是網站所屬的 GitHub repo（owner/name），填入頁尾連結；None 時不顯示連結。
     notes 是作者短評，key 是小寫的 full_name，見 notes.load_notes。
     reports_root 是週報與月報的根目錄；為 None 時報告清單是空的。
+    reviews 是 starcore 的評測，key 是小寫的 full_name，見 starcore.load_reviews。
     """
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -499,7 +508,7 @@ def build_site(
         )
     data = out_dir / "data"
     latest = _latest(conn)
-    ctx = _Context(conn, latest, translations or {}, notes or {})
+    ctx = _Context(conn, latest, translations or {}, notes or {}, reviews or {})
     known = {r.full_name.lower() for r in ctx.repos.values()}
     for key in sorted(set(ctx.notes) - known):
         log.warning("notes.toml 的 %s 對不到任何 repo", key)
@@ -579,6 +588,7 @@ def build_site(
                     [t["date"], t["period"], t["language"] or None, t["rank"]] for t in history
                 ],
                 "note": ctx.note(r["full_name"]),
+                "starcore": ctx.review(r["full_name"]),
             },
         )
         count += 1

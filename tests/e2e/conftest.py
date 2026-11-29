@@ -36,6 +36,7 @@ GITHUB_REPO = "me/site"
 SITE_URL = "https://me.example/site/"
 STARCORE_URL = "https://me.example/core/"
 STARFAULT_URL = "https://me.example/fault/"
+STARCORE_FIXTURES = REPO_ROOT / "tests" / "fixtures" / "starcore"
 # 最後一天的收集完成時間（台北 07:38）。
 COLLECTED_AT = "2026-11-23T23:38:00+00:00"
 NOW = datetime.fromisoformat(COLLECTED_AT) + timedelta(hours=2)
@@ -169,6 +170,10 @@ def _build(work: Path, data: Path, out: Path, locale: str) -> None:
                 str(work / "notes.toml"),
                 "--reports",
                 str(work / "reports"),
+                "--starcore-articles",
+                str(STARCORE_FIXTURES / "articles.json"),
+                "--starcore-tags",
+                str(STARCORE_FIXTURES / "tags.json"),
             ]
         )
     assert code == 0

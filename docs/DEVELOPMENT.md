@@ -92,6 +92,7 @@ uv run python scripts/screenshot.py
 | `site` | 從 SQLite 產生 dashboard |
 | `report_html` | 把報告 Markdown 轉成 dashboard 用的 HTML |
 | `notes` | 讀取並驗證作者短評 `notes.toml` |
+| `starcore` | 讀取 starcore 已發布的文章清單，讓 repo 詳細頁連回評測 |
 | `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結與 GitHub 連結 |
 | `cli` | 命令列入口 |
 
@@ -339,7 +340,7 @@ Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 
 輸出目錄由 `--out` 指定，預設 `_site`。比對前先解析成絕對路徑並展開符號連結。下列情況結束碼 `2`，不刪除也不產生任何檔案：
 
 - 輸出目錄等於或包含工作目錄。
-- 輸出目錄等於或包含 `--data`、`--web`、`--reports`、`--notes`、`--db`、`--icon`、`--social-preview` 任一路徑。
+- 輸出目錄等於或包含 `--data`、`--web`、`--reports`、`--notes`、`--db`、`--icon`、`--social-preview`、`--starcore-articles`、`--starcore-tags` 任一路徑。
 - 輸出目錄位於上述任一路徑底下，例如 `--out data/x`。
 
 `index.html` 用 HTML 註解標出填入位置，未經處理時仍是合法的頁面：
@@ -363,7 +364,7 @@ JSON 檔：
 | `data/search-full.json` | 所有 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |
 | `data/reports/index.json` | 所有報告，新的在前：`{ items: [{ kind, period, start, end, title, lang, url, top }] }`。`top` 是「Star 增加最多」表格的前 3 個 repo；`lang` 是報告內文的 HTML 語言代碼，認不出時為 `null`；`url` 是 GitHub 上的原始檔，取不到 repo 時為 `null` |
 | `data/reports/<kind>/<period>.json` | 單份報告：`{ kind, period, start, end, title, lang, url, html }` |
-| `data/repos/<owner>/<name>.json` | 單一 repo 的 meta、譯文、目前 star 數、star 累計點、每日新增 star、Trending 上榜紀錄、作者短評（`note`：`{ text, article_url, updated }`，沒有時為 `null`） |
+| `data/repos/<owner>/<name>.json` | 單一 repo 的 meta、譯文、目前 star 數、star 累計點、每日新增 star、Trending 上榜紀錄、作者短評（`note`：`{ text, article_url, updated }`，沒有時為 `null`）、starcore 評測（`starcore`：`{ url, rating }`，沒有時為 `null`） |
 
 `meta` 的欄位：
 
@@ -497,6 +498,18 @@ updated = 2026-11-24
 - 不認得的鍵、格式錯誤都讓 `starstrata site` 失敗，結束碼 `2`。`tests/test_notes.py` 驗證 repo 裡的 `notes.toml`，錯誤在 CI 就會擋下。
 - 對不到任何 repo 的 key 只記警告。
 - 短評是作者的個人內容，fork 後要清空或刪除。
+- `article` 用在 starcore 以外的文章。starcore 的評測由下一節自動連回，兩者並存時都顯示。
+
+### starcore 連動
+
+建置時讀 starcore 已發布的 `<starcore.url>data/articles.json` 與 `data/tags.json`，repo 詳細頁附上評測的推薦程度與文章連結。
+
+- 以 `articles.json` 的 `repo` 不分大小寫比對 `full_name`。文章網址是 `<starcore.url>#/a/<owner>/<name>`。
+- 推薦程度的文字取自 `tags.json` 的 `ratings`：介面語言是 `en` 時用 `label_en`，其他用 `label`。
+- 讀不到（連線失敗、HTTP 錯誤、不是 JSON、格式不符）時記警告，詳細頁不附評測，建置照常完成。5xx 與連線錯誤最多嘗試 3 次。
+- 只在 repo 詳細頁顯示，卡片不標示。
+- `starcore.url` 是空字串時不讀取。
+- `starstrata site --starcore-articles <檔案> --starcore-tags <檔案>` 改讀本機檔案，兩個要一起給。測試與 e2e 都用 `tests/fixtures/starcore/`，不連網路；`tests/conftest.py` 讓沒有給本機檔案的 `site` 當成讀不到。
 
 ## 定期報告
 

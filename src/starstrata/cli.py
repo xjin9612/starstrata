@@ -24,6 +24,7 @@ from starstrata.notes import load_notes
 from starstrata.site import build_site
 from starstrata.site_page import SOCIAL_PREVIEW, detect_repo
 from starstrata.snapshots import RepoMeta, write_text_atomic
+from starstrata.starcore import load_reviews
 from starstrata.telegram import TelegramError, TelegramSender
 
 log = logging.getLogger("starstrata")
@@ -193,6 +194,7 @@ def _check_site_out(args: argparse.Namespace) -> None:
         args.db,
         args.icon,
         args.social_preview,
+        *[p for p in (args.starcore_articles, args.starcore_tags) if p is not None],
     ]
     for path in [Path.cwd(), *sources]:
         resolved = path.resolve()
@@ -204,6 +206,8 @@ def _check_site_out(args: argparse.Namespace) -> None:
 
 
 def cmd_site(args: argparse.Namespace, cfg: Config) -> int:
+    if (args.starcore_articles is None) != (args.starcore_tags is None):
+        raise UsageError("--starcore-articles 與 --starcore-tags 要一起給")
     _check_site_out(args)
     _report_sync(sync(args.db, cfg, args.data))
     conn = db.connect(args.db)
@@ -219,6 +223,9 @@ def cmd_site(args: argparse.Namespace, cfg: Config) -> int:
             github_repo=detect_repo(os.environ, Path.cwd()),
             notes=load_notes(args.notes),
             reports_root=args.reports,
+            reviews=load_reviews(
+                cfg, articles_file=args.starcore_articles, tags_file=args.starcore_tags
+            ),
         )
     finally:
         conn.close()
@@ -434,6 +441,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_site.add_argument("--icon", type=Path, default=Path("assets/icon.svg"))
     p_site.add_argument("--notes", type=Path, default=Path("notes.toml"), help="作者短評")
     p_site.add_argument("--reports", type=Path, default=Path("reports"), help="報告根目錄")
+    p_site.add_argument(
+        "--starcore-articles",
+        type=Path,
+        help="改讀本機的 starcore articles.json，需與 --starcore-tags 一起給",
+    )
+    p_site.add_argument(
+        "--starcore-tags",
+        type=Path,
+        help="改讀本機的 starcore tags.json，需與 --starcore-articles 一起給",
+    )
     p_site.add_argument(
         "--social-preview", type=Path, default=Path("assets") / SOCIAL_PREVIEW, help="分享預覽圖"
     )
