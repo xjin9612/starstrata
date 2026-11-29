@@ -811,8 +811,9 @@ def test_repo_mini_bar_appears_after_name_scrolls_out(page: Page, base_url: str)
     expect(mini).to_be_hidden()
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     expect(mini).to_be_visible()
-    subnav = _box(page, "#subnav")
-    assert _box(page, "#view .d-mini")["y"] == pytest.approx(subnav["y"] + subnav["height"], abs=1)
+    # 詳細頁的分頁列跟著捲走，精簡列貼齊視窗頂端。
+    expect(page.locator("#subnav")).not_to_be_in_viewport()
+    assert _box(page, "#view .d-mini")["y"] == pytest.approx(0, abs=1)
     expect(mini.locator(".d-mini-title")).to_have_text("hot/rocket")
     page.evaluate("window.scrollTo(0, 0)")
     expect(mini).to_be_hidden()
@@ -828,8 +829,18 @@ def test_scroll_padding_leaves_room_for_mini_bar(page: Page, base_url: str) -> N
     padding = page.evaluate(
         "parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)"
     )
-    # 分頁列 + 精簡列（--mini-h 56px）+ 8px 間距
-    assert padding == pytest.approx(_box(page, "#subnav")["height"] + 56 + 8, abs=1)
+    # 分頁列不吸頂，只讓出精簡列（--mini-h 56px）+ 8px 間距
+    assert padding == pytest.approx(56 + 8, abs=1)
+
+
+def test_tabs_stay_sticky_on_list_pages_after_leaving_repo(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    _open_repo_from_trending(page, base_url)
+    page.locator('#tabs a[href="#/tracked"]').click()
+    expect(page.locator(".card")).to_have_count(24)
+    page.evaluate("window.scrollTo(0, 1500)")
+    expect(page.locator("#subnav")).to_be_in_viewport()
+    assert _box(page, "#subnav")["y"] == pytest.approx(0, abs=1)
 
 
 def test_repo_mini_bar_is_not_shown_on_mobile(page: Page, base_url: str) -> None:

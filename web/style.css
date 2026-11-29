@@ -117,6 +117,7 @@ button { font: inherit; color: inherit; }
 
 /* 分頁列（含報告連結）：捲動時貼在畫面頂端 */
 .subnav { position: sticky; top: 0; z-index: 15; background: var(--bg); display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); margin-top: 24px; }
+.subnav.scrolls { position: static; }
 .tabs { position: relative; flex: 1; min-width: 0; display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
 
 .tabs::-webkit-scrollbar { display: none; }
@@ -364,7 +365,7 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 
 
 @media (min-width: 721px) {
-  /* 桌面：篩選列接在分頁列下方一起吸頂；repo 詳細頁的精簡列固定在分頁列下方，不佔版面 */
+  /* 桌面：篩選列接在分頁列下方一起吸頂；repo 詳細頁的精簡列固定在視窗頂端，不佔版面 */
   .filters { position: sticky; top: var(--tabs-h, 49px); z-index: 14; }
   .filters.is-stuck { border-bottom-color: var(--border); }
   .d-mini { position: fixed; top: var(--tabs-h, 49px); left: 0; right: 0; z-index: 13; padding-inline: var(--page-pad); background: var(--bg); border-bottom: 1px solid var(--border); }

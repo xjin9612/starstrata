@@ -837,6 +837,8 @@ async function render(mode = 'update') {
   const token = ++renderToken;
   const route = parseRoute();
   currentRoute = route;
+  // repo 詳細頁的分頁列跟著捲走，捲動後由精簡列貼齊視窗頂端
+  $('#subnav').classList.toggle('scrolls', route.name === 'repo');
   detailSeries = null;
   chartRO.disconnect();
   moreIO?.disconnect();
@@ -912,7 +914,8 @@ function afterPaint(mode, route, isSkeleton) {
 }
 
 function measureSticky() {
-  const subH = $('#subnav').offsetHeight;
+  const subnav = $('#subnav');
+  const subH = getComputedStyle(subnav).position === 'sticky' ? subnav.offsetHeight : 0;
   const filters = $('#filters');
   const desktop = matchMedia('(min-width: 721px)').matches;
   const root = document.documentElement;
@@ -923,9 +926,9 @@ function measureSticky() {
   updateStuck();
 }
 function updateStuck() {
-  // repo 詳細頁：名稱捲到分頁列底下之後才顯示精簡列
+  // repo 詳細頁：名稱捲出畫面之後才顯示精簡列
   const mini = $('#view .d-mini');
-  if (mini) mini.hidden = $('#view .d-head h2').getBoundingClientRect().bottom > $('#subnav').getBoundingClientRect().bottom;
+  if (mini) mini.hidden = $('#view .d-head h2').getBoundingClientRect().bottom > 0;
   const f = $('#filters');
   if (!f) return;
   const top = parseFloat(getComputedStyle(f).top) || 0;
