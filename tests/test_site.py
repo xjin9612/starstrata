@@ -11,7 +11,7 @@ import pytest
 from starstrata import db
 from starstrata.backfill import backfill_path
 from starstrata.cli import main
-from starstrata.config import AlertsConfig, Config, I18nConfig, load_config
+from starstrata.config import AlertsConfig, Config, I18nConfig, TopicsConfig, load_config
 from starstrata.ingest import sync
 from starstrata.messages import EN, ZH_TW
 from starstrata.notes import parse_notes
@@ -119,6 +119,7 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
         "timezone": "Asia/Taipei",
         "locale": "zh-TW",
         "translation_lang": "zh-TW",
+        "topics": list(cfg.topics.featured),
         "alert_rule": {
             "baseline_days": 7,
             "multiplier": 3.0,
@@ -807,3 +808,20 @@ def test_repo_detail_links_starcore_review(cfg: Config, tmp_path: Path) -> None:
         "rating": "必備",
     }
     assert _read(_repo_json(out, "o/b"))["starcore"] is None
+
+
+def test_items_carry_only_featured_topics(cfg: Config, tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    write_day(
+        data,
+        date(2026, 11, 1),
+        repos=[repo("R_a", 10, full_name="o/a", meta=meta(topics=["mcp", "misc", "llm"]))],
+        trending_rows=[trending("o/a")],
+    )
+    cfg = replace(cfg, topics=TopicsConfig(featured=("llm", "mcp")))
+    out, _ = _build(cfg, tmp_path, data)
+    assert _read(out / "data" / "meta.json")["topics"] == ["llm", "mcp"]
+    [item] = _read(out / "data" / "trending.json")["daily"]["all"]
+    assert item["topics"] == ["mcp", "llm"]
+    assert _read(out / "data" / "tracked.json")["items"][0]["topics"] == ["mcp", "llm"]
+    assert _read(_repo_json(out, "o/a"))["topics"] == ["mcp", "misc", "llm"]

@@ -109,13 +109,14 @@ function parseRoute(hash = location.hash) {
   const rm = /^reports\/(weekly|monthly)\/([0-9A-Za-z-]+)$/.exec(path);
   if (rm) return { name: 'report', kind: rm[1], period: rm[2], hash };
   if (path === 'reports') return { name: 'reports', kind: REPORT_KINDS.includes(q.get('kind')) ? q.get('kind') : 'all', hash };
-  // 追蹤清單：#/tracked?lang=python&sort=total（預設值不寫）
-  if (path === 'tracked') return { name: 'tracked', lang: q.get('lang') || 'all', sort: TRACKED_SORTS.includes(q.get('sort')) ? q.get('sort') : 'gain', hash };
+  // 追蹤清單：#/tracked?lang=python&sort=total&topic=mcp（預設值不寫）
+  if (path === 'tracked') return { name: 'tracked', lang: q.get('lang') || 'all', sort: TRACKED_SORTS.includes(q.get('sort')) ? q.get('sort') : 'gain', topic: q.get('topic') || 'all', hash };
   return {
     name: ROUTES.includes(path) ? path : 'trending',
     lang: q.get('lang') || 'all',
     period: q.get('period') || 'daily',
     sort: q.get('sort') === 'stars' ? 'stars' : 'rank',
+    topic: q.get('topic') || 'all',
     hash
   };
 }
@@ -125,6 +126,7 @@ function trendingHash(r) {
   if (r.lang !== 'all') q.set('lang', r.lang);
   if (r.period !== 'daily') q.set('period', r.period);
   if (r.sort !== 'rank') q.set('sort', r.sort);
+  if (r.topic !== 'all') q.set('topic', r.topic);
   const s = q.toString();
   return '#/trending' + (s ? '?' + s : '');
 }
@@ -132,9 +134,12 @@ function trackedHash(r) {
   const q = new URLSearchParams();
   if (r.lang !== 'all') q.set('lang', r.lang);
   if (r.sort !== 'gain') q.set('sort', r.sort);
+  if (r.topic !== 'all') q.set('topic', r.topic);
   const s = q.toString();
   return '#/tracked' + (s ? '?' + s : '');
 }
+const newHash = r => '#/new' + (r.topic !== 'all' ? '?topic=' + encodeURIComponent(r.topic) : '');
+const routeHash = r => (r.name === 'tracked' ? trackedHash : r.name === 'new' ? newHash : trendingHash)(r);
 function routeLabel(r) {
   if (r.name === 'repo') return r.full;
   if (r.name === 'report') return t('reports.title.' + r.kind, { period: r.period });
@@ -143,14 +148,17 @@ function routeLabel(r) {
     const parts = [];
     if (r.lang !== 'all') parts.push(langName(r.lang));
     if (r.sort !== 'gain') parts.push(t('sort.' + r.sort));
+    if (r.topic !== 'all') parts.push('#' + r.topic);
     if (parts.length) return LOCALE === 'en' ? `${t('route.tracked')} (${parts.join(' · ')})` : `${t('route.tracked')}（${parts.join('・')}）`;
   }
   if (r.name === 'trending') {
     const parts = [];
     if (r.lang !== 'all' || r.period !== 'daily') parts.push(r.lang === 'all' ? t('summary.allLangs') : langName(r.lang), t('period.' + r.period));
     if (r.sort === 'stars') parts.push(t('sort.stars'));
+    if (r.topic !== 'all') parts.push('#' + r.topic);
     if (parts.length) return LOCALE === 'en' ? `Trending (${parts.join(' · ')})` : `Trending（${parts.join('・')}）`;
   }
+  if (r.name === 'new' && r.topic !== 'all') return LOCALE === 'en' ? `${t('route.new')} (#${r.topic})` : `${t('route.new')}（#${r.topic}）`;
   return t('route.' + r.name);
 }
 
@@ -343,13 +351,27 @@ function skeletonHtml(route) {
 }
 
 // periods 為 null 時不顯示期間切換（追蹤清單）
-function filtersHtml(route, langs, periods, sorts = ['rank', 'stars']) {
+// 主題篩選：meta.topics 是 config 的 topics.featured；沒有設定時不顯示
+function topicChipsHtml(route, topics) {
+  if (!topics.length) return '';
+  return `<div class="chips" role="group" aria-label="${t('filter.topic')}">${['all', ...topics].map(x =>
+    `<button type="button" class="chip" data-topic="${esc(x)}" aria-pressed="${route.topic === x}">${x === 'all' ? t('topic.all') : '#' + esc(x)}</button>`).join('')}</div>`;
+}
+// 網址的 topic 不在名單裡時改回全部
+function checkTopic(route, meta) {
+  if (route.topic !== 'all' && !(meta.topics || []).includes(route.topic)) route.topic = 'all';
+}
+const hasTopic = (route, it) => route.topic === 'all' || (it.topics || []).includes(route.topic);
+const topicEmptyHtml = route => emptyHtml('filter', esc(t('empty.topic', { topic: '#' + route.topic })), esc(t('empty.topicText')),
+  `<button type="button" class="btn" data-topic="all">${t('empty.showAllTopics')}</button>`);
+
+function filtersHtml(route, langs, periods, sorts, topics) {
   const chips = langs.map(l =>
     `<button type="button" class="chip" data-lang="${esc(l)}" aria-pressed="${route.lang === l}">${l !== 'all' && LANG_COLORS[langName(l)] ? `<i class="dot" style="--c:${LANG_COLORS[langName(l)]}"></i>` : ''}${esc(langName(l))}</button>`).join('');
   const per = periods ? `<div class="seg" role="group" aria-label="${t('filter.period')}">${periods.map(k => `<button type="button" data-period="${k}" aria-pressed="${route.period === k}">${t('period.' + k)}</button>`).join('')}</div>` : '';
   const sort = sorts.map(k => `<button type="button" data-sort="${k}" aria-pressed="${route.sort === k}">${t('sort.' + k)}</button>`).join('');
   return `<div class="filters" id="filters">
-      <div class="chips" role="group" aria-label="${t('filter.lang')}">${chips}</div>
+      <div class="f-left"><div class="chips" role="group" aria-label="${t('filter.lang')}">${chips}</div>${topicChipsHtml(route, topics)}</div>
       <div class="f-right">
         ${per}
         <div class="seg" role="group" aria-label="${t('filter.sort')}">${sort}</div>
@@ -363,21 +385,24 @@ async function viewTrending(route, meta) {
   if (!periods.includes(route.period)) route.period = periods[0] || 'daily';
   const langs = ['all', ...Object.keys(data[route.period] || {}).filter(k => k !== 'all')];
   if (!langs.includes(route.lang)) route.lang = 'all';
+  checkTopic(route, meta);
   if (trendingHash(route) !== location.hash && location.hash.startsWith('#/trending')) history.replaceState(history.state, '', trendingHash(route));
-  let list = data[route.period]?.[route.lang] || [];
+  const board = data[route.period]?.[route.lang] || [];
+  let list = board.filter(it => hasTopic(route, it));
   if (route.sort === 'stars') list = [...list].sort((a, b) => (b.period_stars ?? -1) - (a.period_stars ?? -1) || a.rank - b.rank);
   recordSeenLater(route, list, meta);
   const lname = route.lang === 'all' ? t('summary.allLangs') : langName(route.lang);
   const body = list.length
     ? `<ol class="grid" aria-label="${t('list.trending')}">${list.map(it => cardHtml(it, { unit: t('unit.' + route.period), showChange: route.sort === 'rank', markSeen: true })).join('')}</ol>`
+    : board.length ? topicEmptyHtml(route)
     : isMissing(meta, route.period, route.lang)
     ? emptyHtml('error', esc(t('empty.missing', { board: boardName({ period: route.period, language: route.lang === 'all' ? null : route.lang }) })), esc(t('empty.missingText', { date: meta.data_date })),
         route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`)
     : emptyHtml('filter', esc(t('empty.filter', { lang: lname })), esc(t('empty.filterText', { period: t('period.' + route.period), lang: lname })),
         `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
-  return filtersHtml(route, langs, periods) + `
+  return filtersHtml(route, langs, periods, ['rank', 'stars'], meta.topics || []) + `
     <div class="view-head compact"><h2 class="sr" tabindex="-1">${t('route.trending')}</h2>
-      <p>${esc(t('summary', { lang: lname, period: t('period.' + route.period), n: list.length }))}${esc(t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'))}</p></div>
+      <p>${esc(t('summary.count', { n: fmt(list.length) }))}${esc(t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'))}</p></div>
     ${body}`;
 }
 
@@ -430,8 +455,15 @@ async function viewNew(route, meta) {
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), t('new.day1'));
   const all = (await getData('new')).items;
   if (!all.length) return head + emptyHtml('quiet', t('new.none'), t('new.noneText'), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`);
+  checkTopic(route, meta);
+  if (location.hash === route.hash && newHash(route) !== route.hash) history.replaceState(history.state, '', newHash(route));
+  const list = all.filter(it => hasTopic(route, it));
+  const topics = topicChipsHtml(route, meta.topics || []);
+  const filters = topics ? `<div class="filters" id="filters"><div class="f-left">${topics}</div></div>
+    <div class="view-head compact"><p>${esc(t('summary.count', { n: fmt(list.length) }))}</p></div>` : '';
+  if (!list.length) return head + filters + topicEmptyHtml(route);
   const card = it => cardHtml(it, { unit: t('unit.daily'), created: true, showNew: false, markSeen: true, nullLabel: it.from_search ? t('card.fromSearch') : '' });
-  return head + moreListHtml(route, meta, all, 'newShown', card, t('new.list'));
+  return head + filters + moreListHtml(route, meta, list, 'newShown', card, t('new.list'));
 }
 
 const TRACKED_ORDER = {
@@ -443,16 +475,19 @@ async function viewTracked(route, meta) {
   const [all, trending] = await Promise.all([getData('tracked').then(d => d.items), getData('trending')]);
   const langs = ['all', ...Object.keys(trending[PERIOD_ORDER.find(p => trending[p])] || {}).filter(k => k !== 'all')];
   if (!langs.includes(route.lang)) route.lang = 'all';
+  checkTopic(route, meta);
   // 載入期間已換到別的網址時不改寫，否則會蓋掉新的網址
   if (location.hash === route.hash && trackedHash(route) !== route.hash) history.replaceState(history.state, '', trackedHash(route));
   const want = route.lang === 'all' ? null : langSlug(langName(route.lang));
-  const list = all.filter(it => !want || langSlug(it.language || '') === want)
+  const byLang = all.filter(it => !want || langSlug(it.language || '') === want);
+  const list = byLang.filter(it => hasTopic(route, it))
     .sort((a, b) => TRACKED_ORDER[route.sort](a, b) || (b.stargazers ?? -1) - (a.stargazers ?? -1) || a.full_name.localeCompare(b.full_name))
     .map((it, i) => ({ ...it, rank: i + 1 }));
   const lname = route.lang === 'all' ? t('summary.allLangs') : langName(route.lang);
   const head = `<div class="view-head"><h2 tabindex="-1">${t('tracked.title')}</h2><p>${t('tracked.desc')}</p></div>`
-    + filtersHtml(route, langs, null, TRACKED_SORTS)
-    + `<div class="view-head compact"><p>${esc(t('tracked.summary', { lang: lname, n: fmt(list.length) }) + t('tracked.by.' + route.sort))}</p></div>`;
+    + filtersHtml(route, langs, null, TRACKED_SORTS, meta.topics || [])
+    + `<div class="view-head compact"><p>${esc(t('tracked.summary', { n: fmt(list.length) }) + t('tracked.by.' + route.sort))}</p></div>`;
+  if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
   const card = it => cardHtml(it, { unit: t('unit.daily'), firstSeen: route.sort === 'recent', markSeen: true });
   return head + moreListHtml(route, meta, list, 'trackedShown', card, t('tracked.list'));
@@ -646,7 +681,7 @@ async function viewRepo(route) {
         <div><dt>${t('repo.created')}</dt><dd class="mono">${esc(det.created_at || '—')}</dd></div>
         <div><dt>${t('repo.firstSeen')}</dt><dd class="mono">${esc(det.first_seen || '—')}</dd></div>
       </dl>
-      ${det.topics?.length ? `<ul class="topics" aria-label="${t('repo.topics')}">${det.topics.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      ${det.topics?.length ? `<ul class="topics" aria-label="${t('repo.topics')}">${det.topics.map(x => `<li>${(META?.topics || []).includes(x) ? `<a href="#/tracked?topic=${encodeURIComponent(x)}">${esc(x)}</a>` : esc(x)}</li>`).join('')}</ul>` : ''}
     </div>
     ${tiles}${charts}${table}`;
 }
@@ -972,16 +1007,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.lang || b.dataset.period || b.dataset.sort) {
+  if (b.dataset.lang || b.dataset.period || b.dataset.sort || b.dataset.topic) {
     // 篩選寫進網址但不新增歷史紀錄，返回時直接回到上一個頁面
-    const tracked = currentRoute.name === 'tracked';
-    const r = tracked || currentRoute.name === 'trending' ? { ...currentRoute } : parseRoute('#/trending');
+    const r = ['tracked', 'trending', 'new'].includes(currentRoute.name) ? { ...currentRoute } : parseRoute('#/trending');
     if (b.dataset.lang) r.lang = b.dataset.lang;
     if (b.dataset.period) r.period = b.dataset.period;
     if (b.dataset.sort) r.sort = b.dataset.sort;
-    if (tracked) entry().trackedShown = PAGE_SIZE;
-    history.replaceState(history.state, '', tracked ? trackedHash(r) : trendingHash(r));
-    const sel = b.dataset.lang ? `[data-lang="${CSS.escape(r.lang)}"]` : b.dataset.period ? `[data-period="${r.period}"]` : `[data-sort="${r.sort}"]`;
+    if (b.dataset.topic) r.topic = b.dataset.topic;
+    if (r.name === 'tracked') entry().trackedShown = PAGE_SIZE;
+    if (r.name === 'new') entry().newShown = PAGE_SIZE;
+    history.replaceState(history.state, '', routeHash(r));
+    const sel = b.dataset.lang ? `[data-lang="${CSS.escape(r.lang)}"]` : b.dataset.period ? `[data-period="${r.period}"]` : b.dataset.topic ? `[data-topic="${CSS.escape(r.topic)}"]` : `[data-sort="${r.sort}"]`;
     render('update').then(() => $('#filters ' + sel)?.focus({ preventScroll: true }));
   } else if (b.dataset.rkind) {
     const kind = b.dataset.rkind;

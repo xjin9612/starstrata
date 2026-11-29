@@ -99,10 +99,12 @@ class _Context:
         translations: Mapping[str, str],
         notes: Mapping[str, Note],
         reviews: Mapping[str, Review],
+        featured: tuple[str, ...] = (),
     ) -> None:
         self.translations = translations
         self.notes = notes
         self.reviews = reviews
+        self.featured = frozenset(featured)
         self.repos = {
             r["node_id"]: _Repo(
                 node_id=r["node_id"],
@@ -171,6 +173,7 @@ class _Context:
             "is_hot": node_id in self.hot_ids,
             "spark": self.spark(node_id),
             "has_note": (repo.full_name if repo else full_name).lower() in self.notes,
+            "topics": [t for t in repo.topics if t in self.featured] if repo else [],
         }
 
     def review(self, full_name: str) -> dict[str, str] | None:
@@ -245,6 +248,7 @@ def _meta(
         "timezone": cfg.schedule.timezone.key,
         "locale": cfg.i18n.locale,
         "translation_lang": cfg.translation.target or None,
+        "topics": list(cfg.topics.featured),
         "alert_rule": {
             "baseline_days": alerts.baseline_days,
             "multiplier": alerts.multiplier,
@@ -508,7 +512,9 @@ def build_site(
         )
     data = out_dir / "data"
     latest = _latest(conn)
-    ctx = _Context(conn, latest, translations or {}, notes or {}, reviews or {})
+    ctx = _Context(
+        conn, latest, translations or {}, notes or {}, reviews or {}, cfg.topics.featured
+    )
     known = {r.full_name.lower() for r in ctx.repos.values()}
     for key in sorted(set(ctx.notes) - known):
         log.warning("notes.toml 的 %s 對不到任何 repo", key)

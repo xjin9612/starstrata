@@ -72,6 +72,11 @@ request_interval_seconds = 4
 # dashboard、Telegram 訊息與週報月報的語言：zh-TW 或 en。repo 說明的翻譯另由 [translation] 決定。
 locale = "zh-TW"
 
+[topics]
+# 篩選列依序列出的 GitHub topics，可和語言一起篩選；只篩得到有設定這個 topic 的 repo。
+# 只能用小寫英數字與連字號，最多 10 個；空陣列表示不顯示主題篩選。
+featured = ["claude-code", "codex", "mcp", "agent-skills", "ai-agents", "llm"]
+
 [starcore]
 # 家族的 starcore 網站，用在頁尾的家族連結；建置時也讀它的 data/articles.json 與 data/tags.json，
 # 在 repo 詳細頁附上評測連結。空字串表示不列出、不讀取。必須是 https:// 網址，不可含 ? 與 #。

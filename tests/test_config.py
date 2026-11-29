@@ -156,6 +156,27 @@ def test_sibling_url_is_normalized(value: str, expected: str) -> None:
     assert parse_config(text).starfault.url == expected
 
 
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ('["MCP"]', "topics.featured: 無效的 topic MCP"),
+        ('["-mcp"]', "topics.featured: 無效的 topic -mcp"),
+        ('["a b"]', "topics.featured: 無效的 topic a b"),
+        ('["' + "x" * 51 + '"]', "topics.featured: 無效的 topic"),
+        ('["mcp", "mcp"]', "topics.featured: 不可有重複項目"),
+        (str([f"t{i}" for i in range(11)]).replace("'", '"'), "topics.featured: 最多 10 個"),
+        ('"mcp"', "topics.featured: 必須是非空字串組成的陣列"),
+    ],
+)
+def test_invalid_featured_topics_are_rejected(value: str, message: str) -> None:
+    with pytest.raises(ConfigError, match=re.escape(message)):
+        parse_config(_replace(_repo_config_text(), "featured", value))
+
+
+def test_featured_topics_may_be_empty() -> None:
+    assert parse_config(_replace(_repo_config_text(), "featured", "[]")).topics.featured == ()
+
+
 def test_missing_file_is_config_error(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="無法讀取設定檔"):
         load_config(tmp_path / "nope.toml")

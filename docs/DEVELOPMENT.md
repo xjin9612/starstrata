@@ -377,6 +377,7 @@ JSON 檔：
 | `timezone` | `schedule.timezone`，前端用它換算時間 |
 | `locale` | `i18n.locale`，介面文字的語言 |
 | `translation_lang` | `translation.target`；沒有設定翻譯時為 `null` |
+| `topics` | `topics.featured`，篩選列依序列出的主題；空陣列時不顯示主題篩選 |
 | `alert_rule` | `{ baseline_days, multiplier, min_daily_stars, cooldown_days }`，取自 `[alerts]` |
 | `trending_prev_date` | 最新資料日期之前，最近一個有 Trending 資料的日期；沒有時為 `null` |
 | `collected_at` | 最新資料日期 `run.json` 的 `finished_at`，代表資料收集完成的時間；找不到 `run.json` 時為 `null` |
@@ -384,7 +385,7 @@ JSON 檔：
 | `reports_new` | 期間結束日距最新資料日期 7 天內的報告份數 |
 | `generated_at` | 建置網站的時間。收集失敗時匯入與建置仍會成功，所以不用它判斷資料新鮮度 |
 
-`Item` 的欄位：`rank`、`full_name`、`language`、`period_stars`（期間新增，沒有資料時為 `null`）、`stargazers`、`description`、`description_tr`、`tr_native`、`created_at`、`is_new`、`is_hot`、`spark`、`has_note`。
+`Item` 的欄位：`rank`、`full_name`、`language`、`period_stars`（期間新增，沒有資料時為 `null`）、`stargazers`、`description`、`description_tr`、`tr_native`、`created_at`、`is_new`、`is_hot`、`spark`、`has_note`、`topics`（只含 `topics.featured` 裡的 topic）。
 
 - `spark` 是最近 7 個資料日（含最新一天）的日增 star，由舊到新。某天沒有快照、或前一天沒有快照可比時為 `null`；不在 `repos` 表的 repo 整個欄位為 `null`。
 - `trending.json` 的 `Item` 另有 `prev_rank`：`trending_prev_date` 當天同期間、同語言的名次，那天沒上榜為 `null`。依 `node_id` 比對，查不到 `node_id` 的列改用不分大小寫的 `full_name`。`trending_prev_date` 為 `null` 時不輸出這個欄位。
@@ -415,9 +416,9 @@ JSON 檔：
 
 | 網址 | 頁面 |
 |---|---|
-| `#/trending?lang=<key>&period=<period>&sort=stars` | Trending，篩選與排序寫在網址，預設值不寫 |
-| `#/new`、`#/daily`、`#/alerts` | 新上榜、日增排行、爆紅警示。數字列的「今日新上榜」「今日爆紅」也連到 `#/new`、`#/alerts`，首日不連結 |
-| `#/tracked?lang=<key>&sort=total\|recent` | 追蹤中的 repo，排序預設依今日新增，預設值不寫 |
+| `#/trending?lang=<key>&period=<period>&sort=stars&topic=<topic>` | Trending，篩選與排序寫在網址，預設值不寫 |
+| `#/new?topic=<topic>`、`#/daily`、`#/alerts` | 新上榜、日增排行、爆紅警示。數字列的「今日新上榜」「今日爆紅」也連到 `#/new`、`#/alerts`，首日不連結 |
+| `#/tracked?lang=<key>&sort=total\|recent&topic=<topic>` | 追蹤中的 repo，排序預設依今日新增，預設值不寫 |
 | `#/reports?kind=weekly\|monthly` | 報告列表 |
 | `#/reports/<kind>/<period>` | 報告閱讀 |
 | `#/repo/<owner>/<name>` | repo 詳細頁 |
@@ -429,6 +430,8 @@ JSON 檔：
 - 介面語言取自 `site_page` 寫入的 `<html lang>`。千分位一律用 `en-US`；圖表刻度縮寫 `zh-TW` 用「萬」，`en` 用 k、M；日期寫 `YYYY-MM-DD`，時間依 `meta.timezone` 換算。
 - 插入 HTML 的資料一律先經過 `esc()` 跳脫，作者短評也一樣。報告的 `html` 已由 `report_html` 跳脫，直接插入。
 - 語言與期間的選項取自 `trending.json` 的 key。
+- 主題篩選：Trending、新上榜、追蹤中列出 `meta.topics` 的主題，可和語言一起篩選。只比對 repo 自己設定的 GitHub topics，沒設定的 repo 篩不到。網址的 topic 不在名單裡時改回全部主題。換主題時新上榜與追蹤中回到第一批。repo 詳細頁上屬於名單的 topic 連到追蹤中的同一主題。
+- 篩選列下方只寫筆數與排序方式；語言、期間、主題看篩選列上被選取的按鈕。
 - 每日序列由 `calc.js` 的 `buildSeries()` 組成，`n` 為 `null` 表示新增未知：
   - 回補期間沒有資料的日子，以及回補結束到第一筆快照之間：新增為 0，累計沿用前一點，來源 `b`。
   - 第一筆快照沒有前一天可比，新增未知，前面有回補資料時也一樣：回補是 UTC 的日資料，快照是收集當下的 star 數，兩者相減不是當天的新增。

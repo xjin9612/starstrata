@@ -139,6 +139,8 @@ def _config(locale: str) -> str:
     for key, value in [("site_url", SITE_URL), ("locale", locale), ("target", "zh-TW")]:
         text, count = re.subn(rf"(?m)^{key} = .*$", f'{key} = "{value}"', text)
         assert count == 1, key
+    text, count = re.subn(r"(?m)^featured = .*$", 'featured = ["rocketry", "t", "unused"]', text)
+    assert count == 1, "featured"
     for section, url in [("starcore", STARCORE_URL), ("starfault", STARFAULT_URL)]:
         text, count = re.subn(rf"(?ms)(^\[{section}\]\n.*?^url = ).*?$", rf'\g<1>"{url}"', text)
         assert count == 1, section

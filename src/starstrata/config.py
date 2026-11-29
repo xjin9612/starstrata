@@ -123,6 +123,12 @@ class I18nConfig:
 
 
 @dataclass(frozen=True)
+class TopicsConfig:
+    # 篩選列依序列出的 GitHub topics；空表示不顯示主題篩選。
+    featured: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class SiblingConfig:
     # 家族其他站的網址，以 / 結尾；空字串表示不連結。
     url: str
@@ -140,6 +146,7 @@ class Config:
     reports: ReportsConfig
     translation: TranslationConfig
     i18n: I18nConfig
+    topics: TopicsConfig
     starcore: SiblingConfig
     starfault: SiblingConfig
 
@@ -375,9 +382,29 @@ _SECTIONS = (
     "reports",
     "translation",
     "i18n",
+    "topics",
     "starcore",
     "starfault",
 )
+
+
+# GitHub topic 的格式：小寫英數字與連字號，英數字開頭，最多 50 字。
+_TOPIC = re.compile(r"[a-z0-9][a-z0-9-]{0,49}")
+MAX_FEATURED_TOPICS = 10
+
+
+def _topics(root: dict[str, Any]) -> TopicsConfig:
+    s = _Section(root, "topics")
+    featured = s.get_str_list("featured")
+    invalid = [t for t in featured if not _TOPIC.fullmatch(t)]
+    if invalid:
+        raise ConfigError(
+            f"topics.featured: 無效的 topic {', '.join(invalid)}，只能用小寫英數字與連字號"
+        )
+    if len(featured) > MAX_FEATURED_TOPICS:
+        raise ConfigError(f"topics.featured: 最多 {MAX_FEATURED_TOPICS} 個")
+    s.finish()
+    return TopicsConfig(featured=featured)
 
 
 def _sibling(root: dict[str, Any], name: str) -> SiblingConfig:
@@ -407,6 +434,7 @@ def parse_config(text: str) -> Config:
         reports=_reports(root),
         translation=_translation(root),
         i18n=_i18n(root),
+        topics=_topics(root),
         starcore=_sibling(root, "starcore"),
         starfault=_sibling(root, "starfault"),
     )

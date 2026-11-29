@@ -139,7 +139,8 @@ button { font: inherit; color: inherit; }
 .chip:hover { background: var(--accent-soft); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .chip .dot { width: 8px; height: 8px; }
-.f-right { margin-left: auto; display: flex; gap: 12px; flex: none; }
+.f-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.f-right { margin-left: auto; display: flex; gap: 12px; flex: none; align-self: flex-start; }
 .seg { display: inline-flex; border: 1px solid var(--control-border); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
 .seg button { border: 0; background: transparent; padding: 0 16px; line-height: 34px; cursor: pointer; outline-offset: -3px; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--control-border); }
