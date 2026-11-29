@@ -289,7 +289,7 @@ function cardHtml(it, opts = {}) {
   // 只有顯示譯文時才標「AI 翻譯」，與介面語言無關
   const translated = isTranslated(it);
   const ai = translated
-    ? `<div class="c-foot"><button type="button" class="ai" aria-expanded="false" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.ai')}</button>
+    ? `<div class="c-foot"><button type="button" class="ai" aria-expanded="false" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.original')}</button>
          <div class="pop" role="tooltip"><span class="pop-l">${t('card.original')}</span>${it.description ? esc(it.description) : `<span style="color:var(--muted)">${t('card.noOriginal')}</span>`}</div></div>`
     : '';
   const unseen = opts.markSeen && isUnseen(it.full_name);
@@ -671,10 +671,10 @@ async function viewRepo(route) {
         ${det.archived ? `<span class="state archived">${t('repo.archived')}</span>` : ''}
         <a class="btn" href="${ghUrl}" target="_blank" rel="noopener noreferrer">${ICON.github}${t('repo.openGitHub')}${ICON.external}<span class="sr">${t('newTab')}</span></a>
       </div>
-      <div class="d-desc">
-        ${text ? `<p><span${translated ? ` lang="${esc(trLang())}"` : ''}>${esc(text)}</span>${translated ? ` <span class="ai" style="cursor:default" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.ai')}</span>` : ''}</p>` : `<p style="color:var(--muted)">${t('card.noDesc')}</p>`}
-        ${translated && det.description ? `<p class="orig"><b>${t('repo.original')}</b>${esc(det.description)}</p>` : ''}
-      </div>
+      ${translated ? `<div class="d-desc tr">
+        <span class="ai" style="cursor:default" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.ai')}</span><p lang="${esc(trLang())}">${esc(text)}</p>
+        ${det.description ? `<b class="d-lbl">${t('repo.original')}</b><p class="orig">${esc(det.description)}</p>` : ''}
+      </div>` : `<div class="d-desc">${text ? `<p>${esc(text)}</p>` : `<p style="color:var(--muted)">${t('card.noDesc')}</p>`}</div>`}
       ${note}${core}
       <dl class="d-meta">
         <div><dt>${t('repo.lang')}</dt><dd>${langHtml(det.language)}</dd></div>

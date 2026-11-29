@@ -292,7 +292,10 @@ table.data { width: 100%; border-collapse: collapse; }
 .d-desc { grid-column: 1 / -1; display: grid; gap: 6px; max-width: 80ch; }
 .d-desc p { margin: 0; }
 .d-desc .orig { color: var(--muted); }
-.d-desc .orig b { font-weight: 600; font-size: 14px; margin-right: 6px; }
+/* 有譯文時：標籤一欄、文字一欄，換行後文字仍對齊 */
+.d-desc.tr { grid-template-columns: max-content minmax(0, 1fr); column-gap: 10px; align-items: baseline; }
+.d-desc.tr .ai, .d-lbl { justify-self: start; }
+.d-lbl { font-weight: 600; font-size: 14px; color: var(--muted); }
 .d-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 0; font-size: 14px; color: var(--muted); }
 .d-meta div { display: flex; gap: 6px; align-items: center; }
 .d-meta dt { margin: 0; }
