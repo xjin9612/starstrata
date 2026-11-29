@@ -164,7 +164,7 @@ stateDiagram-v2
 
 - 每日一次，時間寫在 workflow 的 `cron`，以台灣時間 09:00 前完成為目標。
 - 同時只允許一個執行，用 Actions `concurrency` 控制。
-- 支援 `workflow_dispatch` 手動執行。
+- 支援 `workflow_dispatch` 手動執行，可選擇只建置並部署 dashboard。
 - 漏跑的日期不補抓 Trending，因為 Trending 無法查詢過去的資料。
 
 公開 repo 連續 60 天沒有活動時，排程 workflow 會被 GitHub 停用。

@@ -58,6 +58,8 @@ starstrata 每天收集 GitHub 趨勢，累積成長期歷史，讓你看出什�
 
 第一天只建立基準，新上榜、日增排行與爆紅警示從第二天開始出現。
 
+push 到 `main` 不會重新部署 dashboard。只想上線 `web/` 的改動、不重新收集時，執行 `gh workflow run daily.yml -R <owner>/<repo> -f site_only=true`，或在 Run workflow 勾選 `site_only`。
+
 ## Telegram
 
 1. 用 [@BotFather](https://t.me/BotFather) 建立 bot，複製 token。

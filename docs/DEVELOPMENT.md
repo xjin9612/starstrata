@@ -619,7 +619,7 @@ updated = 2026-11-24
 - 只在 `main` 執行；從其他分支手動執行時整個 job 略過，資料與 DB release 只屬於 `main`。
 - checkout 取分支最新的 commit，重跑或排隊的執行也看得到先前已 push 的當天資料。
 - 以 `uv sync --locked --no-dev --no-install-project` 只安裝執行需要的相依套件，不裝 `dev` 群組，也不建置 starstrata 本身；再以 `PYTHONPATH=src` 執行 `uv run --no-sync python -m starstrata`。
-- 設定 `concurrency`：同時只執行一個；最多一個在排隊，更新的會取代排隊中的（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)）。
+- 設定 `concurrency`：同時只執行一個，其餘依序排隊（`queue: max`，上限 100 個），不取代排隊中的執行（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)）。只部署的手動執行因此不會取代排隊中的排程收集。
 - workflow 的 `TZ` 要與 `config.toml` 的 `schedule.timezone` 一致：快照 commit 訊息的日期（`date +%F`）用系統時區。
 - 排程有兩個時段：UTC 21:17（主）與 UTC 03:47（備援）。GitHub 負載高時排程會延後，負載夠高時可能被丟棄（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)），備援補上被丟棄的那次。
 - 兩個時段的排程觸發時，`check` job 都先執行 `scripts/collected_today.py`，當天收集完整就跳過 `daily` 與 `deploy`。完整的條件：
@@ -628,6 +628,10 @@ updated = 2026-11-24
   - `tracking_fresh` 為 `true`。DB 無法讀取時要查詢的 repo 本身就缺，`merged` 看不出來。
 - 因為有 `concurrency`，後到的執行在前一次 push 完資料後才檢查。排程觸發的執行在當天收集完整後不再收集。
 - 手動執行不檢查，一律執行。`check` 失敗時 `daily` 照常執行，`check` 顯示失敗。
+- 手動執行勾選 `site_only` 時跳過 `daily`，改由 `site` job 建置 dashboard 再交給 `deploy`：
+  - 下載 release 上的 DB，以 repo 裡的快照與譯文建置。DB 不存在或解壓失敗時，`site` 從快照重建。
+  - 不收集、不翻譯、不通知、不 push、不上傳 DB。
+  - `site` job 失敗時不發 Telegram 通知；`deploy` 失敗照常通知。
 - 當天收集完整後，其餘步驟（`ingest`、`backfill`、`report`、`notify`、上傳 DB、部署）失敗或 job 逾時，排程也會跳過，不會重試；要手動執行 `daily`。
 - 下載的 DB 解壓失敗時刪除，由 `ingest` 從快照重建。
 
@@ -643,16 +647,21 @@ updated = 2026-11-24
 - push 步驟以 `always()` 執行，任何步驟失敗或 job 被取消後都會嘗試保住當天已收集的快照。
 - `collect`、`backfill`、`report` 設有步驟逾時。官方文件沒有說明步驟逾時是否套用 `continue-on-error`，尚未查證。
 - job 失敗、逾時或被取消時，發送 Telegram 失敗通知。通知依 `i18n.locale` 選用繁中或英文；讀不到設定時用繁中。
-- `deploy` job 在 dashboard 產生並上傳後執行，`daily` job 標為失敗也照常部署。
+- `deploy` job 在 `daily` 或 `site` 產生並上傳 dashboard 後執行，`daily` job 標為失敗也照常部署。
 
 其他：
 
 - 第三方 action 一律固定到 commit SHA。
 - repo 設定只允許 GitHub 官方的 action 與 `astral-sh/setup-uv`，並要求固定到完整的 commit SHA。新增其他 action 前要先調整 Settings → Actions 的允許清單。
 - Python 由 `actions/setup-python` 依 `.python-version` 安裝；相依套件由 `astral-sh/setup-uv` 安裝的 uv 管理。
-- uv 版本固定在 workflow 的 `version`（三處）。setup-uv 用自己內建的 checksum 驗證下載的 uv，並設 `require-checksums: true`：版本不在固定 SHA 的 setup-uv 內建清單（`src/download/checksum/known-checksums.json`）時，步驟直接失敗。Dependabot 只更新 `uses:`，不會更新 `version`，升級 uv 時手動修改。
+- uv 版本固定在 workflow 的 `version`（四處）。setup-uv 用自己內建的 checksum 驗證下載的 uv，並設 `require-checksums: true`：版本不在固定 SHA 的 setup-uv 內建清單（`src/download/checksum/known-checksums.json`）時，步驟直接失敗。Dependabot 只更新 `uses:`，不會更新 `version`，升級 uv 時手動修改。
 - setup-uv 的快取：CI 用預設值（GitHub 代管的 runner 上啟用）；daily 關閉，因為快取 key 與 CI 相同但不含 `dev` 群組。
 - CI 的 `uv sync --locked` 會安裝 starstrata 本身，建置用的 setuptools 由 uv 另外下載，不在 `uv.lock` 的 hash 驗證範圍內。daily 不建置 starstrata，沒有這個步驟。
 - runner 固定為 `ubuntu-26.04`，不用 `ubuntu-latest`。
+- 改 workflow 後在本機用 actionlint 檢查。actionlint 還不認得 `ubuntu-26.04` 與 `concurrency.queue`，這兩項要忽略：
+
+```sh
+uvx --from actionlint-py actionlint -ignore 'label "ubuntu-26.04" is unknown' -ignore 'unexpected key "queue" for "concurrency" section'
+```
 - Dependabot 每週檢查 uv 套件（[`package-ecosystem: uv`](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)）與 GitHub Actions 的更新（`.github/dependabot.yml`）。它對 `[dependency-groups]` 與 `uv.lock` 的實際更新方式尚未驗證。
-- `GITHUB_TOKEN` 權限：`daily` job 為 `contents: write`，`deploy` job 為 `pages: write`、`id-token: write`。
+- `GITHUB_TOKEN` 權限：`daily` job 為 `contents: write`，`site` job 為 `contents: read`，`deploy` job 為 `pages: write`、`id-token: write`。
