@@ -480,7 +480,12 @@ JSON 檔：
 - 頁尾是三站共用的家族導覽：左邊是「地層觀測站」與三站的按鈕，依序是 starstrata、starcore、starfault；右邊是 GitHub 原始碼按鈕。starstrata 是目前這站，用主色框標出、不做連結；其他站另開分頁。720 px 以下改成上下排列。
 - `web/family/` 的 icon 複製自其他 repo，對方換 icon 時要重新複製：`starcore.svg`、`starfault.svg` 來自各 repo 的 `assets/icon.svg`，`observatory.svg` 來自家族規劃 repo starbedrock（私有）的 `telegram/group-photo.svg`。
 - 字型只用系統字型（`--font-sans`、`--font-mono`）。內文 16 px 是最小字級；標籤、徽章、表頭、圖表刻度用 14 px。
-- 底色用 `bg`；卡片、面板、表格用 `surface`；浮層用 `surface-raised` 加 `shadow-pop`。文字用 `ink`，次要文字用 `muted`。可操作元件的外框用 `control-border`。
+- 版面分三層，卡片裡不再放有邊框的卡片：
+  - 背景（`bg`）只當卡與卡之間的縫與返回連結的底，不放說明文字。
+  - 卡片（`surface`、1 px `border`、10 px 圓角）放所有內容。
+  - 內嵌底（`bg`、6 px 圓角、無邊框）是卡片裡要和正文分開的一塊：規則、原文、AI 聲明、作者短評、報告摘要的數字、空狀態。
+- 頁面由四種卡片組成：頁首卡（標題、說明、規則、篩選列、筆數）、區塊卡（卡頭、卡身、可收合的卡尾）、數字組卡（1 px 分格）、項目卡（可點，排成格線）。
+- 浮層用 `surface-raised` 加 `shadow-pop`。文字用 `ink`，次要文字用 `muted`。可操作元件的外框用 `control-border`。
 - `accent` 用在主要數字與單位、選取狀態與目前分頁、項目卡的 hover 外框、名次上升、搜尋命中的字、走勢線、上次造訪與追蹤中狀態的圓點，以及實測資料。新增為負的數字與它的單位用 `muted`，不用 `accent`。
 - hover 只換顏色，不動位置、不加陰影。能點的項目卡（repo 卡、報告卡、重點專案解讀卡）底色用 `hover`、邊框用 `accent`、名稱加底線；表格列底色用 `hover`、repo 名稱加底線；分頁、chip、切換、按鈕等控制元件底色用 `accent-soft`；不能點的容器卡不變。`hover` 比 `accent-soft` 淡一階，滑過的列和選取中的元件看得出差別。
 - 重點專案解讀卡整張是連到 repo 詳細頁的連結。
