@@ -571,13 +571,14 @@ async function viewReports(route, meta) {
 }
 
 // 項目取自報告內文，標上內文的語言。rp.html 已由 report_html 跳脫
+// nav 是寬螢幕的側欄目錄（含重點專案）；mobile 是放在標題卡裡、只列段落的收合目錄
 function tocHtml(html, lang) {
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
   const sections = [];
-  for (const el of tpl.content.children) {
-    if (el.matches('h3[id]')) sections.push({ id: el.id, text: el.textContent, picks: [] });
-    else if (el.matches('.rp-pick[id]') && sections.length) {
+  for (const el of tpl.content.querySelectorAll('.rp-sec[id], .rp-pick[id]')) {
+    if (el.matches('.rp-sec')) sections.push({ id: el.id, text: el.querySelector('h3')?.textContent || '', picks: [] });
+    else if (sections.length) {
       // 目錄寬度有限，只列 repo 名稱，完整名稱放在 title
       const h4 = el.querySelector('h4');
       h4?.querySelector('.rp-gain')?.remove();
@@ -586,10 +587,14 @@ function tocHtml(html, lang) {
       sections.at(-1).picks.push({ id: el.id, text: h4?.textContent || '', full });
     }
   }
-  if (sections.length < 2) return '';
+  if (sections.length < 2) return { nav: '', mobile: '' };
   const item = it => `<button type="button" data-toc="${esc(it.id)}" title="${esc(it.full || it.text)}">${esc(it.text)}</button>`;
-  return `<nav class="rp-toc" aria-label="${t('reports.toc')}"><ol${lang ? ` lang="${esc(lang)}"` : ''}>${sections.map(sec => `<li>${item(sec)}${
-    sec.picks.length ? `<ol>${sec.picks.map(p => `<li>${item(p)}</li>`).join('')}</ol>` : ''}</li>`).join('')}</ol></nav>`;
+  const ol = picks => `<ol${lang ? ` lang="${esc(lang)}"` : ''}>${sections.map(sec => `<li>${item(sec)}${
+    picks && sec.picks.length ? `<ol>${sec.picks.map(p => `<li>${item(p)}</li>`).join('')}</ol>` : ''}</li>`).join('')}</ol>`;
+  return {
+    nav: `<nav class="rp-toc" aria-labelledby="tocT"><p class="rp-toc-t" id="tocT">${t('reports.toc')}</p>${ol(true)}</nav>`,
+    mobile: `<details class="rp-toc-m"><summary>${t('reports.toc')}</summary>${ol(false)}</details>`
+  };
 }
 
 async function viewReport(route) {
@@ -607,12 +612,16 @@ async function viewReport(route) {
       ${older ? `<a class="btn" href="${reportHref(older)}">${ICON.back}${esc(t('reports.older', { period: older.period }))}</a>` : '<span></span>'}
       ${newer ? `<a class="btn" href="${reportHref(newer)}">${esc(t('reports.newer', { period: newer.period }))}<span class="rot">${ICON.back}</span></a>` : ''}
     </nav>` : '';
-  return `<div class="rp-layout">${tocHtml(rp.html, rp.lang)}<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
-    <div class="rp-head">
-      <h2 tabindex="-1">${esc(t('reports.title.' + rp.kind, { period: rp.period }))}</h2>
-      <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(rp.end)}</span>
-        ${rp.url ? `<a href="${esc(rp.url)}" target="_blank" rel="noopener noreferrer">${t('reports.source')} ↗<span class="sr">${t('newTab')}</span></a>` : ''}</p>
-    </div>
+  const toc = tocHtml(rp.html, rp.lang);
+  // 期間的結束日與開始日同一年時只寫月日
+  const end = rp.end.slice(0, 4) === rp.start.slice(0, 4) ? rp.end.slice(5) : rp.end;
+  const note = rp.kind === 'weekly' ? t('reports.periodNote.weekly') : t('reports.periodNote.monthly');
+  return `<div class="rp-layout">${toc.nav}<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
+    <section class="rp-titlecard"><div class="rp-head">
+      <div><h2 tabindex="-1">${esc(t('reports.title.' + rp.kind, { period: rp.period }))}</h2>
+      <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(end)}</span> · ${esc(note)}</p></div>
+      ${rp.url ? `<a class="btn rp-src" href="${esc(rp.url)}" target="_blank" rel="noopener noreferrer">${t('reports.source')}${ICON.external}<span class="sr">${t('newTab')}</span></a>` : ''}
+    </div>${toc.mobile}</section>
     <div class="report"${rp.lang ? ` lang="${esc(rp.lang)}"` : ''}>${rp.html}</div>
     ${nav}</div></div>`;
 }
@@ -1097,6 +1106,15 @@ document.addEventListener('click', e => {
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'start' });
     }
+  } else if (b.hasAttribute('data-more-rows')) {
+    // 報告表格收合的列在同一張表的隱藏 tbody；展開後焦點移到第一列新顯示的資料
+    const rows = b.closest('.rp-foot')?.previousElementSibling?.querySelector('.rp-more-rows');
+    if (rows) {
+      rows.hidden = false;
+      rows.rows[0]?.setAttribute('tabindex', '-1');
+      rows.rows[0]?.focus();
+    }
+    b.parentElement.remove();
   } else if (b.hasAttribute('data-hist-more')) {
     const hidden = [...b.closest('.block').querySelectorAll('tbody tr[hidden]')];
     hidden.forEach(r => { r.hidden = false; });

@@ -28,7 +28,8 @@ _MISSING_MARKERS = tuple(m.missing_marker for m in MESSAGES.values())
 
 # 報告列出的排行數量。
 TOP_GAINERS = 20
-TOP_NEW = 10
+# 報告表格一開始列出的列數，其餘收合。
+SHOWN_ROWS = 10
 # 送給模型的 README 字元上限。
 README_LIMIT = 4000
 
@@ -228,6 +229,17 @@ def _plain(text: str, m: Messages) -> str:
     return _MARKDOWN_SPECIAL.sub(r"\\\1", " ".join(text.split()))
 
 
+def _collapsed(table: list[str], rows: list[str], shown: int, summary: str) -> list[str]:
+    """表格先列 shown 列，其餘放進 <details> 收合，表頭重寫一次。
+
+    GitHub 與 report_html 都把 <details> 內的表格收合；前後空行是 GitHub 解析表格所需。
+    """
+    if len(rows) <= shown:
+        return table + rows
+    head = [*table, *rows[:shown], "", f"<details><summary>{summary}</summary>", "", *table]
+    return head + rows[shown:] + ["", "</details>"]
+
+
 def _link(full_name: str) -> str:
     return f"[{full_name}](https://github.com/{full_name})"
 
@@ -293,11 +305,13 @@ def render(
 
     lines += ["", f"## {m.gainers_report_heading}", ""]
     if top:
-        lines += [m.gainers_table, "|---:|---|---|---:|---:|"]
-        lines += [
+        table = [m.gainers_table, "|---:|---|---|---:|---:|"]
+        rows = [
             f"| {i} | {_link(g.full_name)} | {_cell(g.language)} | +{g.gained:,} | {g.stars:,} |"
             for i, g in enumerate(top, start=1)
         ]
+        summary = m.more_gainers.format(first=SHOWN_ROWS + 1, last=len(rows))
+        lines += _collapsed(table, rows, SHOWN_ROWS, summary)
     else:
         lines.append(m.no_data)
 
@@ -328,24 +342,24 @@ def render(
             f"{(r['stars'] or 0):,} |"
             for r in new
         ]
-        lines += table + rows[:TOP_NEW]
-        if len(new) > TOP_NEW:
-            # GitHub 與 report_html 都把 <details> 內的表格收合；前後空行是 GitHub 解析表格所需。
-            summary = m.more_new.format(n=f"{len(new) - TOP_NEW:,}")
-            lines += ["", f"<details><summary>{summary}</summary>", "", *table, *rows[TOP_NEW:]]
-            lines += ["", "</details>"]
+        summary = m.more_new.format(n=f"{len(new) - SHOWN_ROWS:,}")
+        lines += _collapsed(table, rows, SHOWN_ROWS, summary)
     else:
         lines.append(m.no_new)
 
     lines += ["", f"## {m.alerts_heading}", ""]
     if alerts:
-        lines += [m.alerts_table, "|---|---|---:|"]
-        # 同一天只在第一列寫日期。
-        lines += [
-            f"| {a['date'] if k == 0 or a['date'] != alerts[k - 1]['date'] else ''} | "
-            f"{_link(a['full_name'])} | +{a['daily_stars']:,} |"
-            for k, a in enumerate(alerts)
-        ]
+        table = [m.alerts_table, "|---|---|---:|"]
+        # 同一天只在第一列寫日期；收合處是在第 SHOWN_ROWS 列之後的第一個換日處。
+        rows = []
+        shown = len(alerts)
+        for k, a in enumerate(alerts):
+            first = k == 0 or a["date"] != alerts[k - 1]["date"]
+            if first and k >= SHOWN_ROWS and shown == len(alerts):
+                shown = k
+            date = a["date"] if first else ""
+            rows.append(f"| {date} | {_link(a['full_name'])} | +{a['daily_stars']:,} |")
+        lines += _collapsed(table, rows, shown, m.more_alerts.format(n=f"{len(rows) - shown:,}"))
     else:
         lines.append(m.no_alerts)
     return "\n".join(lines) + "\n"

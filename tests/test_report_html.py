@@ -93,13 +93,23 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
     html = to_html(md)
     assert title(md) == NEXT_WEEK.title(ZH_TW)
     assert "<h1" not in html and NEXT_WEEK.title(ZH_TW) not in html
-    assert re.findall(r'<h3 id="rp-s(\d)">(.*?)</h3>', html) == [
-        ("1", "摘要"),
-        ("2", "Star 增加最多"),
-        ("3", "重點專案解讀"),
-        ("4", "新上榜"),
-        ("5", "爆紅警示"),
+    assert re.findall(r'<section class="rp-sec" id="rp-s(\d)" data-sec="(\w+)">', html) == [
+        ("1", "summary"),
+        ("2", "gainers"),
+        ("3", "interpretation"),
+        ("4", "new"),
+        ("5", "alerts"),
     ]
+    assert re.findall(r"<h3>(.*?)</h3>", html) == [
+        "摘要",
+        "Star 增加最多",
+        "重點專案解讀",
+        "新上榜",
+        "爆紅警示",
+    ]
+    # 段落說明取自 messages；摘要沒有說明
+    assert f"<h3>新上榜</h3><p>{ZH_TW.sec_new}</p>" in html
+    assert "<h3>摘要</h3></div>" in html
     assert top_repos(md) == ["o/a", "o/b"]
     assert '<a href="#/repo/o/a"><span class="own">o/</span>a</a>' in html
     assert '<th scope="col" class="num">#</th>' in html
@@ -109,7 +119,7 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
 def test_english_report_structure_and_top_repos(db_path: Path) -> None:
     md = _render(db_path, NEXT_WEEK, messages=EN)
     assert title(md) == "starstrata weekly report 2026-W47 (2026-11-16 to 2026-11-22)"
-    assert re.findall(r'<h3 id="rp-s\d">(.*?)</h3>', to_html(md)) == [
+    assert re.findall(r"<h3>(.*?)</h3>", to_html(md)) == [
         "Summary",
         "Most stars gained",
         "Highlights",
@@ -128,7 +138,22 @@ def test_model_label_becomes_inline_code(db_path: Path) -> None:
 
 def test_baseline_note_is_kept(db_path: Path) -> None:
     html = to_html(_render(db_path, BASELINE_WEEK))
-    assert "<li>本期新上榜：0 個（不含 2026-11-15 首日建立基準時收錄的 repo）</li>" in html
+    assert (
+        '<div class="inset rp-stat"><span class="lbl">本期新上榜</span><b>0 <small>個</small></b>'
+        '<span class="note">不含 2026-11-15 首日建立基準時收錄的 repo</span></div>'
+    ) in html
+
+
+def test_summary_becomes_number_tiles(db_path: Path) -> None:
+    for m in (ZH_TW, EN):
+        html = to_html(_render(db_path, NEXT_WEEK, messages=m))
+        stats = re.findall(r'<span class="lbl">(.*?)</span><b>(.*?)</b>', html)
+        assert [v.split(" ")[0] for _, v in stats] == ["2", "1", "0"]
+
+
+def test_summary_line_that_does_not_parse_stays_a_list() -> None:
+    html = to_html("## 摘要\n\n- 本期有快照的 repo：2 個\n- 其他說明\n")
+    assert "<ul><li>本期有快照的 repo：2 個</li><li>其他說明</li></ul>" in html
 
 
 def test_interpretation_stays_plain_text(db_path: Path) -> None:
@@ -141,7 +166,10 @@ def test_interpretation_stays_plain_text(db_path: Path) -> None:
 
 def test_report_without_interpretation(db_path: Path) -> None:
     html = to_html(_render(db_path, NEXT_WEEK, interpreter=None))
-    assert "<blockquote>未產生解讀：未設定 AI 解讀的 API key</blockquote>" in html
+    assert (
+        '<blockquote class="inset rp-note">未產生解讀：未設定 AI 解讀的 API key</blockquote>'
+        in html
+    )
 
 
 def test_report_without_new_repos_or_alerts(db_path: Path) -> None:
@@ -177,7 +205,7 @@ def test_top_repos_without_section() -> None:
 
 def test_bold_labels_become_strong(db_path: Path) -> None:
     html = to_html(_render(db_path, NEXT_WEEK))
-    assert "<li><strong>在做什麼</strong>：" in html
+    assert "<dt>在做什麼</dt><dd>" in html
     assert "**" not in html
 
 
@@ -188,20 +216,34 @@ def test_escaped_asterisks_stay_literal() -> None:
 def test_each_pick_is_one_section_with_its_list(db_path: Path) -> None:
     html = to_html(_render(db_path, NEXT_WEEK))
     picks = re.findall(
-        r'<section class="rp-pick" id="rp-p(\d)"><h4>(.*?)</h4><ul>(.*?)</ul></section>', html
+        r'<section class="rp-pick" id="rp-p(\d)"><h4>(.*?)</h4><dl class="rp-qa">(.*?)</dl>'
+        "</section>",
+        html,
     )
     assert [n for n, _, _ in picks] == ["1", "2"]
     assert picks[0][1] == (
-        '<span>1. <a href="#/repo/o/a"><span class="own">o/</span>a</a></span>'
-        '<span class="rp-gain">+310 ★</span>'
+        '<span><span class="rp-num">1.</span> <a href="#/repo/o/a"><span class="own">o/</span>a</a>'
+        '</span><span class="rp-gain">+310 ★</span>'
     )
-    assert all(body.count("<li>") == 2 for _, _, body in picks)
+    assert all(body.count("<dt>") == 2 for _, _, body in picks)
+    # 解讀卡放在段落卡後面的格線裡，不在段落卡裡面
+    sec = html.index('data-sec="interpretation"')
+    grid = html.index('<div class="rp-picks">')
+    assert sec < html.index("</section>", sec) < grid < html.index('id="rp-p1"')
 
 
 def test_pick_without_list_is_still_a_section() -> None:
     assert to_html("### 1. x\n\n## next") == (
-        '<section class="rp-pick" id="rp-p1"><h4>1. x</h4></section>\n<h3 id="rp-s1">next</h3>'
+        '<div class="rp-picks">\n<section class="rp-pick" id="rp-p1"><h4><span>'
+        '<span class="rp-num">1.</span> x</span></h4></section>\n</div>\n'
+        '<section class="rp-sec" id="rp-s1"><div class="block-head"><div><h3>next</h3></div></div>'
+        '<div class="rp-body">\n</div></section>'
     )
+
+
+def test_pick_list_that_is_not_label_text_stays_a_list() -> None:
+    html = to_html("### 1. x\n\n- **a**：b\n- c\n")
+    assert "<ul><li><strong>a</strong>：b</li><li>c</li></ul>" in html
 
 
 def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
@@ -209,8 +251,8 @@ def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
         return {"o/a": Interpretation(what="做事", why="熱門")}
 
     html = to_html(_render(db_path, NEXT_WEEK, partial))
-    assert re.findall(r"<blockquote( class=\"rp-warn\")?>(.)", html) == [
-        (' class="rp-warn"', "解"),
+    assert re.findall(r'<blockquote class="inset rp-note( rp-warn)?">(.)', html) == [
+        (" rp-warn", "解"),
         ("", "以"),
     ]
 
@@ -218,6 +260,27 @@ def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
 def test_rows_with_empty_first_cell_continue_the_group() -> None:
     html = to_html("| 日期 | Repo |\n|---|---|\n| d1 | a |\n|  | b |\n| d2 | c |")
     assert re.findall(r"<tr( class=\"cont\")?><td>", html) == ["", ' class="cont"', ""]
+
+
+def test_collapsed_table_merges_into_one_table() -> None:
+    md = (
+        "| a | b |\n|---|---:|\n| x | 1 |\n\n<details><summary>另有 <b>1</b> 個</summary>\n\n"
+        "| a | b |\n|---|---:|\n| y | 2 |\n\n</details>\n後文"
+    )
+    assert to_html(md) == (
+        '<div class="rp-table"><table class="rp-data"><thead><tr><th scope="col">a</th>'
+        '<th scope="col" class="num">b</th></tr></thead><tbody><tr><td>x</td><td class="num">1</td>'
+        '</tr></tbody><tbody class="rp-more-rows" hidden><tr><td>y</td><td class="num">2</td></tr>'
+        "</tbody></table></div>\n"
+        '<div class="rp-foot"><button type="button" class="link-btn" data-more-rows>'
+        "另有 &lt;b&gt;1&lt;/b&gt; 個</button></div>\n<p>後文</p>"
+    )
+
+
+def test_collapsed_table_with_other_header_stays_separate() -> None:
+    md = "| a |\n|---|\n| x |\n\n<details><summary>s</summary>\n\n| c |\n|---|\n| y |\n\n</details>"
+    html = to_html(md)
+    assert "rp-more-rows" not in html and '<details class="rp-more">' in html
 
 
 def test_details_wraps_the_table_and_escapes_summary() -> None:

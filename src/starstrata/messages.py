@@ -50,6 +50,13 @@ class Messages:
     new_heading: str
     new_table: str
     more_new: str
+    more_gainers: str
+    more_alerts: str
+    # dashboard 報告閱讀頁各段落標題下的說明，不寫進 Markdown
+    sec_gainers: str
+    sec_interpretation: str
+    sec_new: str
+    sec_alerts: str
     no_new: str
     alerts_heading: str
     alerts_table: str
@@ -114,6 +121,12 @@ ZH_TW = Messages(
     new_heading="新上榜",
     new_table="| Repo | 首次上榜 | 語言 | 總 ★ |",
     more_new="另有 {n} 個",
+    more_gainers="顯示第 {first}–{last} 名",
+    more_alerts="另有 {n} 則",
+    sec_gainers="本期新增 star 最多的 repo。",
+    sec_interpretation="本期新增最多的 repo，各用兩句話說明。點卡片看 repo 走勢。",
+    sec_new="本期第一次出現在 Trending 或 Search 的 repo，依總 star 排序。",
+    sec_alerts="本期觸發的警示，同一天只在第一列寫日期。規則同爆紅警示頁。",
     no_new="本期沒有新上榜的 repo。",
     alerts_heading="爆紅警示",
     alerts_table="| 日期 | Repo | 日增 ★ |",
@@ -184,6 +197,14 @@ EN = Messages(
     new_heading="New repos",
     new_table="| Repo | First seen | Language | Total ★ |",
     more_new="{n} more",
+    more_gainers="Show #{first}–{last}",
+    more_alerts="{n} more",
+    sec_gainers="Repos that gained the most stars this period.",
+    sec_interpretation="The top gainers this period, two sentences each. "
+    "Open a card to see the repo trend.",
+    sec_new="Repos seen in Trending or Search for the first time this period, by total stars.",
+    sec_alerts="Spike alerts this period, with each date shown once. "
+    "The rule is the same as on the Spike alerts page.",
     no_new="No new repos this period.",
     alerts_heading="Spike alerts",
     alerts_table="| Date | Repo | Daily ★ |",

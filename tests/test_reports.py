@@ -877,3 +877,72 @@ def test_new_repos_beyond_the_table_are_listed(tmp_path: Path, cfg: Config) -> N
         "| [o/n10](https://github.com/o/n10) | 2026-11-20 | — | 990 |\n"
         "| [o/n11](https://github.com/o/n11) | 2026-11-20 | — | 989 |\n\n</details>\n\n"
     )
+
+
+def _twelve_repos(tmp_path: Path, cfg: Config) -> Path:
+    """WEEK 期間內有 12 個 repo，o/n00 增加最多。"""
+    data = tmp_path / "data"
+    write_day(data, date(2026, 11, 15), repos=[repo("R_base", 1, full_name="o/base")])
+    for day, extra in [(date(2026, 11, 17), 0), (date(2026, 11, 20), 1)]:
+        write_day(
+            data,
+            day,
+            repos=[
+                repo(f"R_{k}", 1000 + extra * (500 - k), full_name=f"o/n{k:02d}") for k in range(12)
+            ],
+            search_rows=[search(f"R_{k}", f"o/n{k:02d}") for k in range(12)],
+        )
+    db_path = tmp_path / "db.sqlite"
+    sync(db_path, cfg, data)
+    return db_path
+
+
+def _week_text(db_path: Path, alerts: list[tuple[str, str]] | None = None) -> str:
+    conn = db.connect(db_path)
+    try:
+        if alerts is not None:
+            conn.execute("DELETE FROM alerts")
+            conn.executemany(
+                "INSERT INTO alerts (node_id, date, daily_stars, baseline) "
+                "VALUES (?, ?, 300, NULL)",
+                alerts,
+            )
+        text, _ = generate(
+            conn,
+            WEEK,
+            llm_top_n=0,
+            model="m",
+            base_lookback_days=7,
+            interpreter=None,
+            fetch_readme=None,
+            messages=ZH_TW,
+        )
+    finally:
+        conn.close()
+    return text
+
+
+def test_gainers_beyond_ten_are_collapsed(tmp_path: Path, cfg: Config) -> None:
+    section = _week_text(_twelve_repos(tmp_path, cfg)).split("## Star 增加最多")[1].split("##")[0]
+    shown, hidden = section.split("<details><summary>顯示第 11–12 名</summary>")
+    assert shown.count("| [o/n") == 10 and "| 10 | [o/n09]" in shown
+    assert hidden.startswith(
+        "\n\n| # | Repo | 語言 | 本期新增 ★ | 總 ★ |\n|---:|---|---|---:|---:|\n"
+    )
+    assert "| 11 | [o/n10]" in hidden and hidden.endswith("\n\n</details>\n\n")
+
+
+def test_alerts_collapse_at_the_first_date_after_ten_rows(tmp_path: Path, cfg: Config) -> None:
+    days = ["2026-11-17"] * 6 + ["2026-11-18"] * 3 + ["2026-11-19"] * 3 + ["2026-11-20"] * 2
+    alerts = [(f"R_{k}", d) for k, d in enumerate(days[:12])] + [("R_0", d) for d in days[12:13]]
+    alerts.append(("R_1", "2026-11-20"))
+    section = _week_text(_twelve_repos(tmp_path, cfg), alerts).split("## 爆紅警示")[1]
+    shown, hidden = section.split("<details><summary>另有 2 則</summary>")
+    assert shown.count("| [o/n") == 12
+    assert "| 2026-11-20 |" not in shown and "| 2026-11-20 |" in hidden
+
+
+def test_short_alerts_table_is_not_collapsed(tmp_path: Path, cfg: Config) -> None:
+    alerts = [(f"R_{k}", "2026-11-17") for k in range(11)]
+    section = _week_text(_twelve_repos(tmp_path, cfg), alerts).split("## 爆紅警示")[1]
+    assert "<details>" not in section and section.count("| [o/n") == 11

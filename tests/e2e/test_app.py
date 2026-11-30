@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import FloatRect, Locator, Page, Route, expect
 
+from starstrata.messages import ZH_TW
 from tests.e2e.conftest import (
     COLLECTED_AT,
     GITHUB_REPO,
@@ -27,7 +28,7 @@ COLLECTED = datetime.fromisoformat(COLLECTED_AT)
 _UI_TEXT_JS = """() => {
   const c = document.body.cloneNode(true);
   c.querySelectorAll('.desc,.pop,.d-desc,.note-box,.dd-snip,.topics,.name,.dd-name,td.repo,'
-    + '.report,.rp-toc ol,.rp-tops,.foot-src span:not(.sr)').forEach(e => e.remove());
+    + '.report,.rp-toc ol,.rp-toc-m ol,.rp-tops,.foot-src span:not(.sr)').forEach(e => e.remove());
   const attrs = [...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(e =>
     ["aria-label", "title", "placeholder"].map(a => e.getAttribute(a)).join(" "));
   return c.innerText + ' ' + attrs.join(' ') + ' ' + document.title;
@@ -233,25 +234,30 @@ def test_reports_list(page: Page, base_url: str) -> None:
 def test_report_reader(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     report = page.locator(".report")
-    expect(report.locator("h3").first).to_have_text("摘要")
+    # 每個段落是一張段落卡，認得的段落附上說明
+    expect(report.locator(".rp-sec h3").first).to_have_text("摘要")
+    expect(report.locator('.rp-sec[data-sec="new"] .block-head p')).to_have_text(ZH_TW.sec_new)
+    expect(report.locator(".rp-stat b")).to_have_text("3 個")
     expect(report.locator('a[href="#/repo/hot/rocket"]')).to_have_count(2)
     expect(report.locator("code")).to_have_text("m")
-    expect(report.locator(".rp-pick strong")).to_have_text(["在做什麼", "為什麼受關注"])
-    expect(report.locator(".rp-pick ul")).to_have_css("list-style-type", "none")
-    more = report.locator("details.rp-more")
-    expect(more.get_by_text("hidden-repo")).to_be_hidden()
-    more.locator("summary").click()
-    expect(more.locator("summary")).to_have_text("另有 1 個")
-    expect(more.get_by_text("hidden-repo")).to_be_visible()
-    # 收合前後的兩張表欄位對齊
-    columns = "t => [...t.querySelectorAll('thead th')].map(e => e.getBoundingClientRect().left)"
-    shown = report.locator(".rp-table:has(+ .rp-more)").evaluate(columns)
-    assert more.evaluate(columns) == pytest.approx(shown, abs=1)
+    expect(report.locator(".rp-pick dt")).to_have_text(["在做什麼", "為什麼受關注"])
+    # 收合的列在同一張表裡，按鈕展開後焦點移到第一列新顯示的資料
+    hidden = report.get_by_text("hidden-repo")
+    expect(hidden).to_be_hidden()
+    more = report.locator("[data-more-rows]")
+    expect(more).to_have_text("另有 1 個")
+    more.click()
+    expect(hidden).to_be_visible()
+    expect(more).to_have_count(0)
+    expect(report.locator(".rp-more-rows tr").first).to_be_focused()
     # 同一天的警示之間沒有分隔線，不同天之間有
     cells = report.locator(".rp-data").last.locator("tbody tr td:first-child")
     expect(cells.nth(0)).to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
     expect(cells.nth(1)).not_to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
-    expect(page.locator(".rp-meta a")).to_have_attribute(
+    expect(page.locator(".rp-meta")).to_have_text(
+        "2026-11-16 – 11-22 · 每週一產生，涵蓋上週一到週日"
+    )
+    expect(page.locator(".rp-src")).to_have_attribute(
         "href", f"https://github.com/{GITHUB_REPO}/blob/HEAD/reports/weekly/2026-W47.md"
     )
     nav = page.locator(".rp-nav a")
@@ -1172,6 +1178,20 @@ def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> No
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     expect(page.locator(".report")).to_be_visible()
     expect(page.locator(".rp-toc")).to_be_hidden()
+    # 窄螢幕改用標題卡裡收合的目錄，只列段落
+    toc = page.locator(".rp-toc-m")
+    toc.locator("summary").click()
+    items = toc.locator("[data-toc]")
+    expect(items).to_have_text(["摘要", "Star 增加最多", "重點專案解讀", "新上榜", "爆紅警示"])
+    items.nth(3).click()
+    expect(page.locator('.rp-sec[data-sec="new"]')).to_be_focused()
+
+
+def test_report_mobile_toc_is_hidden_on_wide_screens(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    expect(page.locator(".rp-toc")).to_be_visible()
+    expect(page.locator(".rp-toc-m")).to_be_hidden()
 
 
 # 超出視窗右緣的元素，失敗時列出以便找出原因。
