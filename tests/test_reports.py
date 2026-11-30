@@ -449,6 +449,44 @@ def test_cli_report_due_fills_missing_reports(
     assert weekly.read_text(encoding="utf-8") == first
 
 
+def test_cli_report_period_regenerates_that_period(
+    world: tuple[Path, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    data, db_path = world
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GH_PAT", raising=False)
+    weekly = tmp_path / "reports" / "weekly" / "2026-W47.md"
+    weekly.parent.mkdir(parents=True)
+    weekly.write_text("complete report\n", encoding="utf-8")
+    assert _cli(tmp_path, data, db_path, "weekly", "--period", "2026-W47") == 0
+    assert weekly.read_text(encoding="utf-8").startswith("# starstrata 週報 2026-W47")
+    assert sorted(p.name for p in weekly.parent.iterdir()) == ["2026-W47.md"]
+
+
+@pytest.mark.parametrize(
+    "rest",
+    [
+        ("due", "--period", "2026-W47"),
+        ("weekly", "--period", "2026-11"),
+        ("monthly", "--period", "x"),
+    ],
+)
+def test_cli_report_rejects_bad_period(
+    world: tuple[Path, Path], tmp_path: Path, rest: tuple[str, ...]
+) -> None:
+    data, db_path = world
+    assert _cli(tmp_path, data, db_path, *rest) == 2
+    assert not (tmp_path / "reports").exists()
+
+
+def test_cli_report_period_and_date_are_exclusive(world: tuple[Path, Path], tmp_path: Path) -> None:
+    data, db_path = world
+    with pytest.raises(SystemExit) as e:
+        _cli(tmp_path, data, db_path, "weekly", "--period", "2026-W47", "--date", "2026-11-23")
+    assert e.value.code == 2
+
+
 @pytest.mark.parametrize(("run_day", "regenerated"), [("2026-11-25", True), ("2026-11-26", False)])
 def test_cli_report_due_retries_missing_only_shortly_after_period(
     world: tuple[Path, Path],

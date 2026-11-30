@@ -13,6 +13,10 @@ on:
         description: 只建置並部署 dashboard，不收集資料
         type: boolean
         default: false
+      report_period:
+        description: 另外重新產生指定的報告，例如 weekly/2026-W48、monthly/2026-11；留空不產生
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -143,7 +147,16 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: uv run --no-sync python -m starstrata report due
+          # 經環境變數傳入，輸入內容不會被當成指令執行。
+          REPORT_PERIOD: ${{ inputs.report_period }}
+        # 指定的報告先產生，完整時 report due 不會再產生一次。兩者都執行，任一失敗則步驟失敗。
+        run: |
+          status=0
+          if [ -n "$REPORT_PERIOD" ]; then
+            uv run --no-sync python -m starstrata report "${REPORT_PERIOD%%/*}" --period "${REPORT_PERIOD#*/}" || status=$?
+          fi
+          uv run --no-sync python -m starstrata report due || status=$?
+          exit "$status"
 
       - name: 通知
         id: notify

@@ -351,9 +351,19 @@ def cmd_translate(args: argparse.Namespace, cfg: Config) -> int:
 
 
 def cmd_report(args: argparse.Namespace, cfg: Config) -> int:
+    chosen = None
+    if args.period is not None:
+        chosen = reports.parse_period(args.kind, args.period)
+        if chosen is None:
+            raise UsageError(
+                f"report {args.kind} --period {args.period} 無效："
+                "只能搭配 weekly（例如 2026-W48）或 monthly（例如 2026-11）"
+            )
     _report_sync(sync(args.db, cfg, args.data))
     run_day = args.date or run_date(cfg.schedule.timezone)
-    if args.kind == "due":
+    if chosen is not None:
+        periods = [chosen]
+    elif args.kind == "due":
         periods = []
         conn = db.connect(args.db)
         try:
@@ -433,7 +443,9 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["due", reports.WEEKLY, reports.MONTHLY],
         help="due：最近一個完整的週與月，報告不存在，或期間結束 3 天內標示缺漏時產生",
     )
-    p_report.add_argument("--date", type=date.fromisoformat, help="執行日期，預設為今天")
+    when = p_report.add_mutually_exclusive_group()
+    when.add_argument("--date", type=date.fromisoformat, help="執行日期，預設為今天")
+    when.add_argument("--period", help="直接指定 weekly 或 monthly 的期間，例如 2026-W48、2026-11")
     p_report.add_argument("--reports", type=Path, default=Path("reports"), help="報告根目錄")
     p_site = sub.add_parser("site", help="產生 dashboard 靜態網站")
     p_site.add_argument("--out", type=Path, default=Path("_site"), help="輸出目錄，會先清空")
