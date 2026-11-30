@@ -209,3 +209,8 @@ def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
         (' class="rp-warn"', "解"),
         ("", "以"),
     ]
+
+
+def test_rows_with_empty_first_cell_continue_the_group() -> None:
+    html = to_html("| 日期 | Repo |\n|---|---|\n| d1 | a |\n|  | b |\n| d2 | c |")
+    assert re.findall(r"<tr( class=\"cont\")?><td>", html) == ["", ' class="cont"', ""]

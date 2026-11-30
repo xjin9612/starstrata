@@ -336,8 +336,11 @@ def render(
     lines += ["", f"## {m.alerts_heading}", ""]
     if alerts:
         lines += [m.alerts_table, "|---|---|---:|"]
+        # 同一天只在第一列寫日期。
         lines += [
-            f"| {a['date']} | {_link(a['full_name'])} | +{a['daily_stars']:,} |" for a in alerts
+            f"| {a['date'] if k == 0 or a['date'] != alerts[k - 1]['date'] else ''} | "
+            f"{_link(a['full_name'])} | +{a['daily_stars']:,} |"
+            for k, a in enumerate(alerts)
         ]
     else:
         lines.append(m.no_alerts)

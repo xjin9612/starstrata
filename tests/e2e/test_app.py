@@ -227,6 +227,10 @@ def test_report_reader(page: Page, base_url: str) -> None:
     expect(report.locator("code")).to_have_text("m")
     expect(report.locator(".rp-pick strong")).to_have_text(["在做什麼", "為什麼受關注"])
     expect(report.locator(".rp-pick ul")).to_have_css("list-style-type", "none")
+    # 同一天的警示之間沒有分隔線，不同天之間有
+    cells = report.locator(".rp-data").last.locator("tbody tr td:first-child")
+    expect(cells.nth(0)).to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
+    expect(cells.nth(1)).not_to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
     expect(page.locator(".rp-meta a")).to_have_attribute(
         "href", f"https://github.com/{GITHUB_REPO}/blob/HEAD/reports/weekly/2026-W47.md"
     )
@@ -1047,8 +1051,8 @@ def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     toc = page.locator(".rp-toc")
     items = toc.locator("[data-toc]")
-    expect(items).to_have_text(["摘要", "Star 增加最多", "重點專案解讀", "1. rocket"])
-    expect(items.last).to_have_attribute("title", "1. hot/rocket")
+    expect(items).to_have_text(["摘要", "Star 增加最多", "重點專案解讀", "1. rocket", "爆紅警示"])
+    expect(items.nth(3)).to_have_attribute("title", "1. hot/rocket")
     expect(toc.locator('[aria-current="location"]')).to_have_text("摘要")
 
     toc.get_by_role("button", name="Star 增加最多").click()

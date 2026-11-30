@@ -7,6 +7,7 @@
 
 `##` 依序加上 id `rp-s1`、`rp-s2`…；`###` 連同緊接的清單包成 `<section class="rp-pick">`，
 id 依序為 `rp-p1`、`rp-p2`…，供頁面目錄跳轉。含 missing_marker 的引言加上 class `rp-warn`。
+表格中第一欄空白的列加上 class `cont`。
 
 所有文字一律跳脫。只有網址與文字都是同一個 GitHub repo 的連結會轉成站內詳細頁連結，
 其他連結只留文字，因為解讀內容源自 README，不能在頁面產生外部連結。
@@ -101,8 +102,11 @@ def _table(rows: list[list[str]]) -> str:
         return ' class="num"' if k < len(right) and right[k] else ""
 
     th = "".join(f'<th scope="col"{cls(k)}>{_inline(h)}</th>' for k, h in enumerate(head))
+    # 第一欄空白的列延續上一列的分組，例如同一天的爆紅警示。
     trs = "".join(
-        "<tr>" + "".join(f"<td{cls(k)}>{_inline(c)}</td>" for k, c in enumerate(r)) + "</tr>"
+        ('<tr class="cont">' if r and not r[0] else "<tr>")
+        + "".join(f"<td{cls(k)}>{_inline(c)}</td>" for k, c in enumerate(r))
+        + "</tr>"
         for r in body
     )
     table = f'<table class="rp-data"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'

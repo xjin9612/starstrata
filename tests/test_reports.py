@@ -812,3 +812,32 @@ def test_disclaimer_has_no_nested_parentheses() -> None:
     assert ZH_TW.disclaimer.format(model=label) == (
         "以下解讀由 AI 依 repo 描述與 README 產生，可能有誤。模型：`a`（無法使用時改用 `b`）。"
     )
+
+
+def test_alerts_table_writes_each_date_once(world: tuple[Path, Path]) -> None:
+    _, db_path = world
+    conn = db.connect(db_path)
+    try:
+        conn.execute("DELETE FROM alerts")
+        conn.executemany(
+            "INSERT INTO alerts (node_id, date, daily_stars, baseline) VALUES (?, ?, ?, NULL)",
+            [("R_a", "2026-11-18", 50), ("R_a", "2026-11-20", 250), ("R_b", "2026-11-20", 400)],
+        )
+        text, _ = generate(
+            conn,
+            WEEK,
+            llm_top_n=0,
+            model="m",
+            base_lookback_days=7,
+            interpreter=None,
+            fetch_readme=None,
+            messages=ZH_TW,
+        )
+    finally:
+        conn.close()
+    rows = text.split("## 爆紅警示")[1].strip().splitlines()[2:]
+    assert rows == [
+        "| 2026-11-18 | [o/a](https://github.com/o/a) | +50 |",
+        "| 2026-11-20 | [o/b](https://github.com/o/b) | +400 |",
+        "|  | [o/a](https://github.com/o/a) | +250 |",
+    ]
