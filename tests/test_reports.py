@@ -15,11 +15,12 @@ from starstrata.cli import main
 from starstrata.config import Config, load_config
 from starstrata.github.http import GitHubClient, GitHubError
 from starstrata.ingest import sync
-from starstrata.messages import EN, ZH_TW
+from starstrata.messages import EN, ZH_TW, Messages
 from starstrata.reports import (
     MONTHLY,
     WEEKLY,
     Interpretation,
+    Interpreter,
     InterpretError,
     Period,
     build_prompt,
@@ -579,7 +580,7 @@ def test_partial_interpretation_is_marked_missing(world: tuple[Path, Path]) -> N
     _, db_path = world
 
     def partial(system: str, prompt: str, expected: Sequence[str]) -> dict[str, Interpretation]:
-        return {expected[0]: Interpretation(what="w", why="y")}
+        return {expected[0]: Interpretation(what="做事", why="熱門")}
 
     conn = db.connect(db_path)
     try:
@@ -699,3 +700,69 @@ def test_parse_period_reverses_label(kind: str, label: str, expected: tuple[date
 )
 def test_parse_period_rejects_unknown_labels(kind: str, label: str) -> None:
     assert parse_period(kind, label) is None
+
+
+def _generate_with(db_path: Path, interpreter: Interpreter, m: Messages) -> tuple[str, bool]:
+    conn = db.connect(db_path)
+    try:
+        return generate(
+            conn,
+            WEEK,
+            llm_top_n=2,
+            model="m",
+            base_lookback_days=7,
+            interpreter=interpreter,
+            fetch_readme=None,
+            messages=m,
+        )
+    finally:
+        conn.close()
+
+
+def test_prompt_ends_with_language_reminder() -> None:
+    from starstrata.reports import Gainer
+
+    g = Gainer("R", "o/r", "d", [], None, 10, 5)
+    for m in (ZH_TW, EN):
+        prompt = build_prompt(WEEK, [g], {"o/r": "An English README"}, m)
+        assert prompt.endswith("</repo>\n\n" + m.prompt_language)
+
+
+def test_wrong_language_interpretation_is_marked_missing(world: tuple[Path, Path]) -> None:
+    _, db_path = world
+
+    def english(system: str, prompt: str, expected: Sequence[str]) -> dict[str, Interpretation]:
+        return {
+            "o/a": Interpretation(what="English what", why="熱門"),
+            "o/b": Interpretation(what="做事", why="English why"),
+        }
+
+    text, ok = _generate_with(db_path, english, ZH_TW)
+    assert not ok and has_missing(text)
+    assert f"{ZH_TW.missing_marker}o/a、o/b 的解讀不是繁體中文" in text
+    assert "English" not in text and "### 1." not in text
+
+
+def test_missing_and_wrong_language_are_separate_lines(world: tuple[Path, Path]) -> None:
+    _, db_path = world
+
+    def only_a(system: str, prompt: str, expected: Sequence[str]) -> dict[str, Interpretation]:
+        return {"o/a": Interpretation(what="no Chinese", why="hot")}
+
+    text, ok = _generate_with(db_path, only_a, ZH_TW)
+    notes = [line for line in text.splitlines() if line.startswith(ZH_TW.missing_marker)]
+    assert not ok and notes == [
+        f"{ZH_TW.missing_marker}模型沒有回傳 o/b 的解讀",
+        f"{ZH_TW.missing_marker}o/a 的解讀不是繁體中文",
+    ]
+    assert ZH_TW.disclaimer.split("{")[0] not in text
+
+
+def test_english_report_rejects_answers_without_latin_letters(world: tuple[Path, Path]) -> None:
+    _, db_path = world
+
+    def chinese(system: str, prompt: str, expected: Sequence[str]) -> dict[str, Interpretation]:
+        return {name: Interpretation(what="做事", why="熱門") for name in expected}
+
+    text, ok = _generate_with(db_path, chinese, EN)
+    assert not ok and "the interpretation for o/a, o/b is not in English" in text

@@ -252,7 +252,7 @@ def render(
 ) -> str:
     """model 是 model_label 的結果。
 
-    note 不為 None 時，在解讀段落開頭加上這一行（以 missing_marker 或 skipped_marker 開頭）。
+    note 不為 None 時，在解讀段落開頭加上這段文字；每一行以 missing_marker 或 skipped_marker 開頭。
     """
     start, end = period.start.isoformat(), period.end.isoformat()
     # 數字只用期間內的資料；repo 名稱、語言與解讀取自產生當下。
@@ -391,6 +391,8 @@ def build_prompt(
             f"readme:\n{readme or m.prompt_none}\n"
             "</repo>"
         )
+    # 只寫在 system prompt 時，模型會跟著英文 README 用英文回答。
+    parts.append(m.prompt_language)
     return "\n\n".join(parts)
 
 
@@ -512,10 +514,21 @@ def generate(
         log.warning("解讀失敗：%s", e)
         note = m.missing_marker + m.interpret_failed.format(error=_plain(str(e), m))
         return render(conn, period, top, None, note, model, m), False
+    answer = re.compile(m.answer_pattern)
     missing = [g.full_name for g in focus if g.full_name not in result]
-    if not missing:
-        return render(conn, period, top, result, None, model, m), True
-    log.warning("模型沒有回傳這些 repo 的解讀：%s", ", ".join(missing))
-    names = m.list_separator.join(missing)
-    note = m.missing_marker + m.interpret_missing.format(names=names)
-    return render(conn, period, top, result, note, model, m), False
+    wrong = [
+        name
+        for name in (g.full_name for g in focus if g.full_name in result)
+        if not (answer.search(result[name].what) and answer.search(result[name].why))
+    ]
+    result = {name: item for name, item in result.items() if name not in wrong}
+    notes: list[str] = []
+    if missing:
+        log.warning("模型沒有回傳這些 repo 的解讀：%s", ", ".join(missing))
+        names = m.list_separator.join(missing)
+        notes.append(m.missing_marker + m.interpret_missing.format(names=names))
+    if wrong:
+        log.warning("這些 repo 的解讀不是設定的語言：%s", ", ".join(wrong))
+        names = m.list_separator.join(wrong)
+        notes.append(m.missing_marker + m.interpret_wrong_language.format(names=names))
+    return render(conn, period, top, result, "\n".join(notes) or None, model, m), not notes

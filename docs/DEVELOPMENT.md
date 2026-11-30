@@ -541,6 +541,8 @@ updated = 2026-11-24
 - 提供給模型的資料：名稱、語言、topics、star 數、描述、README 前 4000 字元。README 用 `GH_PAT` 抓取，抓取失敗時略過該 repo 的 README。
 - repo 描述與 README 放在 `<repo>` 標籤內，內容中的 `<repo>`、`</repo>` 先替換掉。system prompt 指示模型把標籤內容當資料，不當指示。
 - 只採用輸入名單內的 `full_name`，其他回傳內容丟棄。
+- 語言要求寫在 system prompt，並在 prompt 結尾以 `prompt_language` 再寫一次。只寫在 system prompt 時，模型會跟著英文 README 用英文回答。
+- what 與 why 都要找得到 `answer_pattern` 的字元才採用：繁中要有中文字，英文要有拉丁字母。只檢查有沒有這類字元，不判斷整段的語言。
 - 解讀與解讀失敗的錯誤訊息寫進報告前當純文字處理：壓成單行，移除網址與 email，跳脫 Markdown 符號（含 `<`、`>`，HTML 只會顯示成文字）。
 
 供應商：
@@ -557,12 +559,13 @@ updated = 2026-11-24
 
 未設定所選供應商的 API key 時，解讀段落寫 `skipped_marker`（繁中為 `> 未產生解讀：`）開頭的說明，報告視為完整，結束碼 `0`。
 
-解讀缺漏時，解讀段落以 `missing_marker`（繁中為 `> 解讀缺漏：`）開頭的一行說明原因。`report due` 只比對這個行首，各語言的行首都認得：
+解讀缺漏時，解讀段落以 `missing_marker`（繁中為 `> 解讀缺漏：`）開頭的行說明原因，每種原因一行。`report due` 只比對這個行首，各語言的行首都認得：
 
 | 情況 | 結束碼 |
 |---|---|
 | API 錯誤、拒答、輸出截斷或格式不符 | `1` |
 | 模型只回傳部分 repo 的解讀 | `1` |
+| 解讀不符合 `answer_pattern`，該 repo 不寫入解讀 | `1` |
 
 ### 報告轉 HTML
 
