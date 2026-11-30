@@ -909,7 +909,7 @@ def test_long_repo_name_wraps_at_top_and_scrolling_does_not_jump(
     title = page.locator("#view .d-mini-title")
     expect(title).to_be_visible()
     assert title.evaluate("el => el.scrollWidth > el.clientWidth")
-    assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
+    _assert_no_horizontal_scroll(page)
 
 
 def test_repo_detail_links_starcore_review(page: Page, base_url: str) -> None:
@@ -1095,13 +1095,28 @@ def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> No
     expect(page.locator(".rp-toc")).to_be_hidden()
 
 
+# 超出視窗右緣的元素，失敗時列出以便找出原因。
+_OVERFLOW_JS = """() => {
+  const w = window.innerWidth;
+  const wide = [...document.querySelectorAll('body *')]
+    .filter(e => e.getBoundingClientRect().right > w + 0.5)
+    .map(e => `${e.tagName}.${[...e.classList].join('.')} ${e.getBoundingClientRect().right}`);
+  return { over: document.documentElement.scrollWidth - w, wide: wide.slice(0, 10) };
+}"""
+
+
+def _assert_no_horizontal_scroll(page: Page) -> None:
+    result = page.evaluate(_OVERFLOW_JS)
+    assert result["over"] <= 0, result["wide"]
+
+
 @pytest.mark.parametrize("width", [360, 768, 1440, 2560])
 @pytest.mark.parametrize("route", ROUTES)
 def test_no_horizontal_scroll(page: Page, base_url: str, width: int, route: str) -> None:
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(base_url + route)
     _loaded(page)
-    assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
+    _assert_no_horizontal_scroll(page)
 
 
 @pytest.mark.parametrize("width", [360, 1440])
@@ -1110,7 +1125,7 @@ def test_english_no_horizontal_scroll(page: Page, base_url_en: str, width: int, 
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(base_url_en + route)
     _loaded(page)
-    assert page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0
+    _assert_no_horizontal_scroll(page)
 
 
 @pytest.mark.parametrize(("data_date", "fresh"), [("2026-11-29", 1), ("2026-11-30", 0)])
