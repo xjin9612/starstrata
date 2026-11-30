@@ -312,7 +312,7 @@ def render(
             item = interpretations[g.full_name]
             lines += [
                 "",
-                f"### {i}. {_link(g.full_name)}",
+                f"### {i}. {_link(g.full_name)} · +{g.gained:,} ★",
                 "",
                 "- " + m.what.format(text=_plain(item.what, m)),
                 "- " + m.why.format(text=_plain(item.why, m)),

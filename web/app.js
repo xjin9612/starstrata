@@ -564,7 +564,9 @@ function tocHtml(html, lang) {
     if (el.matches('h3[id]')) sections.push({ id: el.id, text: el.textContent, picks: [] });
     else if (el.matches('.rp-pick[id]') && sections.length) {
       // 目錄寬度有限，只列 repo 名稱，完整名稱放在 title
-      const h4 = el.querySelector('h4'), full = h4?.textContent || '';
+      const h4 = el.querySelector('h4');
+      h4?.querySelector('.rp-gain')?.remove();
+      const full = h4?.textContent || '';
       h4?.querySelector('.own')?.remove();
       sections.at(-1).picks.push({ id: el.id, text: h4?.textContent || '', full });
     }

@@ -7,7 +7,7 @@
 
 `##` 依序加上 id `rp-s1`、`rp-s2`…；`###` 連同緊接的清單包成 `<section class="rp-pick">`，
 id 依序為 `rp-p1`、`rp-p2`…，供頁面目錄跳轉。含 missing_marker 的引言加上 class `rp-warn`。
-表格中第一欄空白的列加上 class `cont`。
+表格中第一欄空白的列加上 class `cont`。重點專案標題結尾的本期新增放進 `span.rp-gain`。
 
 所有文字一律跳脫。只有網址與文字都是同一個 GitHub repo 的連結會轉成站內詳細頁連結，
 其他連結只留文字，因為解讀內容源自 README，不能在頁面產生外部連結。
@@ -24,6 +24,8 @@ _REPO_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)
 _LINK = re.compile(r"\[([^\]\\]+)\]\((https://[^)\s]+)\)")
 _ALIGN = re.compile(r"\s*:?-{3,}:?\s*")
 _BLOCK_START = re.compile(r"(#{1,3} |\||- |> )")
+# 重點專案標題結尾的本期新增，例如 ` · +8,607 ★`。
+_PICK_GAIN = re.compile(r"(.*\S) · (\+[\d,]+ ★)")
 
 
 def _inline(text: str) -> str:
@@ -139,10 +141,13 @@ def to_html(md: str) -> str:
             body = ""
             if i < len(lines) and lines[i].startswith("- "):
                 body, i = _list(lines, i)
-            out.append(
-                f'<section class="rp-pick" id="rp-p{picks}">'
-                f"<h4>{_inline(line[4:])}</h4>{body}</section>"
-            )
+            head = _inline(line[4:])
+            if gain := _PICK_GAIN.fullmatch(line[4:]):
+                head = (
+                    f"<span>{_inline(gain.group(1))}</span>"
+                    f'<span class="rp-gain">{html.escape(gain.group(2))}</span>'
+                )
+            out.append(f'<section class="rp-pick" id="rp-p{picks}"><h4>{head}</h4>{body}</section>')
         elif line.startswith("## "):
             sections += 1
             out.append(f'<h3 id="rp-s{sections}">{_inline(line[3:])}</h3>')

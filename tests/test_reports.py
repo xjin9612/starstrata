@@ -166,7 +166,7 @@ def test_generate_full_report(world: tuple[Path, Path]) -> None:
     assert ok
     assert text.startswith("# starstrata 週報 2026-W47（2026-11-16 至 2026-11-22）\n")
     assert "| 1 | [o/a](https://github.com/o/a) | Python | +310 | 410 |" in text
-    assert "### 1. [o/a](https://github.com/o/a)" in text
+    assert "### 1. [o/a](https://github.com/o/a) · +310 ★\n" in text
     assert "- **為什麼受關注**：因為 熱門" in text
     assert "o/b 做事" not in text
     assert "| [o/b](https://github.com/o/b) | 2026-11-20 | Rust | 90 |" in text

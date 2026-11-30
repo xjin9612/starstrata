@@ -190,7 +190,11 @@ def test_each_pick_is_one_section_with_its_list(db_path: Path) -> None:
     picks = re.findall(
         r'<section class="rp-pick" id="rp-p(\d)"><h4>(.*?)</h4><ul>(.*?)</ul></section>', html
     )
-    assert [(n, h.split("<")[0]) for n, h, _ in picks] == [("1", "1. "), ("2", "2. ")]
+    assert [n for n, _, _ in picks] == ["1", "2"]
+    assert picks[0][1] == (
+        '<span>1. <a href="#/repo/o/a"><span class="own">o/</span>a</a></span>'
+        '<span class="rp-gain">+310 ★</span>'
+    )
     assert all(body.count("<li>") == 2 for _, _, body in picks)
 
 

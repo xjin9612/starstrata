@@ -119,7 +119,7 @@ def _report(title: str, top: str) -> str:
         "| # | Repo | 本期新增 ★ |\n|---:|---|---:|\n"
         f"| 1 | [{top}](https://github.com/{top}) | +100 |\n\n"
         f"## {ZH_TW.interpretation_heading}\n\n> {ZH_TW.disclaimer.format(model='`m`')}\n\n"
-        f"### 1. [{top}](https://github.com/{top})\n\n"
+        f"### 1. [{top}](https://github.com/{top}) · +100 ★\n\n"
         f"- {ZH_TW.what.format(text='做事')}\n- {ZH_TW.why.format(text='熱門')}\n\n"
         f"## {ZH_TW.alerts_heading}\n\n{ZH_TW.alerts_table}\n|---|---|---:|\n"
         "| 2026-11-20 | a | +300 |\n|  | b | +200 |\n| 2026-11-21 | c | +250 |\n"
