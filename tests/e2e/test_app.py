@@ -27,7 +27,7 @@ COLLECTED = datetime.fromisoformat(COLLECTED_AT)
 _UI_TEXT_JS = """() => {
   const c = document.body.cloneNode(true);
   c.querySelectorAll('.desc,.pop,.d-desc,.note-box,.dd-snip,.topics,.name,.dd-name,td.repo,'
-    + '.report,.rp-tops,.foot-src span:not(.sr)').forEach(e => e.remove());
+    + '.report,.rp-toc ol,.rp-tops,.foot-src span:not(.sr)').forEach(e => e.remove());
   const attrs = [...c.querySelectorAll('[aria-label],[title],[placeholder]')].map(e =>
     ["aria-label", "title", "placeholder"].map(a => e.getAttribute(a)).join(" "));
   return c.innerText + ' ' + attrs.join(' ') + ' ' + document.title;
@@ -223,8 +223,10 @@ def test_report_reader(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     report = page.locator(".report")
     expect(report.locator("h3").first).to_have_text("摘要")
-    expect(report.locator('a[href="#/repo/hot/rocket"]')).to_have_count(1)
+    expect(report.locator('a[href="#/repo/hot/rocket"]')).to_have_count(2)
     expect(report.locator("code")).to_have_text("m")
+    expect(report.locator(".rp-pick strong")).to_have_text(["在做什麼", "為什麼受關注"])
+    expect(report.locator(".rp-pick ul")).to_have_css("list-style-type", "none")
     expect(page.locator(".rp-meta a")).to_have_attribute(
         "href", f"https://github.com/{GITHUB_REPO}/blob/HEAD/reports/weekly/2026-W47.md"
     )
@@ -232,7 +234,7 @@ def test_report_reader(page: Page, base_url: str) -> None:
     expect(nav).to_have_count(1)
     expect(nav).to_have_text("上一期 2026-W46")
 
-    report.locator('a[href="#/repo/hot/rocket"]').click()
+    report.locator('a[href="#/repo/hot/rocket"]').first.click()
     expect(page.locator("h2")).to_contain_text("hot/rocket")
     page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/reports/weekly/2026-W47")
@@ -1011,6 +1013,7 @@ def test_english_interface_has_no_chinese(page: Page, base_url_en: str, route: s
 def test_report_body_keeps_its_own_language(page: Page, base_url_en: str) -> None:
     page.goto(f"{base_url_en}#/reports/weekly/2026-W47")
     expect(page.locator(".report")).to_have_attribute("lang", "zh-Hant")
+    expect(page.locator(".rp-toc ol").first).to_have_attribute("lang", "zh-Hant")
 
 
 def test_content_width_is_capped_on_wide_screens(page: Page, base_url: str) -> None:
@@ -1037,6 +1040,34 @@ def test_report_reader_is_centered_in_content(page: Page, base_url: str, width: 
     assert reader["width"] < main["width"] - 200
     assert reader["x"] + reader["width"] / 2 == pytest.approx(main["x"] + main["width"] / 2, abs=1)
     assert _box(page, ".rp-page .back")["x"] == pytest.approx(reader["x"], abs=1)
+
+
+def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 500})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    toc = page.locator(".rp-toc")
+    items = toc.locator("[data-toc]")
+    expect(items).to_have_text(["摘要", "Star 增加最多", "重點專案解讀", "1. rocket"])
+    expect(items.last).to_have_attribute("title", "1. hot/rocket")
+    expect(toc.locator('[aria-current="location"]')).to_have_text("摘要")
+
+    toc.get_by_role("button", name="Star 增加最多").click()
+    expect(toc.locator('[aria-current="location"]')).to_have_text("Star 增加最多")
+    expect(page.locator("#rp-s2")).to_be_focused()
+    top = page.evaluate("document.getElementById('rp-s2').getBoundingClientRect().top")
+    padding = page.evaluate(
+        "parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)"
+    )
+    assert top == pytest.approx(padding, abs=2)
+    # 目錄固定在視窗內
+    assert _box(page, ".rp-toc")["y"] >= 0
+
+
+def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1300, "height": 900})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    expect(page.locator(".report")).to_be_visible()
+    expect(page.locator(".rp-toc")).to_be_hidden()
 
 
 @pytest.mark.parametrize("width", [360, 768, 1440, 2560])

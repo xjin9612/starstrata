@@ -118,7 +118,9 @@ def _report(title: str, top: str) -> str:
         f"## {ZH_TW.gainers_report_heading}\n\n"
         "| # | Repo | 本期新增 ★ |\n|---:|---|---:|\n"
         f"| 1 | [{top}](https://github.com/{top}) | +100 |\n\n"
-        "## 重點專案解讀\n\n> 由 AI 模型（`m`）依 repo 描述與 README 產生，可能有誤。\n"
+        f"## {ZH_TW.interpretation_heading}\n\n> {ZH_TW.disclaimer.format(model='`m`')}\n\n"
+        f"### 1. [{top}](https://github.com/{top})\n\n"
+        f"- {ZH_TW.what.format(text='做事')}\n- {ZH_TW.why.format(text='熱門')}\n"
     )
 
 

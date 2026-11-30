@@ -555,6 +555,26 @@ async function viewReports(route, meta) {
     }).join('')}</ol></section>`).join('');
 }
 
+// 項目取自報告內文，標上內文的語言。rp.html 已由 report_html 跳脫
+function tocHtml(html, lang) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  const sections = [];
+  for (const el of tpl.content.children) {
+    if (el.matches('h3[id]')) sections.push({ id: el.id, text: el.textContent, picks: [] });
+    else if (el.matches('.rp-pick[id]') && sections.length) {
+      // 目錄寬度有限，只列 repo 名稱，完整名稱放在 title
+      const h4 = el.querySelector('h4'), full = h4?.textContent || '';
+      h4?.querySelector('.own')?.remove();
+      sections.at(-1).picks.push({ id: el.id, text: h4?.textContent || '', full });
+    }
+  }
+  if (sections.length < 2) return '';
+  const item = it => `<button type="button" data-toc="${esc(it.id)}" title="${esc(it.full || it.text)}">${esc(it.text)}</button>`;
+  return `<nav class="rp-toc" aria-label="${t('reports.toc')}"><ol${lang ? ` lang="${esc(lang)}"` : ''}>${sections.map(sec => `<li>${item(sec)}${
+    sec.picks.length ? `<ol>${sec.picks.map(p => `<li>${item(p)}</li>`).join('')}</ol>` : ''}</li>`).join('')}</ol></nav>`;
+}
+
 async function viewReport(route) {
   const key = `reports/${route.kind}/${route.period}`;
   let rp;
@@ -570,14 +590,14 @@ async function viewReport(route) {
       ${older ? `<a class="btn" href="${reportHref(older)}">${ICON.back}${esc(t('reports.older', { period: older.period }))}</a>` : '<span></span>'}
       ${newer ? `<a class="btn" href="${reportHref(newer)}">${esc(t('reports.newer', { period: newer.period }))}<span class="rot">${ICON.back}</span></a>` : ''}
     </nav>` : '';
-  return `<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
+  return `<div class="rp-layout">${tocHtml(rp.html, rp.lang)}<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
     <div class="rp-head">
       <h2 tabindex="-1">${esc(t('reports.title.' + rp.kind, { period: rp.period }))}</h2>
       <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(rp.end)}</span>
         ${rp.url ? `<a href="${esc(rp.url)}" target="_blank" rel="noopener noreferrer">${t('reports.source')} ↗<span class="sr">${t('newTab')}</span></a>` : ''}</p>
     </div>
     <div class="report"${rp.lang ? ` lang="${esc(rp.lang)}"` : ''}>${rp.html}</div>
-    ${nav}</div>`;
+    ${nav}</div></div>`;
 }
 
 const RANGES = { '30': 30, '90': 90, '365': 365, all: Infinity };
@@ -961,6 +981,7 @@ function measureSticky() {
   updateStuck();
 }
 function updateStuck() {
+  updateToc();
   // repo 詳細頁：名稱捲出畫面之後才顯示精簡列
   const mini = $('#view .d-mini');
   if (mini) mini.hidden = $('#view .d-head h2').getBoundingClientRect().bottom > 0;
@@ -968,6 +989,19 @@ function updateStuck() {
   if (!f) return;
   const top = parseFloat(getComputedStyle(f).top) || 0;
   f.classList.toggle('is-stuck', getComputedStyle(f).position === 'sticky' && f.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0);
+}
+// 目錄標出最後一個捲過 sticky 區下緣的項目；還沒捲到任何項目時標第一項，捲到底時標最後一項
+function updateToc() {
+  const toc = $('#view .rp-toc');
+  if (!toc || getComputedStyle(toc).display === 'none') return;
+  const line = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8;
+  const items = [...toc.querySelectorAll('[data-toc]')];
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  const cur = atEnd ? items.at(-1) : (items.findLast(b => document.getElementById(b.dataset.toc)?.getBoundingClientRect().top <= line) ?? items[0]);
+  for (const b of items) {
+    if (b === cur) b.setAttribute('aria-current', 'location');
+    else b.removeAttribute('aria-current');
+  }
 }
 window.addEventListener('resize', measureSticky);
 
@@ -1031,6 +1065,13 @@ document.addEventListener('click', e => {
     entry().range = b.dataset.range;
     document.querySelectorAll('[data-range]').forEach(x => x.setAttribute('aria-pressed', x.dataset.range === b.dataset.range));
     drawCharts();
+  } else if (b.dataset.toc) {
+    const target = document.getElementById(b.dataset.toc);
+    if (target) {
+      target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'start' });
+    }
   } else if (b.hasAttribute('data-back')) {
     history.back();
   } else if (b.hasAttribute('data-retry')) {

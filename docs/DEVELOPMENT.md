@@ -465,6 +465,7 @@ JSON 檔：
 - 寬度支援 360 到 2560 px。720 px 以下是手機版面；721 到 1100 px 的桌面版縮小搜尋框，頁首不顯示更新時間。e2e 測試檢查各頁沒有橫向捲軸。
 - 內容最寬 1680 px（`--content-max`），寬螢幕時置中、左右留白；頁首與頁尾的底色仍然滿版。卡片格線用 `repeat(auto-fill, minmax(300px, 1fr))`，1440 px 排 4 欄，1680 px 以上排 5 欄，手機排 1 欄。
 - 資料型頁面（列表、repo 詳細頁）用滿內容寬度。閱讀型頁面（報告閱讀頁）連同返回按鈕與上下期連結收窄到 100ch，在內容區置中。
+- 報告閱讀頁在 1400 px 以上，於閱讀欄左側固定顯示目錄：`##` 段落與重點專案（只列 repo 名稱）。點了捲到該處並移動焦點；捲動時標出目前段落，捲到底時標最後一項。目錄項目取自報告內文，標上內文的 `lang`。
 - 內容不足一個畫面高時，頁尾貼齊畫面底部。報告只從「報告」分頁進入，不放在頁尾。
 - 頁尾是三站共用的家族導覽：左邊是「地層觀測站」與三站的按鈕，依序是 starstrata、starcore、starfault；右邊是 GitHub 原始碼按鈕。starstrata 是目前這站，用主色框標出、不做連結；其他站另開分頁。720 px 以下改成上下排列。
 - `web/family/` 的 icon 複製自其他 repo，對方換 icon 時要重新複製：`starcore.svg`、`starfault.svg` 來自各 repo 的 `assets/icon.svg`，`observatory.svg` 來自家族規劃 repo starbedrock（私有）的 `telegram/group-photo.svg`。
@@ -571,7 +572,9 @@ updated = 2026-11-24
 
 `starstrata site` 讀取 `reports/weekly/*.md` 與 `reports/monthly/*.md`，由 `report_html` 轉成 HTML。檔名無法還原成期間的報告記警告後略過。
 
-- 只轉換 `reports.render()` 會用到的語法：標題、段落、清單、引言、表格、反斜線跳脫、行內 code、repo 連結。不引入 Markdown 套件。
+- 只轉換 `reports.render()` 會用到的語法：標題、段落、清單、引言、表格、反斜線跳脫、`**粗體**`、行內 code、repo 連結。不引入 Markdown 套件。
+- `##` 加上 id `rp-s1`、`rp-s2`…。`###` 連同緊接的清單包成 `section.rp-pick`，id 為 `rp-p1`、`rp-p2`…，供目錄跳轉。
+- 含 `missing_marker` 的引言加上 class `rp-warn`，顯示成警示框；其他引言（模型說明、`skipped_marker`）顯示成小字註記。
 - 所有文字一律跳脫。只有網址與文字是同一個 `https://github.com/<owner>/<name>` 的連結會轉成站內的 `#/repo/<owner>/<name>`，其他連結只留文字。解讀內容源自 README，不能在頁面產生外部連結。
 - 標題層級下移一級（`##` 轉成 `h3`），報告的 `#` 標題不輸出，由頁面顯示。
 - `top` 由「Star 增加最多」段落的表格取得，標題取自 `messages`，各語言的標題都認得。`lang` 也依這個標題判斷。

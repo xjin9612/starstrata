@@ -93,12 +93,12 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
     html = to_html(md)
     assert title(md) == NEXT_WEEK.title(ZH_TW)
     assert "<h1" not in html and NEXT_WEEK.title(ZH_TW) not in html
-    assert re.findall(r"<h3>(.*?)</h3>", html) == [
-        "摘要",
-        "Star 增加最多",
-        "重點專案解讀",
-        "新上榜",
-        "爆紅警示",
+    assert re.findall(r'<h3 id="rp-s(\d)">(.*?)</h3>', html) == [
+        ("1", "摘要"),
+        ("2", "Star 增加最多"),
+        ("3", "重點專案解讀"),
+        ("4", "新上榜"),
+        ("5", "爆紅警示"),
     ]
     assert top_repos(md) == ["o/a", "o/b"]
     assert '<a href="#/repo/o/a"><span class="own">o/</span>a</a>' in html
@@ -109,7 +109,7 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
 def test_english_report_structure_and_top_repos(db_path: Path) -> None:
     md = _render(db_path, NEXT_WEEK, messages=EN)
     assert title(md) == "starstrata weekly report 2026-W47 (2026-11-16 to 2026-11-22)"
-    assert re.findall(r"<h3>(.*?)</h3>", to_html(md)) == [
+    assert re.findall(r'<h3 id="rp-s\d">(.*?)</h3>', to_html(md)) == [
         "Summary",
         "Most stars gained",
         "Highlights",
@@ -173,3 +173,39 @@ def test_hostile_markdown_stays_text(md: str, expected: str) -> None:
 def test_top_repos_without_section() -> None:
     assert top_repos("# t\n\n## 摘要\n\n- x\n") == []
     assert title("## 摘要\n") is None
+
+
+def test_bold_labels_become_strong(db_path: Path) -> None:
+    html = to_html(_render(db_path, NEXT_WEEK))
+    assert "<li><strong>在做什麼</strong>：" in html
+    assert "**" not in html
+
+
+def test_escaped_asterisks_stay_literal() -> None:
+    assert to_html("- \\*\\*x\\*\\* and **y**") == "<ul><li>**x** and <strong>y</strong></li></ul>"
+
+
+def test_each_pick_is_one_section_with_its_list(db_path: Path) -> None:
+    html = to_html(_render(db_path, NEXT_WEEK))
+    picks = re.findall(
+        r'<section class="rp-pick" id="rp-p(\d)"><h4>(.*?)</h4><ul>(.*?)</ul></section>', html
+    )
+    assert [(n, h.split("<")[0]) for n, h, _ in picks] == [("1", "1. "), ("2", "2. ")]
+    assert all(body.count("<li>") == 2 for _, _, body in picks)
+
+
+def test_pick_without_list_is_still_a_section() -> None:
+    assert to_html("### 1. x\n\n## next") == (
+        '<section class="rp-pick" id="rp-p1"><h4>1. x</h4></section>\n<h3 id="rp-s1">next</h3>'
+    )
+
+
+def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
+    def partial(system: str, prompt: str, expected: Sequence[str]) -> dict[str, Interpretation]:
+        return {"o/a": Interpretation(what="做事", why="熱門")}
+
+    html = to_html(_render(db_path, NEXT_WEEK, partial))
+    assert re.findall(r"<blockquote( class=\"rp-warn\")?>(.)", html) == [
+        (' class="rp-warn"', "解"),
+        ("", "以"),
+    ]

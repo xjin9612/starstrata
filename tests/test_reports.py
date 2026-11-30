@@ -167,7 +167,7 @@ def test_generate_full_report(world: tuple[Path, Path]) -> None:
     assert text.startswith("# starstrata 週報 2026-W47（2026-11-16 至 2026-11-22）\n")
     assert "| 1 | [o/a](https://github.com/o/a) | Python | +310 | 410 |" in text
     assert "### 1. [o/a](https://github.com/o/a)" in text
-    assert "- 為什麼受關注：因為 熱門" in text
+    assert "- **為什麼受關注**：因為 熱門" in text
     assert "o/b 做事" not in text
     assert "| [o/b](https://github.com/o/b) | 2026-11-20 | Rust | 90 |" in text
     assert "本期沒有爆紅警示。" in text
@@ -326,7 +326,8 @@ def test_english_report_uses_english_prompt(world: tuple[Path, Path]) -> None:
     assert ok and systems == [EN.system_prompt]
     assert prompts[0].startswith("Period: 2026-11-16 to 2026-11-22.")
     assert text.startswith("# starstrata weekly report 2026-W47 (2026-11-16 to 2026-11-22)\n")
-    assert "- What it does: does" in text and "- Why it is getting attention: hot" in text
+    assert "- **What it does**: does" in text
+    assert "- **Why it is getting attention**: hot" in text
 
 
 def test_prompt_marks_repo_content_as_data() -> None:
@@ -766,3 +767,10 @@ def test_english_report_rejects_answers_without_latin_letters(world: tuple[Path,
 
     text, ok = _generate_with(db_path, chinese, EN)
     assert not ok and "the interpretation for o/a, o/b is not in English" in text
+
+
+def test_disclaimer_has_no_nested_parentheses() -> None:
+    label = model_label(["a", "b"], ZH_TW)
+    assert ZH_TW.disclaimer.format(model=label) == (
+        "以下解讀由 AI 依 repo 描述與 README 產生，可能有誤。模型：`a`（無法使用時改用 `b`）。"
+    )

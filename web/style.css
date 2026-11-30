@@ -218,19 +218,37 @@ button { font: inherit; color: inherit; }
 .rp-meta { margin: 6px 0 16px; display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 14px; }
 .rp-meta a { color: var(--ink); font-weight: 600; }
 .rp-page { max-width: 100ch; margin: 0 auto; }
+.rp-toc { display: none; }
+@media (min-width: 1400px) {
+  .rp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 100ch) minmax(0, 1fr); column-gap: 32px; }
+  .rp-layout > .rp-page { grid-column: 2; grid-row: 1; max-width: none; margin: 0; min-width: 0; }
+  .rp-toc { display: block; grid-column: 1; grid-row: 1; justify-self: end; align-self: start; position: sticky; top: calc(var(--tabs-h, 49px) + 16px); width: min(240px, 100%); max-height: calc(100vh - var(--tabs-h, 49px) - 32px); overflow-y: auto; margin-top: 56px; font-size: 14px; }
+  .rp-toc ol { list-style: none; margin: 0; padding: 0; }
+  .rp-toc ol ol { margin: 2px 0 6px; padding-left: 10px; font-size: 13px; }
+  .rp-toc button { display: block; width: 100%; padding: 4px 10px; border: 0; border-left: 2px solid var(--border); background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rp-toc button:hover { color: var(--ink); }
+  .rp-toc button[aria-current] { border-left-color: var(--accent); color: var(--accent); font-weight: 600; }
+}
 .report h3 { font-size: 20px; line-height: 28px; margin: 28px 0 10px; }
 .report h4 { font-size: 17px; line-height: 24px; margin: 20px 0 6px; }
 .report p, .report ul { margin: 0 0 10px; }
 .report ul { padding-left: 1.4em; }
 .report li { margin: 2px 0; }
-.report blockquote { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); }
+.report strong { font-weight: 600; color: var(--ink); }
+.report blockquote { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.report blockquote code { white-space: nowrap; overflow-wrap: normal; }
+.report blockquote.rp-warn { padding: 10px 14px; border: 1px solid var(--hot); border-radius: var(--radius-sm); background: var(--hot-soft); color: var(--ink); font-size: inherit; }
+.report .rp-pick { margin: 0 0 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.report .rp-pick h4 { margin: 0 0 6px; }
+.report .rp-pick ul { list-style: none; margin: 0; padding: 0; }
+.report .rp-pick li + li { margin-top: 4px; }
 .report a { font-weight: 600; text-decoration: none; }
 .report a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .report .own { font-weight: 400; color: var(--muted); }
 .report code { font-family: var(--font-mono); font-size: .875em; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--ink); overflow-wrap: anywhere; }
 .rp-table { overflow-x: auto; margin: 0 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .rp-data { width: 100%; border-collapse: collapse; }
-.rp-data th, .rp-data td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.rp-data th, .rp-data td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .rp-data thead th { font-size: 14px; color: var(--muted); font-weight: 600; }
 .rp-data tbody tr:last-child td { border-bottom: 0; }
 .rp-data .num { text-align: right; }
