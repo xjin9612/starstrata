@@ -329,7 +329,8 @@ def render(
             for r in new[:TOP_NEW]
         ]
         if len(new) > TOP_NEW:
-            lines.append("\n" + m.more_new.format(n=f"{len(new) - TOP_NEW:,}"))
+            rest = m.list_separator.join(_link(r["full_name"]) for r in new[TOP_NEW:])
+            lines.append("\n" + m.more_new.format(n=f"{len(new) - TOP_NEW:,}", names=rest))
     else:
         lines.append(m.no_new)
 

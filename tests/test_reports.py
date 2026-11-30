@@ -841,3 +841,37 @@ def test_alerts_table_writes_each_date_once(world: tuple[Path, Path]) -> None:
         "| 2026-11-20 | [o/b](https://github.com/o/b) | +400 |",
         "|  | [o/a](https://github.com/o/a) | +250 |",
     ]
+
+
+def test_new_repos_beyond_the_table_are_listed(tmp_path: Path, cfg: Config) -> None:
+    data = tmp_path / "data"
+    write_day(data, date(2026, 11, 15), repos=[repo("R_base", 1, full_name="o/base")])
+    rows = [repo(f"R_{k}", 1000 - k, full_name=f"o/n{k:02d}") for k in range(12)]
+    write_day(
+        data,
+        date(2026, 11, 20),
+        repos=rows,
+        search_rows=[search(f"R_{k}", f"o/n{k:02d}") for k in range(12)],
+    )
+    db_path = tmp_path / "db.sqlite"
+    sync(db_path, cfg, data)
+    conn = db.connect(db_path)
+    try:
+        text, _ = generate(
+            conn,
+            WEEK,
+            llm_top_n=0,
+            model="m",
+            base_lookback_days=7,
+            interpreter=None,
+            fetch_readme=None,
+            messages=ZH_TW,
+        )
+    finally:
+        conn.close()
+    section = text.split("## 新上榜")[1].split("##")[0]
+    assert section.count("| [o/n") == 10
+    assert (
+        "另有 2 個：[o/n10](https://github.com/o/n10)、[o/n11](https://github.com/o/n11)\n"
+        in section
+    )
