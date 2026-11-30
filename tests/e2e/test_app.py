@@ -232,6 +232,16 @@ def test_report_reader(page: Page, base_url: str) -> None:
     more.locator("summary").click()
     expect(more.locator("summary")).to_have_text("另有 1 個")
     expect(more.get_by_text("hidden-repo")).to_be_visible()
+    # 報告表格與列表頁的表格一樣，滑過的列加上底色
+    row = report.locator(".rp-data tbody tr").first
+    before = row.evaluate("e => getComputedStyle(e).backgroundColor")
+    row.hover()
+    hovered = row.evaluate("e => getComputedStyle(e).backgroundColor")
+    accent = page.evaluate(
+        "() => { const d = document.createElement('div'); d.style.color = 'var(--accent-soft)';"
+        " document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }"
+    )
+    assert before != hovered == accent
     # 收合前後的兩張表欄位對齊
     columns = "t => [...t.querySelectorAll('thead th')].map(e => e.getBoundingClientRect().left)"
     shown = report.locator(".rp-table:has(+ .rp-more)").evaluate(columns)

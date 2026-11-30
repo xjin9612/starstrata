@@ -254,6 +254,7 @@ button { font: inherit; color: inherit; }
 .rp-data tbody tr:last-child td { border-bottom: 0; }
 .rp-data tbody tr:has(+ tr.cont) td { border-bottom-color: transparent; }
 .rp-data .num { text-align: right; }
+.rp-data tbody tr:hover { background: var(--accent-soft); }
 .report .rp-more { margin: 0 0 12px; }
 /* 收合前後是兩張表，固定後三欄的寬度讓欄位對齊 */
 .rp-table:has(+ .rp-more) th:nth-child(2), .rp-more th:nth-child(2) { width: 8em; }
