@@ -26,6 +26,7 @@ class Messages:
     alert_title: str
     alert_daily: str
     alert_baseline: str
+    alert_ratio: str
     alert_no_baseline: str
     alert_total: str
     repo_page: str
@@ -90,6 +91,7 @@ ZH_TW = Messages(
     alert_title="爆紅警示",
     alert_daily="日增 ★+{n}，{baseline}",
     alert_baseline="近期平均 {value}/日",
+    alert_ratio="是近期平均（{value}/日）的 {ratio} 倍",
     alert_no_baseline="基準資料不足",
     alert_total="目前 ★{n}",
     repo_page="詳細頁",
@@ -158,6 +160,7 @@ EN = Messages(
     alert_title="Spike alert",
     alert_daily="★+{n} today, {baseline}",
     alert_baseline="recent average {value}/day",
+    alert_ratio="{ratio}× the recent average ({value}/day)",
     alert_no_baseline="not enough history for a baseline",
     alert_total="★{n} total",
     repo_page="Details",

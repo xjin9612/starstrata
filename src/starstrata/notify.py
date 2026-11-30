@@ -178,11 +178,14 @@ def format_alert(
     day: date, alert: AlertLine, m: Messages, translations: Mapping[str, str] | None = None
 ) -> str:
     repo = alert.repo
-    baseline = (
-        m.alert_no_baseline
-        if alert.baseline is None
-        else m.alert_baseline.format(value=f"{alert.baseline:+,.1f}")
-    )
+    if alert.baseline is None:
+        baseline = m.alert_no_baseline
+    elif alert.baseline > 0:
+        ratio = alert.daily_stars / alert.baseline
+        baseline = m.alert_ratio.format(value=f"{alert.baseline:,.1f}", ratio=f"{ratio:,.1f}")
+    else:
+        # 基準為 0 或負數時倍數沒有意義，只寫基準。
+        baseline = m.alert_baseline.format(value=f"{alert.baseline:+,.1f}")
     lines = [
         f"🔥 <b>{m.alert_title}</b> {day.isoformat()}",
         _link(repo.full_name),

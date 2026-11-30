@@ -129,7 +129,7 @@ def test_summary_and_alert_are_sent_once(world: tuple[Any, Path]) -> None:
             "新上榜 1 · 爆紅 1",
         ]
     )
-    assert "日增 ★+400，近期平均 +10.0/日" in alert
+    assert "日增 ★+400，是近期平均（10.0/日）的 40.0 倍" in alert
     assert "A &lt;tool&gt; &amp; more" in alert
 
     log = json.loads((data / "2026/11/04/notified.json").read_text(encoding="utf-8"))
@@ -311,7 +311,7 @@ def test_english_summary_and_alert(world: tuple[Any, Path]) -> None:
     assert alert.splitlines()[:4] == [
         "🔥 <b>Spike alert</b> 2026-11-04",
         '<a href="https://github.com/o/a">o/a</a>',
-        "★+400 today, recent average +10.0/day",
+        "★+400 today, 40.0× the recent average (10.0/day)",
         "★520 total · Python",
     ]
     assert [b.text for b in sent[0].buttons] == ["Open dashboard"]
@@ -385,7 +385,13 @@ def test_repo_names_are_escaped() -> None:
 
 
 @pytest.mark.parametrize(
-    ("baseline", "expected"), [(0.0, "近期平均 +0.0/日"), (-3.4, "近期平均 -3.4/日")]
+    ("baseline", "expected"),
+    [
+        (0.0, "日增 ★+300，近期平均 +0.0/日"),
+        (-3.4, "日增 ★+300，近期平均 -3.4/日"),
+        (88.6, "日增 ★+300，是近期平均（88.6/日）的 3.4 倍"),
+        (1234.5, "日增 ★+300，是近期平均（1,234.5/日）的 0.2 倍"),
+    ],
 )
 def test_alert_baseline_sign(baseline: float, expected: str) -> None:
     text = format_alert(D1, AlertLine(RepoLine("R", "o/a", None, None, 1), 300, baseline), ZH_TW)
