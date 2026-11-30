@@ -127,13 +127,20 @@ button { font: inherit; color: inherit; }
 .badge { font-size: 14px; line-height: 20px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .badge.hot { background: var(--hot-soft); color: var(--hot); }
 
-.view-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 20px 0 12px; flex-wrap: wrap; }
-.view-head h2 { margin: 0; font-size: 20px; line-height: 28px; }
-.view-head p { margin: 0; color: var(--muted); font-size: 14px; }
-.view-head.compact { margin-top: 4px; }
+/* 頁首卡：.head 是上半（標題、說明、規則），.head-foot 是下半（篩選列、筆數），兩塊畫成同一張卡 */
+.head { margin: 16px 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.head.has-foot { margin-bottom: 0; padding-bottom: 4px; border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+.head h2 { margin: 0; font-size: 24px; line-height: 32px; }
+.head-desc { margin: 4px 0 0; color: var(--muted); }
+.head-foot { margin-bottom: 16px; padding: 0 24px; background: var(--surface); border: 1px solid var(--border); border-top: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.head-count { margin: 0 -24px; padding: 10px 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+/* 內嵌底：卡片裡要和正文分開的一塊 */
+.inset { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 14px; }
+.rule { margin: 12px 0 0; display: flex; gap: 10px; align-items: baseline; color: var(--muted); font-size: 14px; max-width: 100ch; }
+.rule b { flex: none; color: var(--ink); }
 
 /* 篩選 */
-.filters { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 12px 0; background: var(--bg); border-bottom: 1px solid transparent; }
+.f-row { display: flex; align-items: center; gap: 8px; padding: 12px 0 14px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--control-border); display: inline-flex; align-items: center; gap: 6px; background: transparent; cursor: pointer; white-space: nowrap; }
 .chip:hover { background: var(--accent-soft); }
@@ -202,7 +209,6 @@ button { font: inherit; color: inherit; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* 報告列表與閱讀 */
-.rp-filters { margin-top: 0; }
 .rp-year .section-title { margin: 20px 0 10px; font-size: 18px; }
 .rp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .rp-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px; display: grid; gap: 6px; height: 100%; }
@@ -297,6 +303,8 @@ table.data { width: 100%; border-collapse: collapse; }
 .data th, .data td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .data thead th { font-size: 14px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .data tbody tr:last-child td { border-bottom: 0; }
+.data tbody tr:has(+ tr.cont) td { border-bottom-color: transparent; }
+.data td.date .flag { margin-left: 6px; font-family: var(--font-sans); }
 .data tbody tr:hover { background: var(--hover); }
 .data tbody tr:hover .repo a { text-decoration: underline; text-underline-offset: 3px; }
 .data .num { text-align: right; white-space: nowrap; }
@@ -341,7 +349,6 @@ table.data { width: 100%; border-collapse: collapse; }
 .note-box a, .core-box a { color: var(--ink); font-weight: 600; }
 .core-box p { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .core-ic { flex: none; width: 16px; height: 16px; border-radius: 3px; background: url(family/starcore.svg) center / contain no-repeat; }
-.rule { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 100ch; }
 .dd-snip { grid-column: 1 / -1; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-snip mark { background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .tiles { margin-top: 16px; }
@@ -404,7 +411,8 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 @media (min-width: 721px) {
   /* 桌面：篩選列接在分頁列下方一起吸頂；repo 詳細頁的精簡列固定在視窗頂端，不佔版面 */
   .filters { position: sticky; top: var(--tabs-h, 49px); z-index: 14; }
-  .filters.is-stuck { border-bottom-color: var(--border); }
+  /* 用陰影畫吸頂時的上緣線，不改變高度，捲動位置不會跳動 */
+  .filters.is-stuck { box-shadow: inset 0 1px 0 var(--border); }
   .d-mini { position: fixed; top: var(--tabs-h, 49px); left: 0; right: 0; z-index: 13; padding-inline: var(--page-pad); background: var(--bg); border-bottom: 1px solid var(--border); }
   .d-mini:not([hidden]) { display: block; }
   .d-mini-in { max-width: calc(var(--content-max) - 2 * var(--page-pad)); height: var(--mini-h); margin-inline: auto; display: flex; align-items: center; gap: 16px; }
@@ -442,8 +450,12 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
   /* 6 個分頁排成 3 欄 × 2 列，不需要橫向捲動 */
   .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tab { justify-content: center; padding: 0 6px; }
-  .filters { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 2px; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--page-pad)); padding: 2px var(--page-pad) 4px; scrollbar-width: none; }
+  .head { padding: 16px; }
+  .head.has-foot { padding-bottom: 4px; }
+  .head-foot { padding: 0 16px; }
+  .head-count { margin: 0 -16px; padding: 10px 16px; }
+  .f-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .f-right { margin-left: 0; flex-wrap: wrap; }
   .grid { grid-template-columns: 1fr; gap: 12px; }

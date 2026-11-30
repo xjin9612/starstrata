@@ -78,7 +78,7 @@ def _with_run(**run: Any) -> Any:
 
 def test_trending_rank_changes(page: Page, base_url: str) -> None:
     page.goto(base_url)
-    expect(page.locator(".view-head p")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
+    expect(page.locator(".head-count")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
     assert _cards(page) == ["o/steady", "hot/rocket", "late/single", "o/typed"]
     expect(_card(page, "o/steady").locator(".rk-chg")).to_have_count(0)
     entered = _card(page, "hot/rocket").locator(".rk-chg.in")
@@ -114,18 +114,18 @@ def test_trending_filters_and_sort_in_url(page: Page, base_url: str) -> None:
     assert _cards(page) == ["o/steady"]
 
     page.goto(f"{base_url}#/trending?sort=stars")
-    expect(page.locator(".view-head p")).to_have_text("共 4 筆・依新增 star 排序")
+    expect(page.locator(".head-count")).to_have_text("共 4 筆・依新增 star 排序")
     assert _cards(page) == ["hot/rocket", "o/steady", "o/typed", "late/single"]
     expect(page.locator(".rk-chg")).to_have_count(0)
 
     page.locator('#filters [data-period="weekly"]').click()
     expect(page).to_have_url(f"{base_url}#/trending?period=weekly&sort=stars")
-    expect(page.locator(".view-head p")).to_have_text("共 1 筆・依新增 star 排序")
+    expect(page.locator(".head-count")).to_have_text("共 1 筆・依新增 star 排序")
 
 
 def test_trending_unknown_filters_are_removed_from_url(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending?lang=bogus&period=x")
-    expect(page.locator(".view-head p")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
+    expect(page.locator(".head-count")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
     expect(page).to_have_url(f"{base_url}#/trending")
 
 
@@ -133,7 +133,7 @@ def test_trending_empty_filter(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending?lang=rust")
     expect(page.get_by_text("Rust 目前沒有上榜的 repo")).to_be_visible()
     page.get_by_role("button", name="顯示全部語言").click()
-    expect(page.locator(".view-head p")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
+    expect(page.locator(".head-count")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
 
 
 def test_trending_missing_board(page: Page, base_url: str, patch_json: Patch) -> None:
@@ -191,11 +191,20 @@ def test_daily_ranks_by_gain(page: Page, base_url: str) -> None:
 def test_alerts_rule_and_rows(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/alerts")
     expect(page.locator(".rule")).to_have_text(
-        "規則：日增 ≥ 近 7 日平均 × 3，且 ≥ 200 star；同一 repo 7 天內只警示一次；"
-        "近 7 日資料（含歷史回補）不足時只看 200。"
+        "規則當日新增 ≥ 近 7 日平均的 3 倍，且至少 200 star。同一 repo 7 天內只警示一次；"
+        "歷史不足 7 天時，只看 200 star 門檻。"
+    )
+    expect(page.locator(".head-count")).to_have_text(
+        "共 2 則・依日期由新到舊，同一天只在第一列寫日期"
     )
     rows = page.locator("table tbody tr")
     expect(rows).to_have_count(2)
+    # 兩則都是最新資料日：日期只寫在第一列並標「今日」，第二列的日期只給螢幕閱讀器
+    expect(rows.nth(0).locator("td.date .flag.hot")).to_have_text("今日")
+    expect(rows.nth(1)).to_have_class("cont")
+    expect(rows.nth(1).locator("td.date .sr")).to_have_text("2026-11-24")
+    # 同一天的列之間不畫分隔線
+    expect(rows.nth(0).locator("td").first).to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
     hot = rows.filter(has_text="hot/rocket")
     expect(hot.locator('td[data-label="近 7 日平均"]')).to_have_text("10")
     expect(hot.locator(".mult")).to_have_text("×90.0")
@@ -537,7 +546,7 @@ def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
     page.locator('.kpi-link[href="#/tracked"]').click()
     expect(page).to_have_url(f"{base_url}#/tracked")
     expect(page.locator("#view h2")).to_have_text("追蹤中的 repo")
-    expect(page.locator(".view-head.compact p")).to_have_text("共 36 個・依今日新增排序")
+    expect(page.locator(".head-count")).to_have_text("共 36 個・依今日新增排序")
     assert _cards(page)[:4] == ["hot/rocket", "late/burst", "o/steady", "o/typed"]
     expect(page.locator(".card")).to_have_count(24)
     expect(page.locator("#listMore .list-status")).to_have_text("已顯示 24 / 36 筆")
@@ -696,7 +705,7 @@ def test_tracked_sort_and_filter(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/tracked")
     page.locator('#filters [data-sort="total"]').click()
     expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
-    expect(page.locator(".view-head.compact p")).to_have_text("共 36 個・依總 star 排序")
+    expect(page.locator(".head-count")).to_have_text("共 36 個・依總 star 排序")
     assert _cards(page)[:2] == ["hot/rocket", "s/new-00"]
     page.locator('#filters [data-sort="recent"]').click()
     expect(page).to_have_url(f"{base_url}#/tracked?sort=recent")
@@ -950,7 +959,7 @@ def test_trending_topic_filter(page: Page, base_url: str) -> None:
     page.locator('#filters [data-topic="rocketry"]').click()
     expect(page).to_have_url(f"{base_url}#/trending?topic=rocketry")
     assert _cards(page) == ["hot/rocket"]
-    expect(page.locator(".view-head p")).to_have_text("共 1 筆・依 GitHub Trending 的名次排序")
+    expect(page.locator(".head-count")).to_have_text("共 1 筆・依 GitHub Trending 的名次排序")
     expect(page.locator('#filters [data-topic="rocketry"]')).to_be_focused()
     page.locator('#filters [data-topic="all"]').click()
     expect(page).to_have_url(f"{base_url}#/trending")
@@ -977,7 +986,7 @@ def test_new_topic_filter_and_empty_state(page: Page, base_url: str) -> None:
     page.locator('#filters [data-topic="t"]').click()
     expect(page).to_have_url(f"{base_url}#/new?topic=t")
     expect(page.locator(".card")).to_have_count(24)
-    expect(page.locator(".view-head.compact p")).to_have_text(f"共 {SEARCH_ONLY_NEW + 1} 筆")
+    expect(page.locator(".head-count")).to_have_text(f"共 {SEARCH_ONLY_NEW + 1} 筆")
 
 
 def test_new_topic_change_resets_loaded_count(page: Page, base_url: str) -> None:

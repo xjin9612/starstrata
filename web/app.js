@@ -341,13 +341,12 @@ const errorHtml = () => emptyHtml('error', t('error.title'), t('error.text'), `<
 const skCards = n => `<ol class="grid" aria-hidden="true">${Array.from({ length: n }, () => `<li><div class="card sk-card">
   <span class="sk w30"></span><span class="sk h24 w70"></span><span class="sk h28 w50"></span><span class="sk w90"></span><span class="sk w70"></span></div></li>`).join('')}</ol>`;
 function skeletonHtml(route) {
-  if (route.name === 'reports' || route.name === 'report') return `<div class="view-head"><h2 tabindex="-1">${t('reports.title')}</h2></div><div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(6)}</div>`;
+  if (route.name === 'reports' || route.name === 'report') return headHtml({ title: t('reports.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(6)}</div>`;
   if (route.name === 'repo') return `<div aria-hidden="true" style="margin-top:72px"><span class="sk h28 w50"></span><div style="height:14px"></div><span class="sk w70"></span>
     <div class="tiles">${'<div class="kpi"><span class="sk w50"></span><span class="sk h28 w70"></span></div>'.repeat(4)}</div>
     <div class="panel"><span class="sk h200"></span></div></div>`;
-  if (route.name === 'alerts') return `<div class="view-head"><h2 tabindex="-1">${t('alerts.title')}</h2></div><div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(4)}</div>`;
-  const title = route.name === 'trending' ? `<h2 class="sr" tabindex="-1">${t('route.trending')}</h2>` : `<h2 tabindex="-1">${t(route.name + '.title')}</h2>`;
-  return `<div class="view-head">${title}</div>` + skCards(8);
+  if (route.name === 'alerts') return headHtml({ title: t('alerts.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(4)}</div>`;
+  return headHtml({ title: route.name === 'trending' ? t('route.trending') : t(route.name + '.title') }) + skCards(8);
 }
 
 // periods 為 null 時不顯示期間切換（追蹤清單）
@@ -365,12 +364,22 @@ const hasTopic = (route, it) => route.topic === 'all' || (it.topics || []).inclu
 const topicEmptyHtml = route => emptyHtml('filter', esc(t('empty.topic', { topic: '#' + route.topic })), esc(t('empty.topicText')),
   `<button type="button" class="btn" data-topic="all">${t('empty.showAllTopics')}</button>`);
 
+// 頁首卡：標題、一句說明、規則、篩選列、筆數。篩選列與筆數在獨立的 #filters 區塊，
+// 和上方畫成同一張卡；桌面寬度時這一塊吸頂，所以不能包在標題的容器裡。
+function headHtml({ title, desc = '', rule = '', filters = '', count = '', srTitle = false }) {
+  const foot = filters || count;
+  return `<div class="head${foot ? ' has-foot' : ''}">
+      <h2${srTitle ? ' class="sr"' : ''} tabindex="-1">${title}</h2>${desc ? `<p class="head-desc">${desc}</p>` : ''}
+      ${rule ? `<div class="inset rule"><b>${t('alerts.ruleLabel')}</b><span>${rule}</span></div>` : ''}
+    </div>${foot ? `<div class="head-foot${filters ? ' filters' : ''}"${filters ? ' id="filters"' : ''}>${filters}${count ? `<p class="head-count">${count}</p>` : ''}</div>` : ''}`;
+}
+
 function filtersHtml(route, langs, periods, sorts, topics) {
   const chips = langs.map(l =>
     `<button type="button" class="chip" data-lang="${esc(l)}" aria-pressed="${route.lang === l}">${l !== 'all' && LANG_COLORS[langName(l)] ? `<i class="dot" style="--c:${LANG_COLORS[langName(l)]}"></i>` : ''}${esc(langName(l))}</button>`).join('');
   const per = periods ? `<div class="seg" role="group" aria-label="${t('filter.period')}">${periods.map(k => `<button type="button" data-period="${k}" aria-pressed="${route.period === k}">${t('period.' + k)}</button>`).join('')}</div>` : '';
   const sort = sorts.map(k => `<button type="button" data-sort="${k}" aria-pressed="${route.sort === k}">${t('sort.' + k)}</button>`).join('');
-  return `<div class="filters" id="filters">
+  return `<div class="f-row">
       <div class="f-left"><div class="chips" role="group" aria-label="${t('filter.lang')}">${chips}</div>${topicChipsHtml(route, topics)}</div>
       <div class="f-right">
         ${per}
@@ -400,10 +409,11 @@ async function viewTrending(route, meta) {
         route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`)
     : emptyHtml('filter', esc(t('empty.filter', { lang: lname })), esc(t('empty.filterText', { period: t('period.' + route.period), lang: lname })),
         `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
-  return filtersHtml(route, langs, periods, ['rank', 'stars'], meta.topics || []) + `
-    <div class="view-head compact"><h2 class="sr" tabindex="-1">${t('route.trending')}</h2>
-      <p>${esc(t('summary.count', { n: fmt(list.length) }))}${esc(t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'))}</p></div>
-    ${body}`;
+  return headHtml({
+    title: t('route.trending'), desc: t('trending.desc'),
+    filters: filtersHtml(route, langs, periods, ['rank', 'stars'], meta.topics || []),
+    count: esc(t('summary.count', { n: fmt(list.length) }) + t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'))
+  }) + body;
 }
 
 // 清單資料放在 route.more，render 完成後由 watchMore 接上後續批次
@@ -451,19 +461,19 @@ function watchMore(more) {
 }
 
 async function viewNew(route, meta) {
-  const head = `<div class="view-head"><h2 tabindex="-1">${t('new.title')}</h2><p>${t('new.desc')}</p></div>`;
-  if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), t('new.day1'));
+  const bare = headHtml({ title: t('new.title'), desc: t('new.desc') });
+  if (meta.is_first_day) return bare + emptyHtml('day1', t('empty.day1'), t('new.day1'));
   const all = (await getData('new')).items;
-  if (!all.length) return head + emptyHtml('quiet', t('new.none'), t('new.noneText'), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`);
+  if (!all.length) return bare + emptyHtml('quiet', t('new.none'), t('new.noneText'), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`);
   checkTopic(route, meta);
   if (location.hash === route.hash && newHash(route) !== route.hash) history.replaceState(history.state, '', newHash(route));
   const list = all.filter(it => hasTopic(route, it));
   const topics = topicChipsHtml(route, meta.topics || []);
-  const filters = topics ? `<div class="filters" id="filters"><div class="f-left">${topics}</div></div>
-    <div class="view-head compact"><p>${esc(t('summary.count', { n: fmt(list.length) }))}</p></div>` : '';
-  if (!list.length) return head + filters + topicEmptyHtml(route);
+  const head = headHtml({ title: t('new.title'), desc: t('new.desc'), filters: topics ? `<div class="f-row"><div class="f-left">${topics}</div></div>` : '',
+    count: esc(t('summary.count', { n: fmt(list.length) })) });
+  if (!list.length) return head + topicEmptyHtml(route);
   const card = it => cardHtml(it, { unit: t('unit.daily'), created: true, showNew: false, markSeen: true, nullLabel: it.from_search ? t('card.fromSearch') : '' });
-  return head + filters + moreListHtml(route, meta, list, 'newShown', card, t('new.list'));
+  return head + moreListHtml(route, meta, list, 'newShown', card, t('new.list'));
 }
 
 const TRACKED_ORDER = {
@@ -484,9 +494,9 @@ async function viewTracked(route, meta) {
     .sort((a, b) => TRACKED_ORDER[route.sort](a, b) || (b.stargazers ?? -1) - (a.stargazers ?? -1) || a.full_name.localeCompare(b.full_name))
     .map((it, i) => ({ ...it, rank: i + 1 }));
   const lname = route.lang === 'all' ? t('summary.allLangs') : langName(route.lang);
-  const head = `<div class="view-head"><h2 tabindex="-1">${t('tracked.title')}</h2><p>${t('tracked.desc')}</p></div>`
-    + filtersHtml(route, langs, null, TRACKED_SORTS, meta.topics || [])
-    + `<div class="view-head compact"><p>${esc(t('tracked.summary', { n: fmt(list.length) }) + t('tracked.by.' + route.sort))}</p></div>`;
+  const head = headHtml({ title: t('tracked.title'), desc: t('tracked.desc'),
+    filters: filtersHtml(route, langs, null, TRACKED_SORTS, meta.topics || []),
+    count: esc(t('tracked.summary', { n: fmt(list.length) }) + t('tracked.by.' + route.sort)) });
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
   const card = it => cardHtml(it, { unit: t('unit.daily'), firstSeen: route.sort === 'recent', markSeen: true });
@@ -494,32 +504,36 @@ async function viewTracked(route, meta) {
 }
 
 async function viewDaily(route, meta) {
-  const head = `<div class="view-head"><h2 tabindex="-1">${t('daily.title')}</h2><p>${t('daily.desc')}</p></div>`;
+  const head = headHtml({ title: t('daily.title'), desc: t('daily.desc') });
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), t('daily.day1'));
   const list = (await getData('daily')).items.slice(0, 50);
   if (!list.length) return head + emptyHtml('quiet', t('daily.none'), t('daily.noneText'));
   recordSeenLater(route, list, meta);
-  return head + `<ol class="grid" aria-label="${t('daily.list')}">${list.map(it => cardHtml(it, { unit: t('unit.gain'), markSeen: true })).join('')}</ol>`;
+  return headHtml({ title: t('daily.title'), desc: t('daily.desc'), count: esc(t('summary.count', { n: fmt(list.length) })) }) + `<ol class="grid" aria-label="${t('daily.list')}">${list.map(it => cardHtml(it, { unit: t('unit.gain'), markSeen: true })).join('')}</ol>`;
 }
 
 async function viewAlerts(route, meta) {
   const rule = meta.alert_rule; // 後端一定輸出，不在前端寫死預設值
   const d = rule.baseline_days;
   const ruleText = t('alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t('alerts.cool', { c: rule.cooldown_days }) : '' });
-  const head = `<div class="view-head"><h2 tabindex="-1">${t('alerts.title')}</h2><p>${t('alerts.desc')}</p></div><p class="rule">${esc(ruleText)}</p>`;
+  const headArgs = { title: t('alerts.title'), desc: t('alerts.desc'), rule: esc(ruleText) };
+  const head = headHtml(headArgs);
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), esc(t('alerts.day1', { d })));
   const list = (await getData('alerts')).items;
   if (!list.length) return head + emptyHtml('quiet', t('alerts.none'), t('alerts.noneText'), `<a class="btn" href="#/daily">${t('empty.viewDaily')}</a>`);
   const rows = [...list].sort((a, b) => b.date.localeCompare(a.date) || (alertRatio(b) ?? -1) - (alertRatio(a) ?? -1) || b.added - a.added);
   const maxX = Math.max(1, ...rows.map(a => alertRatio(a) ?? 0));
   const base = esc(t('alerts.base', { d }));
-  return head + `<div class="table-wrap"><table class="data">
+  return headHtml({ ...headArgs, count: esc(t('alerts.count', { n: fmt(rows.length) })) }) + `<div class="table-wrap"><table class="data">
     <caption class="sr">${t('alerts.caption')}</caption>
     <thead><tr><th scope="col">${t('alerts.date')}</th><th scope="col">${t('alerts.repo')}</th><th scope="col" class="num">${t('alerts.added')}</th><th scope="col" class="num">${base}</th><th scope="col">${t('alerts.mult')}</th></tr></thead>
-    <tbody>${rows.map(a => {
+    <tbody>${rows.map((a, i) => {
       const x = alertRatio(a);
-      return `<tr>
-        <td data-label="${t('alerts.date')}" class="mono">${esc(a.date)}</td>
+      // 同一天只在第一列寫日期；螢幕閱讀器仍念出每一列的日期
+      const cont = i > 0 && rows[i - 1].date === a.date;
+      const today = a.date === meta.data_date ? ` <span class="flag hot">${t('alerts.today')}</span>` : '';
+      return `<tr${cont ? ' class="cont"' : ''}>
+        <td data-label="${t('alerts.date')}" class="mono date">${cont ? `<span class="sr">${esc(a.date)}</span>` : esc(a.date) + today}</td>
         <td class="repo"><a href="${repoHref(a.full_name)}">${nameHtml(a.full_name)}</a></td>
         <td data-label="${t('alerts.addedShort')}" class="num added">+${fmt(a.added)}</td>
         <td data-label="${base}" class="num">${a.baseline == null ? t('alerts.noBase') : fmt(a.baseline)}</td>
@@ -537,10 +551,11 @@ const shortRange = r => `${r.start.slice(5)} – ${r.end.slice(5)}`;
 async function viewReports(route, meta) {
   const kinds = ['all', ...REPORT_KINDS];
   const seg = kinds.map(k => `<button type="button" data-rkind="${k}" aria-pressed="${route.kind === k}">${t('reports.kind.' + k)}</button>`).join('');
-  const head = `<div class="view-head"><h2 tabindex="-1">${t('reports.title')}</h2><p>${t('reports.desc')}</p></div>
-    <div class="filters rp-filters"><div class="seg" role="group" aria-label="${t('reports.kindLabel')}">${seg}</div></div>`;
   const all = (await getData('reports/index')).items;
   const list = all.filter(r => route.kind === 'all' || r.kind === route.kind);
+  const head = headHtml({ title: t('reports.title'), desc: t('reports.desc'),
+    filters: `<div class="f-row"><div class="seg" role="group" aria-label="${t('reports.kindLabel')}">${seg}</div></div>`,
+    count: esc(t('reports.count', { n: fmt(list.length) })) });
   if (!list.length) return head + emptyHtml('quiet', t('reports.none'), t('reports.noneText'));
   const groups = new Map();
   for (const r of list) { const y = r.end.slice(0, 4); if (!groups.has(y)) groups.set(y, []); groups.get(y).push(r); }
