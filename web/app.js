@@ -638,7 +638,7 @@ async function viewRepo(route) {
   const none = `<dd class="none">${t('tile.none')}</dd>`;
   const statTile = (label, n) => {
     const v = series ? sumLast(series, n, end) : null;
-    return `<div class="kpi"><dt>${t(label)}</dt>${v === null ? none : `<dd class="${v < 0 ? 'neg' : 'acc'}">${signed(v)}${tileNote(n) ? `<small>${tileNote(n)}</small>` : ''}</dd>`}</div>`;
+    return `<div class="kpi"><dt>${t(label)}</dt>${v === null ? none : `<dd class="${v < 0 ? 'neg' : 'acc'}">${signed(v)}${tileNote(n) ? `<small class="note">${tileNote(n)}</small>` : ''}</dd>`}</div>`;
   };
   const days = new Set((det.trending || []).map(r => r[0])).size;
   const ghUrl = 'https://github.com/' + full.split('/').map(encodeURIComponent).join('/');

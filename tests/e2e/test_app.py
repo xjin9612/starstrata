@@ -48,7 +48,9 @@ ROUTES = [
 
 
 def _kpi(page: Page, label: str) -> str:
-    return page.locator(".kpi", has=page.locator("dt", has_text=label)).locator("dd").inner_text()
+    # 數字與註記分兩行顯示，比對時接成一行
+    dd = page.locator(".kpi", has=page.locator("dt", has_text=label)).locator("dd")
+    return dd.inner_text().replace("\n", "")
 
 
 def _cards(page: Page) -> list[str]:
@@ -847,6 +849,27 @@ def test_scroll_padding_leaves_room_for_mini_bar(page: Page, base_url: str) -> N
     )
     # 分頁列不吸頂，只讓出精簡列（--mini-h 56px）+ 8px 間距
     assert padding == pytest.approx(56 + 8, abs=1)
+
+
+def test_tabs_fit_on_mobile_without_scrolling(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(f"{base_url}#/trending")
+    _loaded(page)
+    tabs = page.locator("#tabs")
+    assert tabs.evaluate("e => e.scrollWidth - e.clientWidth") <= 0
+    rows = {round(b["y"]) for b in (t.bounding_box() for t in tabs.locator("a.tab").all()) if b}
+    assert len(rows) == 2
+
+
+@pytest.mark.parametrize("route", ["#/trending", "#/repo/hot/rocket"])
+def test_number_groups_are_one_card(page: Page, base_url: str, route: str) -> None:
+    # 數字組卡：外框畫在整組上，格子本身沒有外框
+    page.goto(base_url + route)
+    _loaded(page)
+    group = page.locator(".tiles" if "repo" in route else ".kpis")
+    expect(group).to_have_css("border-top-width", "1px")
+    expect(group.locator(".kpi").first).to_have_css("border-top-width", "0px")
+    expect(group).to_have_css("column-gap", "1px")
 
 
 def test_tabs_stay_sticky_on_list_pages_after_leaving_repo(page: Page, base_url: str) -> None:

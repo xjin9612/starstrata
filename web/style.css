@@ -102,8 +102,9 @@ button { font: inherit; color: inherit; }
 .dd-empty .btn { height: 32px; padding: 0 12px; font-size: 14px; }
 
 .wrap { flex: 1 0 auto; width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 24px var(--page-pad) 40px; }
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 0; }
-.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 20px; display: flex; flex-direction: column; gap: 2px; margin: 0; min-height: 88px; }
+/* 數字組卡：一張卡，格子之間用 1px 的 border 底色當分隔線 */
+.kpis, .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.kpi { background: var(--surface); padding: 12px 20px; display: flex; flex-direction: column; gap: 2px; margin: 0; min-height: 84px; }
 .kpi dt { font-size: 14px; color: var(--muted); font-weight: 500; }
 .kpi dd { margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -.01em; }
 .kpi dd.mono { font-size: 22px; font-weight: 600; }
@@ -115,15 +116,14 @@ button { font: inherit; color: inherit; }
 .kpi-upd { display: block; font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .kpi dd.none { color: var(--muted); font-weight: 500; font-size: 18px; letter-spacing: 0; }
 
-/* 分頁列（含報告連結）：捲動時貼在畫面頂端 */
-.subnav { position: sticky; top: 0; z-index: 15; background: var(--bg); display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--border); margin-top: 24px; }
+/* 分頁卡（含報告連結）：捲動時貼在畫面頂端 */
+.subnav { position: sticky; top: 0; z-index: 15; background: var(--bg); margin-top: 16px; }
 .subnav.scrolls { position: static; }
-.tabs { position: relative; flex: 1; min-width: 0; display: flex; gap: 28px; overflow-x: auto; scrollbar-width: none; }
-
+.tabs { position: relative; display: flex; gap: 4px; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { padding: 12px 2px; font-weight: 600; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; display: flex; align-items: center; gap: 8px; white-space: nowrap; outline-offset: -2px; }
-.tab:hover { color: var(--ink); }
-.tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab { height: 38px; padding: 0 14px; border-radius: var(--radius-sm); font-weight: 600; color: var(--muted); text-decoration: none; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.tab:hover { background: var(--accent-soft); color: var(--ink); }
+.tab[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
 .badge { font-size: 14px; line-height: 20px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .badge.hot { background: var(--hot-soft); color: var(--hot); }
 
@@ -150,7 +150,6 @@ button { font: inherit; color: inherit; }
 /* 卡片 */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; height: 100%; }
-/* 能點的項目卡與表格列：底色 --hover、名稱加底線；項目卡另外把邊框改成主色 */
 .card:hover, .rp-item:hover, .report .rp-pick:hover { border-color: var(--accent); background: var(--hover); }
 .card:hover .name a, .rp-item:hover .name a, .report .rp-pick:hover h4 a { text-decoration: underline; text-underline-offset: 3px; }
 .card:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -345,8 +344,9 @@ table.data { width: 100%; border-collapse: collapse; }
 .rule { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 100ch; }
 .dd-snip { grid-column: 1 / -1; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dd-snip mark { background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0 0; }
+.tiles { margin-top: 16px; }
 .tiles .kpi dd small { font-size: 14px; color: var(--muted); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+.tiles .kpi dd small.note { display: block; margin-left: 0; line-height: 20px; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px 12px; margin-top: 16px; }
 .panel-head { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 8px; }
 .panel-head h3 { margin: 0; font-size: 18px; line-height: 26px; }
@@ -433,14 +433,15 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
   .search { order: 3; width: 100%; }
   .kbd { display: none; }
   .wrap { padding-top: 16px; }
-  .kpis, .tiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpis, .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi { padding: 10px 14px; min-height: 78px; }
   .kpi dd { font-size: 24px; line-height: 30px; }
   .kpi dd.mono { font-size: 18px; }
   .kpi-upd { display: block; font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .kpi dd.none { font-size: 16px; }
-  .subnav { margin: 16px calc(-1 * var(--page-pad)) 0; padding: 0 var(--page-pad); }
-  .tabs { gap: 16px; }
+  /* 6 個分頁排成 3 欄 × 2 列，不需要橫向捲動 */
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tab { justify-content: center; padding: 0 6px; }
   .filters { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 2px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--page-pad)); padding: 2px var(--page-pad) 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
