@@ -106,30 +106,30 @@ def test_summary_and_alert_are_sent_once(world: tuple[Any, Path]) -> None:
     result = notify(conn, NOTIFY, day(4), data, sent.append, messages=ZH_TW)
     assert result.summary_sent and result.alerts_sent == ["R_a"]
     assert [m.silent for m in sent] == [True, False]
-    assert sent[0].buttons == (Button("開啟 dashboard", "https://example.com/s/"),)
+    assert sent[0].buttons == (Button("打開 dashboard 看完整榜單", "https://example.com/s/"),)
     assert sent[1].buttons == (
         Button("GitHub", "https://github.com/o/a"),
-        Button("詳細頁", "https://example.com/s/#/repo/o/a"),
+        Button("看走勢", "https://example.com/s/#/repo/o/a"),
     )
     summary, alert = (m.text for m in sent)
     assert summary == "\n".join(
         [
             "<b>⭐ starstrata 每日摘要</b>",
-            "2026-11-04 · 追蹤 3 個 repo",
+            "2026-11-04 · 追蹤中 3 個 repo",
             "",
-            "<b>📈 今日新增最多</b>",
+            "<b>📈 Trending 今日新增最多</b>",
             '🥇 <a href="https://github.com/new/c">new/c</a> 🆕',
-            "      <b>+10</b> 今日 · Python · ★9",
+            "      今日 <b>+10</b> · Python · ★9",
             "      desc",
             "",
-            "<b>🚀 日增最多</b>（追蹤中的 repo）",
+            "<b>🚀 日增排行</b>（追蹤中的 repo，與昨日快照相比）",
             '1. <a href="https://github.com/o/a">o/a</a> 🔥  <b>+400</b> · ★520',
             '2. <a href="https://github.com/o/b">o/b</a>  <b>+1</b> · ★57',
             "",
-            "新上榜 1 · 爆紅 1",
+            "新上榜 1 個 · 爆紅 1 則",
         ]
     )
-    assert "日增 ★+400，是近期平均（10.0/日）的 40.0 倍" in alert
+    assert "單日 +400 ★，是近期日均 10.0 的 40.0 倍" in alert
     assert "A &lt;tool&gt; &amp; more" in alert
 
     log = json.loads((data / "2026/11/04/notified.json").read_text(encoding="utf-8"))
@@ -166,13 +166,13 @@ def test_trending_is_ordered_by_gain(cfg: Config, tmp_path: Path) -> None:
     finally:
         conn.close()
     lines = sent[0].text.split("\n")
-    section = lines[lines.index("<b>📈 今日新增最多</b>") + 1 :]
+    section = lines[lines.index("<b>📈 Trending 今日新增最多</b>") + 1 :]
     assert section[0] == '🥇 <a href="https://github.com/o/r4">o/r4</a>'
     assert section[2] == "      " + "x" * 49 + "…"
     assert section[3].startswith("🥈") and section[6].startswith("🥉")
     assert section[6:9] == [
         '🥉 <a href="https://github.com/o/r5">o/r5</a>',
-        "      <b>+40</b> 今日",
+        "      今日 <b>+40</b>",
         '4. <a href="https://github.com/o/r1">o/r1</a>  <b>+5</b>',
     ]
     assert section[9] == "      Python · ★1.5M"
@@ -231,7 +231,8 @@ def test_day_without_snapshots_reports_missing(world: tuple[Any, Path]) -> None:
     sent: Sent = []
     notify(conn, NOTIFY, day(9), data, sent.append, messages=ZH_TW)
     assert [m.text for m in sent] == [
-        "<b>⭐ starstrata 每日摘要</b>\n2026-11-09\n\n今天沒有匯入任何快照，請檢查 daily workflow。"
+        "<b>⭐ starstrata 每日摘要</b>\n2026-11-09\n\n"
+        "⚠️ 今天沒有收到任何快照，請檢查 daily workflow 是否失敗。"
     ]
     assert sent[0].silent
 
@@ -241,10 +242,10 @@ def test_first_day_has_no_new_marks_or_counts(world: tuple[Any, Path]) -> None:
     sent: Sent = []
     notify(conn, NOTIFY, day(1), data, sent.append, messages=ZH_TW)
     text = sent[0].text
-    assert "首日建立基準，新上榜與日增明天開始計算。" in text
+    assert "今天先建立基準，新上榜與日增從明天開始計算。" in text
     assert "🆕" not in text and "新上榜 " not in text
-    assert "日增最多" not in text and "今日新增最多" not in text
-    assert text.endswith("\n\n爆紅 0")
+    assert "日增排行" not in text and "今日新增最多" not in text
+    assert text.endswith("\n\n爆紅 0 則")
 
 
 def test_frozen_day_is_not_rebuilt_on_next_sync(
@@ -347,7 +348,7 @@ def test_summary_without_site_url_has_no_link() -> None:
     )
     message = summary_message(replace(NOTIFY, site_url=""), D1, data, ZH_TW)
     assert message.buttons == ()
-    assert message.text.endswith("新上榜 0 · 爆紅 0")
+    assert message.text.endswith("新上榜 0 個 · 爆紅 0 則")
 
 
 def test_alert_buttons_encode_names() -> None:
@@ -355,7 +356,7 @@ def test_alert_buttons_encode_names() -> None:
     message = alert_message(NOTIFY, D1, AlertLine(line, 100, None), ZH_TW)
     assert message.buttons == (
         Button("GitHub", "https://github.com/o/a%20b"),
-        Button("詳細頁", "https://example.com/s/#/repo/o/a%20b"),
+        Button("看走勢", "https://example.com/s/#/repo/o/a%20b"),
     )
     no_site = alert_message(replace(NOTIFY, site_url=""), D1, AlertLine(line, 100, None), ZH_TW)
     assert [b.text for b in no_site.buttons] == ["GitHub"]
@@ -381,16 +382,16 @@ def test_repo_names_are_escaped() -> None:
     text = format_alert(D1, AlertLine(line, 100, None), ZH_TW)
     assert '"x"' not in text.split("\n")[1].split(">")[0]
     assert "&lt;y&gt;" in text
-    assert "基準資料不足" in text
+    assert "近期資料不足，以門檻判定" in text
 
 
 @pytest.mark.parametrize(
     ("baseline", "expected"),
     [
-        (0.0, "日增 ★+300，近期平均 +0.0/日"),
-        (-3.4, "日增 ★+300，近期平均 -3.4/日"),
-        (88.6, "日增 ★+300，是近期平均（88.6/日）的 3.4 倍"),
-        (1234.5, "日增 ★+300，是近期平均（1,234.5/日）的 0.2 倍"),
+        (0.0, "單日 +300 ★，近期日均 +0.0"),
+        (-3.4, "單日 +300 ★，近期日均 -3.4"),
+        (88.6, "單日 +300 ★，是近期日均 88.6 的 3.4 倍"),
+        (1234.5, "單日 +300 ★，是近期日均 1,234.5 的 0.2 倍"),
     ],
 )
 def test_alert_baseline_sign(baseline: float, expected: str) -> None:
@@ -404,7 +405,7 @@ def test_missing_day_reminder_does_not_block_real_summary(
     conn, data = world
     first: Sent = []
     notify(conn, NOTIFY, day(5), data, first.append, messages=ZH_TW)
-    assert "今天沒有匯入任何快照" in first[0].text
+    assert "今天沒有收到任何快照" in first[0].text
     write_day(data, day(5), repos=[repo("R_a", 530, full_name="o/a")])
     sync(tmp_path / "db.sqlite", cfg, data)
     conn2 = db.connect(tmp_path / "db.sqlite")
@@ -413,7 +414,7 @@ def test_missing_day_reminder_does_not_block_real_summary(
         result = notify(conn2, NOTIFY, day(5), data, second.append, messages=ZH_TW)
     finally:
         conn2.close()
-    assert result.summary_sent and "今天沒有匯入任何快照" not in second[0].text
+    assert result.summary_sent and "今天沒有收到任何快照" not in second[0].text
     third: Sent = []
     conn3 = db.connect(tmp_path / "db.sqlite")
     try:

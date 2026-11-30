@@ -362,7 +362,7 @@ JSON 檔：
 | `data/alerts.json` | 最近 30 天的警示：`{ items: [{ date, full_name, added, baseline }] }`。`baseline` 是近 `alerts.baseline_days` 日平均，四捨五入到小數一位，資料不足時為 `null`。前端用它計算倍數，所以不取整數 |
 | `data/search-index.json` | 所有 repo 的 `[full_name, language, stars]`，依 star 數排序，供搜尋使用 |
 | `data/search-full.json` | 所有 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |
-| `data/reports/index.json` | 所有報告，新的在前：`{ items: [{ kind, period, start, end, title, lang, url, top }] }`。`top` 是「Star 增加最多」表格的前 3 個 repo；`lang` 是報告內文的 HTML 語言代碼，認不出時為 `null`；`url` 是 GitHub 上的原始檔，取不到 repo 時為 `null` |
+| `data/reports/index.json` | 所有報告，新的在前：`{ items: [{ kind, period, start, end, title, lang, url, top }] }`。`top` 是「Star 成長最多」表格的前 3 個 repo；`lang` 是報告內文的 HTML 語言代碼，認不出時為 `null`；`url` 是 GitHub 上的原始檔，取不到 repo 時為 `null` |
 | `data/reports/<kind>/<period>.json` | 單份報告：`{ kind, period, start, end, title, lang, url, html }` |
 | `data/repos/<owner>/<name>.json` | 單一 repo 的 meta、譯文、目前 star 數、star 累計點、每日新增 star、Trending 上榜紀錄、作者短評（`note`：`{ text, article_url, updated }`，沒有時為 `null`）、starcore 評測（`starcore`：`{ url, rating }`，沒有時為 `null`） |
 
@@ -545,7 +545,7 @@ updated = 2026-11-24
 - 期間內 star 增加量：期間內最後一筆快照，減去期間開始前 `tracking.dormant_snapshot_interval_days` 天內最後一筆快照。這段時間沒有快照時，改用期間內第一筆，避免把期間外的增加量算進來。
 - 內容：本期有快照的 repo 數、star 增加最多的 20 個 repo、重點專案解讀、新上榜、爆紅警示。
 - 重點專案的標題附上本期新增 star。
-- 表格先列 10 列，其餘放在下方 `<details>` 收合的同欄位表格，GitHub 與 dashboard 都會收合：Star 增加最多從第 11 名起收合；新上榜收合 star 第 11 名以後；爆紅警示依日期排序，同一天只在第一列寫日期，從第 10 列之後的第一個換日處收合。
+- 表格先列 10 列，其餘放在下方 `<details>` 收合的同欄位表格，GitHub 與 dashboard 都會收合：Star 成長最多從第 11 名起收合；新上榜收合 star 第 11 名以後；爆紅警示依日期排序，同一天只在第一列寫日期，從第 10 列之後的第一個換日處收合。
 - 第一個匯入日只建立基準，當天首次出現的 repo 不算新上榜。期間包含這一天時，摘要註明不含這些 repo。
 - 數字只用期間內的資料（新上榜的 star 數取期間結束前最後一筆快照），期間結束後重新產生時數字不變；repo 名稱、語言與解讀取自產生當下。
 - `report weekly|monthly --date <日期>` 重新產生指定日期之前最近一期的報告，覆寫既有檔案。
@@ -553,7 +553,7 @@ updated = 2026-11-24
 
 重點專案解讀：
 
-- 增加量前 `reports.llm_top_n` 名，一次請求送給 `reports.provider` 指定的模型，以 JSON schema 限定輸出，取回每個 repo 的「在做什麼」與「為什麼受關注」。
+- 增加量前 `reports.llm_top_n` 名，一次請求送給 `reports.provider` 指定的模型，以 JSON schema 限定輸出，取回每個 repo 的「在做什麼」與「為何受關注」。
 - 提供給模型的資料：名稱、語言、topics、star 數、描述、README 前 4000 字元。README 用 `GH_PAT` 抓取，抓取失敗時略過該 repo 的 README。
 - repo 描述與 README 放在 `<repo>` 標籤內，內容中的 `<repo>`、`</repo>` 先替換掉。system prompt 指示模型把標籤內容當資料，不當指示。
 - 只採用輸入名單內的 `full_name`，其他回傳內容丟棄。
@@ -596,7 +596,7 @@ updated = 2026-11-24
 - 表格中第一欄空白的列加上 class `cont`，與上一列之間不畫分隔線，例如同一天的爆紅警示。
 - 所有文字一律跳脫。只有網址與文字是同一個 `https://github.com/<owner>/<name>` 的連結會轉成站內的 `#/repo/<owner>/<name>`，其他連結只留文字。解讀內容源自 README，不能在頁面產生外部連結。
 - 標題層級下移一級（`##` 轉成 `h3`），報告的 `#` 標題不輸出，由頁面顯示。
-- `top` 由「Star 增加最多」段落的表格取得，標題取自 `messages`，各語言的標題都認得。`lang` 也依這個標題判斷。
+- `top` 由「Star 成長最多」段落的表格取得，標題取自 `messages`，各語言的標題都認得，改名前的「Star 增加最多」也認得（`LEGACY_GAINERS_HEADINGS`）。`lang` 也依這個標題判斷。
 - `tests/test_report_html.py` 用 `reports.generate()` 實際產生的報告測試轉換結果。
 
 ## Telegram
@@ -616,16 +616,16 @@ updated = 2026-11-24
 每日摘要的內容：
 
 - 標頭：日期與 `active` 狀態的 repo 數。
-- 今日新增最多：總榜今日 Trending 依今日新增 star 排序，取前 `notify.trending_top` 名。前 3 名以獎牌標示並附說明，說明截斷到 50 字元。
+- Trending 今日新增最多：總榜今日 Trending 依今日新增 star 排序，取前 `notify.trending_top` 名。前 3 名以獎牌標示並附說明，說明截斷到 50 字元。
 - 說明有譯文時用譯文，警示也是。
-- 日增最多：追蹤中的 repo 與前一天快照相比，取前 `notify.top_gainers` 名。沒有資料時不顯示這個區塊。
+- 日增排行：追蹤中的 repo 與前一天快照相比，取前 `notify.top_gainers` 名。沒有資料時不顯示這個區塊。
 - repo 名稱後標記 🆕（`first_seen` 為當天）與 🔥（當天有爆紅警示）。
 - 結尾一行統計新上榜與爆紅數量；每則警示另發一則訊息。
 - 警示寫出日增 star 與基準。基準大於 0 時加上倍數（日增 ÷ 基準，取一位小數）；基準為 0 或負數時只寫基準；沒有基準時寫基準資料不足。
 - 第一次匯入的日期之前沒有比較基準：摘要註明首日建立基準，不標 🆕，不列新上榜數量。
 - 當天沒有匯入任何快照時，摘要改為提醒檢查 workflow。
 - 摘要以 `disable_notification` 靜音發送；警示照常發出通知音。
-- 摘要附「開啟 dashboard」按鈕；警示附「GitHub」與「詳細頁」按鈕。按鈕是 inline keyboard 的網址按鈕，訊息分段時只附在最後一段。
+- 摘要附「打開 dashboard 看完整榜單」按鈕；警示附「GitHub」與「看走勢」（repo 詳細頁）按鈕。按鈕是 inline keyboard 的網址按鈕，訊息分段時只附在最後一段。
 - 詳細頁網址為 `<site_url>#/repo/<owner>/<name>`，各段 URL 編碼，與 `web/app.js` 的 `repoHref` 一致；改路由時兩邊一起改。
 - `notify.site_url` 為空字串時不附 dashboard 相關按鈕。
 

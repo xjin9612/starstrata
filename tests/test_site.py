@@ -729,7 +729,7 @@ def test_reports_without_repo_or_directory(cfg: Config, tmp_path: Path) -> None:
     out, _ = _build(cfg, tmp_path, data, reports_root=root)
     [item] = _read(out / "data" / "reports" / "index.json")["items"]
     assert item["url"] is None and item["top"] == []
-    assert item["title"] == "starstrata 月報 2026-10（2026-10-01 至 2026-10-31）"
+    assert item["title"] == "starstrata 月報 2026-10（2026-10-01 – 2026-10-31）"
     assert item["lang"] is None
 
     out, _ = _build(cfg, tmp_path, data, reports_root=tmp_path / "none")

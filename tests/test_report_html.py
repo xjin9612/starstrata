@@ -102,7 +102,7 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
     ]
     assert re.findall(r"<h3>(.*?)</h3>", html) == [
         "摘要",
-        "Star 增加最多",
+        "Star 成長最多",
         "重點專案解讀",
         "新上榜",
         "爆紅警示",
@@ -140,7 +140,7 @@ def test_baseline_note_is_kept(db_path: Path) -> None:
     html = to_html(_render(db_path, BASELINE_WEEK))
     assert (
         '<div class="inset rp-stat"><span class="lbl">本期新上榜</span><b>0 <small>個</small></b>'
-        '<span class="note">不含 2026-11-15 首日建立基準時收錄的 repo</span></div>'
+        '<span class="note">不含 2026-11-15 建立基準時收錄的 repo</span></div>'
     ) in html
 
 
@@ -167,8 +167,8 @@ def test_interpretation_stays_plain_text(db_path: Path) -> None:
 def test_report_without_interpretation(db_path: Path) -> None:
     html = to_html(_render(db_path, NEXT_WEEK, interpreter=None))
     assert (
-        '<blockquote class="inset rp-note">未產生解讀：未設定 AI 解讀的 API key</blockquote>'
-        in html
+        '<blockquote class="inset rp-note">'
+        "未產生解讀：未設定 AI 解讀用的 API key，本期略過</blockquote>" in html
     )
 
 
@@ -296,3 +296,10 @@ def test_details_line_ends_a_paragraph() -> None:
     assert to_html("前文\n<details><summary>s</summary>\n</details>") == (
         '<p>前文</p>\n<details class="rp-more"><summary>s</summary>\n</details>'
     )
+
+
+def test_legacy_gainers_heading_is_still_recognized() -> None:
+    md = "# t\n\n## Star 增加最多\n\n| # | Repo |\n|---:|---|\n"
+    md += "| 1 | [o/a](https://github.com/o/a) |\n"
+    assert top_repos(md) == ["o/a"]
+    assert '<section class="rp-sec" id="rp-s1" data-sec="gainers">' in to_html(md)

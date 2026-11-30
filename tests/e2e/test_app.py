@@ -275,7 +275,7 @@ def test_report_reader(page: Page, base_url: str) -> None:
     expect(report.locator(".rp-stat b")).to_have_text("3 個")
     expect(report.locator('a[href="#/repo/hot/rocket"]')).to_have_count(2)
     expect(report.locator("code")).to_have_text("m")
-    expect(report.locator(".rp-pick dt")).to_have_text(["在做什麼", "為什麼受關注"])
+    expect(report.locator(".rp-pick dt")).to_have_text(["在做什麼", "為何受關注"])
     # 收合的列在同一張表裡，按鈕展開後焦點移到第一列新顯示的資料
     hidden = report.get_by_text("hidden-repo")
     expect(hidden).to_be_hidden()
@@ -1191,13 +1191,13 @@ def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None
     toc = page.locator(".rp-toc")
     items = toc.locator("[data-toc]")
     expect(items).to_have_text(
-        ["摘要", "Star 增加最多", "重點專案解讀", "1. rocket", "新上榜", "爆紅警示"]
+        ["摘要", "Star 成長最多", "重點專案解讀", "1. rocket", "新上榜", "爆紅警示"]
     )
     expect(items.nth(3)).to_have_attribute("title", "1. hot/rocket")
     expect(toc.locator('[aria-current="location"]')).to_have_text("摘要")
 
-    toc.get_by_role("button", name="Star 增加最多").click()
-    expect(toc.locator('[aria-current="location"]')).to_have_text("Star 增加最多")
+    toc.get_by_role("button", name="Star 成長最多").click()
+    expect(toc.locator('[aria-current="location"]')).to_have_text("Star 成長最多")
     expect(page.locator("#rp-s2")).to_be_focused()
     top = page.evaluate("document.getElementById('rp-s2').getBoundingClientRect().top")
     padding = page.evaluate(
@@ -1217,7 +1217,7 @@ def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> No
     toc = page.locator(".rp-toc-m")
     toc.locator("summary").click()
     items = toc.locator("[data-toc]")
-    expect(items).to_have_text(["摘要", "Star 增加最多", "重點專案解讀", "新上榜", "爆紅警示"])
+    expect(items).to_have_text(["摘要", "Star 成長最多", "重點專案解讀", "新上榜", "爆紅警示"])
     items.nth(3).click()
     expect(page.locator('.rp-sec[data-sec="new"]')).to_be_focused()
 

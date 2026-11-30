@@ -22,7 +22,12 @@ WEEKLY = "weekly"
 MONTHLY = "monthly"
 
 # 各語言的段落標題與行首標記。報告可能以先前的 locale 產生，解析時每種語言都要認得。
-GAINERS_HEADINGS = tuple(m.gainers_report_heading for m in MESSAGES.values())
+# 改名前的舊標題也要認得，既有的報告檔不會重新產生。
+LEGACY_GAINERS_HEADINGS = {"Star 增加最多": "zh-TW"}
+GAINERS_HEADINGS = (
+    *(m.gainers_report_heading for m in MESSAGES.values()),
+    *LEGACY_GAINERS_HEADINGS,
+)
 _INTERPRETATION_HEADINGS = tuple(f"## {m.interpretation_heading}" for m in MESSAGES.values())
 _MISSING_MARKERS = tuple(m.missing_marker for m in MESSAGES.values())
 
@@ -94,11 +99,11 @@ def has_missing(text: str) -> bool:
 
 
 def report_locale(text: str) -> str | None:
-    """依「Star 增加最多」段落的標題判斷報告的語言；認不出時回傳 None。"""
+    """依「Star 成長最多」段落的標題判斷報告的語言；認不出時回傳 None。"""
     lines = set(text.splitlines())
-    return next(
-        (loc for loc, m in MESSAGES.items() if f"## {m.gainers_report_heading}" in lines), None
-    )
+    headings = {m.gainers_report_heading: loc for loc, m in MESSAGES.items()}
+    headings |= LEGACY_GAINERS_HEADINGS
+    return next((loc for h, loc in headings.items() if f"## {h}" in lines), None)
 
 
 def has_data(conn: sqlite3.Connection, period: Period) -> bool:

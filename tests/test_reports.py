@@ -164,10 +164,10 @@ def test_generate_full_report(world: tuple[Path, Path]) -> None:
     finally:
         conn.close()
     assert ok
-    assert text.startswith("# starstrata 週報 2026-W47（2026-11-16 至 2026-11-22）\n")
+    assert text.startswith("# starstrata 週報 2026-W47（2026-11-16 – 2026-11-22）\n")
     assert "| 1 | [o/a](https://github.com/o/a) | Python | +310 | 410 |" in text
     assert "### 1. [o/a](https://github.com/o/a) · +310 ★\n" in text
-    assert "- **為什麼受關注**：因為 熱門" in text
+    assert "- **為何受關注**：因為 熱門" in text
     assert "o/b 做事" not in text
     assert "| [o/b](https://github.com/o/b) | 2026-11-20 | Rust | 90 |" in text
     assert "本期沒有爆紅警示。" in text
@@ -198,7 +198,7 @@ def test_baseline_day_repos_are_not_new(world: tuple[Path, Path]) -> None:
     summary, section = _summary_and_new_section(
         db_path, Period(WEEKLY, date(2026, 11, 9), date(2026, 11, 15))
     )
-    assert "- 本期新上榜：0 個（不含 2026-11-15 首日建立基準時收錄的 repo）" in summary
+    assert "- 本期新上榜：0 個（不含 2026-11-15 建立基準時收錄的 repo）" in summary
     assert "本期沒有新上榜的 repo。" in section
 
 
@@ -226,7 +226,7 @@ def test_generate_without_api_key_is_skipped_not_missing(world: tuple[Path, Path
     finally:
         conn.close()
     assert ok and not has_missing(text)
-    assert f"{ZH_TW.skipped_marker}未設定 AI 解讀的 API key" in text
+    assert f"{ZH_TW.skipped_marker}未設定 AI 解讀用的 API key，本期略過" in text
 
 
 def test_generate_interpreter_failure_marks_missing(world: tuple[Path, Path]) -> None:
@@ -249,7 +249,7 @@ def test_generate_interpreter_failure_marks_missing(world: tuple[Path, Path]) ->
         )
     finally:
         conn.close()
-    assert not ok and f"{ZH_TW.missing_marker}產生失敗（boom）" in text
+    assert not ok and f"{ZH_TW.missing_marker}解讀產生失敗（boom）" in text
 
 
 def test_interpreter_error_is_written_as_one_plain_quote_line(world: tuple[Path, Path]) -> None:
@@ -275,7 +275,7 @@ def test_interpreter_error_is_written_as_one_plain_quote_line(world: tuple[Path,
     assert not ok and has_missing(text)
     lines = [line for line in text.splitlines() if line.startswith(ZH_TW.missing_marker)]
     assert lines == [
-        f"{ZH_TW.missing_marker}產生失敗（bad see （網址已移除） \\<b\\>\\*hi\\*\\</b\\>）"
+        f"{ZH_TW.missing_marker}解讀產生失敗（bad see （網址已移除） \\<b\\>\\*hi\\*\\</b\\>）"
     ]
     assert "evil.example" not in text
 
@@ -810,7 +810,7 @@ def test_english_report_rejects_answers_without_latin_letters(world: tuple[Path,
 def test_disclaimer_has_no_nested_parentheses() -> None:
     label = model_label(["a", "b"], ZH_TW)
     assert ZH_TW.disclaimer.format(model=label) == (
-        "以下解讀由 AI 依 repo 描述與 README 產生，可能有誤。模型：`a`（無法使用時改用 `b`）。"
+        "以下由 AI 依 repo 說明與 README 整理，可能有誤。模型：`a`（無法使用時改用 `b`）。"
     )
 
 
@@ -923,7 +923,7 @@ def _week_text(db_path: Path, alerts: list[tuple[str, str]] | None = None) -> st
 
 
 def test_gainers_beyond_ten_are_collapsed(tmp_path: Path, cfg: Config) -> None:
-    section = _week_text(_twelve_repos(tmp_path, cfg)).split("## Star 增加最多")[1].split("##")[0]
+    section = _week_text(_twelve_repos(tmp_path, cfg)).split("## Star 成長最多")[1].split("##")[0]
     shown, hidden = section.split("<details><summary>顯示第 11–12 名</summary>")
     assert shown.count("| [o/n") == 10 and "| 10 | [o/n09]" in shown
     assert hidden.startswith(
@@ -946,3 +946,9 @@ def test_short_alerts_table_is_not_collapsed(tmp_path: Path, cfg: Config) -> Non
     alerts = [(f"R_{k}", "2026-11-17") for k in range(11)]
     section = _week_text(_twelve_repos(tmp_path, cfg), alerts).split("## 爆紅警示")[1]
     assert "<details>" not in section and section.count("| [o/n") == 11
+
+
+def test_report_locale_recognizes_legacy_gainers_heading() -> None:
+    assert report_locale("# t\n\n## Star 增加最多\n") == "zh-TW"
+    assert report_locale("# t\n\n## Star 成長最多\n") == "zh-TW"
+    assert report_locale("# t\n\n## Most stars gained\n") == "en"

@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 
 from starstrata.messages import MESSAGES
-from starstrata.reports import GAINERS_HEADINGS, has_missing
+from starstrata.reports import GAINERS_HEADINGS, LEGACY_GAINERS_HEADINGS, has_missing
 
 _REPO_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
 _LINK = re.compile(r"\[([^\]\\]+)\]\((https://[^)\s]+)\)")
@@ -43,6 +43,8 @@ _STAT = re.compile(r"(.+?)(?:：|: )([\d,]+)([^（(]*?)\s*(?:[（(](.*)[）)])?"
 
 # 段落標題 → (data-sec 代號, 段落說明)
 _SECTIONS: dict[str, tuple[str, str]] = {}
+for _h, _loc in LEGACY_GAINERS_HEADINGS.items():
+    _SECTIONS[_h] = ("gainers", MESSAGES[_loc].sec_gainers)
 for _m in MESSAGES.values():
     _SECTIONS[_m.summary_heading] = ("summary", "")
     _SECTIONS[_m.gainers_report_heading] = ("gainers", _m.sec_gainers)
@@ -337,7 +339,7 @@ def title(md: str) -> str | None:
 
 
 def top_repos(md: str, n: int = 3) -> list[str]:
-    """「Star 增加最多」段落表格的前 n 個 repo；找不到段落時回傳空清單。"""
+    """「Star 成長最多」段落表格的前 n 個 repo；找不到段落時回傳空清單。"""
     headings = "|".join(re.escape(h) for h in GAINERS_HEADINGS)
     section = re.search(rf"^## (?:{headings})\s*$(.*?)(?:^## |\Z)", md, re.S | re.M)
     if not section:
