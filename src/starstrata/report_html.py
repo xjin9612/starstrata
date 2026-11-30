@@ -3,6 +3,7 @@
 報告格式由 render() 固定產生，只轉換它會用到的語法，不引入 Markdown 套件：
 - 標題 `#`（不輸出，由頁面顯示）、`##`、`###`，層級各下移一級。
 - 段落、`- ` 清單、`> ` 引言、表格（對齊列的 `---:` 靠右）。
+- 整行的 `<details><summary>文字</summary>` 與 `</details>`，摘要文字照樣跳脫。
 - 行內：反斜線跳脫、`**粗體**`、行內 code、`[owner/name](https://github.com/owner/name)` 連結。
 
 `##` 依序加上 id `rp-s1`、`rp-s2`…；`###` 連同緊接的清單包成 `<section class="rp-pick">`，
@@ -23,7 +24,8 @@ from starstrata.reports import GAINERS_HEADINGS, has_missing
 _REPO_URL = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)")
 _LINK = re.compile(r"\[([^\]\\]+)\]\((https://[^)\s]+)\)")
 _ALIGN = re.compile(r"\s*:?-{3,}:?\s*")
-_BLOCK_START = re.compile(r"(#{1,3} |\||- |> )")
+_BLOCK_START = re.compile(r"(#{1,3} |\||- |> |<details><summary>|</details>$)")
+_DETAILS = re.compile(r"<details><summary>(.*)</summary>")
 # 重點專案標題結尾的本期新增，例如 ` · +8,607 ★`。
 _PICK_GAIN = re.compile(r"(.*\S) · (\+[\d,]+ ★)")
 
@@ -161,6 +163,12 @@ def to_html(md: str) -> str:
         elif line.startswith("- "):
             body, i = _list(lines, i)
             out.append(body)
+        elif details := _DETAILS.fullmatch(line):
+            out.append(f'<details class="rp-more"><summary>{_inline(details.group(1))}</summary>')
+            i += 1
+        elif line == "</details>":
+            out.append("</details>")
+            i += 1
         elif line.startswith("> "):
             quote: list[str] = []
             warn = False

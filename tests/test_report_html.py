@@ -218,3 +218,18 @@ def test_missing_note_is_marked_as_warning(db_path: Path) -> None:
 def test_rows_with_empty_first_cell_continue_the_group() -> None:
     html = to_html("| 日期 | Repo |\n|---|---|\n| d1 | a |\n|  | b |\n| d2 | c |")
     assert re.findall(r"<tr( class=\"cont\")?><td>", html) == ["", ' class="cont"', ""]
+
+
+def test_details_wraps_the_table_and_escapes_summary() -> None:
+    md = "<details><summary>另有 <b>1</b> 個</summary>\n\n| a |\n|---|\n| x |\n\n</details>\n後文"
+    assert to_html(md) == (
+        '<details class="rp-more"><summary>另有 &lt;b&gt;1&lt;/b&gt; 個</summary>\n'
+        '<div class="rp-table"><table class="rp-data"><thead><tr><th scope="col">a</th></tr>'
+        "</thead><tbody><tr><td>x</td></tr></tbody></table></div>\n</details>\n<p>後文</p>"
+    )
+
+
+def test_details_line_ends_a_paragraph() -> None:
+    assert to_html("前文\n<details><summary>s</summary>\n</details>") == (
+        '<p>前文</p>\n<details class="rp-more"><summary>s</summary>\n</details>'
+    )

@@ -870,8 +870,10 @@ def test_new_repos_beyond_the_table_are_listed(tmp_path: Path, cfg: Config) -> N
     finally:
         conn.close()
     section = text.split("## 新上榜")[1].split("##")[0]
-    assert section.count("| [o/n") == 10
-    assert (
-        "另有 2 個：[o/n10](https://github.com/o/n10)、[o/n11](https://github.com/o/n11)\n"
-        in section
+    shown, hidden = section.split("<details><summary>另有 2 個</summary>")
+    assert shown.count("| [o/n") == 10
+    assert hidden == (
+        "\n\n| Repo | 首次上榜 | 語言 | 總 ★ |\n|---|---|---|---:|\n"
+        "| [o/n10](https://github.com/o/n10) | 2026-11-20 | — | 990 |\n"
+        "| [o/n11](https://github.com/o/n11) | 2026-11-20 | — | 989 |\n\n</details>\n\n"
     )

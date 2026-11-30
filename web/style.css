@@ -254,6 +254,13 @@ button { font: inherit; color: inherit; }
 .rp-data tbody tr:last-child td { border-bottom: 0; }
 .rp-data tbody tr:has(+ tr.cont) td { border-bottom-color: transparent; }
 .rp-data .num { text-align: right; }
+.report .rp-more { margin: 0 0 12px; }
+/* 收合前後是兩張表，固定後三欄的寬度讓欄位對齊 */
+.rp-table:has(+ .rp-more) th:nth-child(2), .rp-more th:nth-child(2) { width: 8em; }
+.rp-table:has(+ .rp-more) th:nth-child(3), .rp-more th:nth-child(3) { width: 10em; }
+.rp-table:has(+ .rp-more) th:nth-child(4), .rp-more th:nth-child(4) { width: 6em; }
+.report .rp-more summary { cursor: pointer; color: var(--accent); font-weight: 600; width: fit-content; }
+.report .rp-more[open] summary { margin-bottom: 8px; }
 .rp-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
 .rp-nav .rot { display: inline-flex; transform: rotate(180deg); }
 

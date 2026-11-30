@@ -322,15 +322,18 @@ def render(
 
     lines += ["", f"## {m.new_heading}", ""]
     if new:
-        lines += [m.new_table, "|---|---|---|---:|"]
-        lines += [
+        table = [m.new_table, "|---|---|---|---:|"]
+        rows = [
             f"| {_link(r['full_name'])} | {r['first_seen']} | {_cell(r['language'])} | "
             f"{(r['stars'] or 0):,} |"
-            for r in new[:TOP_NEW]
+            for r in new
         ]
+        lines += table + rows[:TOP_NEW]
         if len(new) > TOP_NEW:
-            rest = m.list_separator.join(_link(r["full_name"]) for r in new[TOP_NEW:])
-            lines.append("\n" + m.more_new.format(n=f"{len(new) - TOP_NEW:,}", names=rest))
+            # GitHub 與 report_html 都把 <details> 內的表格收合；前後空行是 GitHub 解析表格所需。
+            summary = m.more_new.format(n=f"{len(new) - TOP_NEW:,}")
+            lines += ["", f"<details><summary>{summary}</summary>", "", *table, *rows[TOP_NEW:]]
+            lines += ["", "</details>"]
     else:
         lines.append(m.no_new)
 
