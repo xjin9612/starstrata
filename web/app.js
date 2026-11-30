@@ -342,9 +342,9 @@ const skCards = n => `<ol class="grid" aria-hidden="true">${Array.from({ length:
   <span class="sk w30"></span><span class="sk h24 w70"></span><span class="sk h28 w50"></span><span class="sk w90"></span><span class="sk w70"></span></div></li>`).join('')}</ol>`;
 function skeletonHtml(route) {
   if (route.name === 'reports' || route.name === 'report') return headHtml({ title: t('reports.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(6)}</div>`;
-  if (route.name === 'repo') return `<div aria-hidden="true" style="margin-top:72px"><span class="sk h28 w50"></span><div style="height:14px"></div><span class="sk w70"></span>
+  if (route.name === 'repo') return `<div aria-hidden="true" style="margin-top:56px"><div class="d-card" style="padding:20px 24px"><span class="sk h28 w50"></span><div style="height:14px"></div><span class="sk w70"></span></div>
     <div class="tiles">${'<div class="kpi"><span class="sk w50"></span><span class="sk h28 w70"></span></div>'.repeat(4)}</div>
-    <div class="panel"><span class="sk h200"></span></div></div>`;
+    <div class="block" style="padding:20px"><span class="sk h200"></span></div></div>`;
   if (route.name === 'alerts') return headHtml({ title: t('alerts.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(4)}</div>`;
   return headHtml({ title: route.name === 'trending' ? t('route.trending') : t(route.name + '.title') }) + skCards(8);
 }
@@ -618,6 +618,7 @@ async function viewReport(route) {
 }
 
 const RANGES = { '30': 30, '90': 90, '365': 365, all: Infinity };
+const HIST_SHOWN = 10;         // Trending 上榜紀錄一開始顯示的列數，其餘按「顯示全部」才展開
 // 每日序列的來源標記：b 回補、s 每日實測、i 快照缺日的線性補齊（calc.js）
 const SRC_LABEL = { b: 'chart.backfill', s: 'chart.measured', i: 'chart.estimated' };
 let detailSeries = null;
@@ -675,51 +676,58 @@ async function viewRepo(route) {
 
   const hasI = !!series?.some(p => p.s === 'i');
   const rangeSeg = Object.keys(RANGES).map(k => `<button type="button" data-range="${k}" aria-pressed="${range === k}">${t('chart.r' + k)}</button>`).join('');
+  const blockHead = (id, title, desc, extra = '') => `<div class="block-head"><div><h3 id="${id}">${title}</h3><p>${desc}</p></div>${extra}</div>`;
   const charts = series && series.length > 1 ? `
-    <div class="range-row"><h3 class="sr">${t('chart.history')}</h3>
-      <div class="seg" role="group" aria-label="${t('chart.range')}">${rangeSeg}</div></div>
-    <section class="panel" aria-labelledby="c1t">
-      <div class="panel-head"><h3 id="c1t">${t('chart.cum')}</h3><span class="sub" id="c1sub"></span>
-        <div class="legend"><span><i class="lg-line"></i>${t('chart.backfill')}</span><span><i class="lg-line s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-line i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
-      <div class="chart" id="chartCum" tabindex="0" role="group" aria-roledescription="${t('chart.cumType')}" aria-label="${t('chart.cumAria')}"></div>
-    </section>
-    <section class="panel" aria-labelledby="c2t">
-      <div class="panel-head"><h3 id="c2t">${t('chart.daily')}</h3><span class="sub" id="c2sub"></span>
-        <div class="legend"><span><i class="lg-bar"></i>${t('chart.backfill')}</span><span><i class="lg-bar s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-bar i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
-      <div class="chart" id="chartDaily" tabindex="0" role="group" aria-roledescription="${t('chart.barType')}" aria-label="${t('chart.dailyAria')}"></div>
+    <section class="block" aria-labelledby="chT">
+      ${blockHead('chT', t('chart.history'), t('chart.desc'), `<div class="seg" role="group" aria-label="${t('chart.range')}">${rangeSeg}</div>`)}
+      <div class="charts">
+        <section class="panel" aria-labelledby="c1t">
+          <div class="panel-head"><h4 id="c1t">${t('chart.cum')}</h4><span class="sub" id="c1sub"></span>
+            <div class="legend"><span><i class="lg-line"></i>${t('chart.backfill')}</span><span><i class="lg-line s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-line i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
+          <div class="chart" id="chartCum" tabindex="0" role="group" aria-roledescription="${t('chart.cumType')}" aria-label="${t('chart.cumAria')}"></div>
+        </section>
+        <section class="panel" aria-labelledby="c2t">
+          <div class="panel-head"><h4 id="c2t">${t('chart.daily')}</h4><span class="sub" id="c2sub"></span>
+            <div class="legend"><span><i class="lg-bar"></i>${t('chart.backfill')}</span><span><i class="lg-bar s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-bar i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
+          <div class="chart" id="chartDaily" tabindex="0" role="group" aria-roledescription="${t('chart.barType')}" aria-label="${t('chart.dailyAria')}"></div>
+        </section>
+      </div>
     </section>`
-    : `<section class="panel"><div class="panel-head"><h3>${t('chart.history')}</h3></div>
-        <div class="chart-empty"><div><b>${t('chart.collecting')}</b><br>${t('chart.collectingText')}</div></div></section>`;
+    : `<section class="block" aria-labelledby="chT">${blockHead('chT', t('chart.history'), t('chart.desc'))}
+        <div class="block-body"><div class="inset empty-inset"><b>${t('chart.collecting')}</b><span>${t('chart.collectingText')}</span></div></div></section>`;
   route.series = series && series.length > 1 ? series : null;
 
   const trRows = [...(det.trending || [])].sort((a, b) => b[0].localeCompare(a[0]) || a[3] - b[3]);
-  const table = `<h3 class="section-title">${t('hist.title')}</h3>` + (trRows.length
-    ? `<div class="table-wrap"><table class="data"><caption class="sr">${t('hist.title')}</caption>
+  const table = `<section class="block clip" aria-labelledby="hT">${blockHead('hT', t('hist.title'), t('hist.desc'))}` + (trRows.length
+    ? `<table class="data"><caption class="sr">${t('hist.title')}</caption>
       <thead><tr><th scope="col">${t('hist.date')}</th><th scope="col">${t('hist.period')}</th><th scope="col">${t('hist.lang')}</th><th scope="col" class="num">${t('hist.rank')}</th></tr></thead>
-      <tbody>${trRows.map(([dt, p, l, rk]) => `<tr><td data-label="${t('hist.date')}" class="mono">${esc(dt)}</td><td data-label="${t('hist.period')}">${PERIOD_ORDER.includes(p) ? t('period.' + p) : esc(p)}</td><td data-label="${t('hist.lang')}">${l ? esc(langName(l)) : t('hist.allLangs')}</td><td data-label="${t('hist.rank')}" class="num"><b>#${rk}</b></td></tr>`).join('')}</tbody></table></div>`
-    : `<div class="chart-empty" style="height:120px">${t('hist.none')}</div>`);
+      <tbody>${trRows.map(([dt, p, l, rk], i) => `<tr${i >= HIST_SHOWN ? ' hidden' : ''}><td data-label="${t('hist.date')}" class="mono">${esc(dt)}</td><td data-label="${t('hist.period')}">${PERIOD_ORDER.includes(p) ? t('period.' + p) : esc(p)}</td><td data-label="${t('hist.lang')}">${l ? esc(langName(l)) : t('hist.allLangs')}</td><td data-label="${t('hist.rank')}" class="num"><b>#${rk}</b></td></tr>`).join('')}</tbody></table>
+      ${trRows.length > HIST_SHOWN ? `<div class="block-foot"><button type="button" class="link-btn" data-hist-more>${esc(t('hist.more', { n: fmt(trRows.length) }))}</button></div>` : ''}</section>`
+    : `<div class="block-body"><div class="inset empty-inset"><b>${t('hist.none')}</b><span>${t('hist.noneText')}</span></div></div></section>`);
 
   return `${backHtml()}
     <div class="d-mini" hidden><div class="d-mini-in">${backHtml(undefined, undefined, 'd-mini-back')}<span class="d-mini-title">${nameHtml(full)}</span></div></div>
-    <div class="d-head">
+    <section class="d-card"><div class="d-head">
       <h2 tabindex="-1">${nameHtml(full)}</h2>
       <div class="d-badges">
         <span class="state ${esc(det.state)}">${t('state.' + det.state) === 'state.' + det.state ? esc(det.state) : t('state.' + det.state)}</span>
         ${det.archived ? `<span class="state archived">${t('repo.archived')}</span>` : ''}
         <a class="btn" href="${ghUrl}" target="_blank" rel="noopener noreferrer">${ICON.github}${t('repo.openGitHub')}${ICON.external}<span class="sr">${t('newTab')}</span></a>
       </div>
-      ${translated ? `<div class="d-desc tr">
-        <span class="ai" style="cursor:default" title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('card.ai')}</span><p lang="${esc(trLang())}">${esc(text)}</p>
-        ${det.description ? `<b class="d-lbl">${t('repo.original')}</b><p class="orig">${esc(det.description)}</p>` : ''}
+      ${translated ? `<div class="d-desc">
+        <p lang="${esc(trLang())}">${esc(text)}</p>
+        <details class="inset d-orig"><summary title="${esc(t('card.aiTitle', { lang: trLangName() }))}">${t('repo.showOriginal')}</summary>${det.description ? `<p class="orig">${esc(det.description)}</p>` : `<p class="orig none">${t('card.noOriginal')}</p>`}</details>
       </div>` : `<div class="d-desc">${text ? `<p>${esc(text)}</p>` : `<p style="color:var(--muted)">${t('card.noDesc')}</p>`}</div>`}
       ${note}${core}
+    </div>
+    <div class="d-foot">
       <dl class="d-meta">
         <div><dt>${t('repo.lang')}</dt><dd>${langHtml(det.language)}</dd></div>
         <div><dt>${t('repo.created')}</dt><dd class="mono">${esc(det.created_at || '—')}</dd></div>
         <div><dt>${t('repo.firstSeen')}</dt><dd class="mono">${esc(det.first_seen || '—')}</dd></div>
       </dl>
       ${det.topics?.length ? `<ul class="topics" aria-label="${t('repo.topics')}">${det.topics.map(x => `<li>${(META?.topics || []).includes(x) ? `<a href="#/tracked?topic=${encodeURIComponent(x)}">${esc(x)}</a>` : esc(x)}</li>`).join('')}</ul>` : ''}
-    </div>
+    </div></section>
     ${tiles}${charts}${table}`;
 }
 
@@ -1089,6 +1097,13 @@ document.addEventListener('click', e => {
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: 'start' });
     }
+  } else if (b.hasAttribute('data-hist-more')) {
+    const hidden = [...b.closest('.block').querySelectorAll('tbody tr[hidden]')];
+    hidden.forEach(r => { r.hidden = false; });
+    // 按鈕移除後焦點移到第一列新顯示的紀錄
+    hidden[0]?.setAttribute('tabindex', '-1');
+    hidden[0]?.focus();
+    b.parentElement.remove();
   } else if (b.hasAttribute('data-back')) {
     history.back();
   } else if (b.hasAttribute('data-retry')) {

@@ -323,16 +323,30 @@ def test_repo_with_note_and_translation(page: Page, base_url: str) -> None:
     expect(note).to_contain_text("穩定的參考實作。")
     expect(note).to_contain_text("更新於 2026-11-20")
     expect(note.locator("a")).to_have_attribute("href", "https://example.com/steady")
-    expect(page.locator(".d-desc")).to_contain_text("穩定成長")
-    expect(page.locator(".d-desc .orig")).to_contain_text("steady")
-    # 「AI 翻譯」與「原文」標籤在前，兩段文字的起點對齊
-    expect(page.locator(".d-desc > *")).to_have_text(["AI 翻譯", "穩定成長", "原文", "steady"])
+    expect(page.locator(".d-desc p").first).to_have_text("穩定成長")
     expect(page.locator(".d-desc p").first).to_have_attribute("lang", "zh-TW")
-    label, text = _box(page, ".d-desc .ai"), _box(page, ".d-desc p:not(.orig)")
-    assert text["x"] == pytest.approx(_box(page, ".d-desc .orig")["x"], abs=1)
-    assert label["x"] + label["width"] <= text["x"]
-    assert abs(label["y"] - text["y"]) < text["height"]
+    # 原文預設收合，標明是 AI 翻譯
+    orig = page.locator(".d-orig")
+    expect(orig.locator("summary")).to_have_text("AI 翻譯・顯示原文")
+    expect(orig.locator(".orig")).to_be_hidden()
+    orig.locator("summary").click()
+    expect(orig.locator(".orig")).to_have_text("steady")
     assert _kpi(page, "Trending 上榜天數") == "9天"
+
+
+def test_trending_history_shows_ten_rows_until_expanded(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/repo/o/steady")
+    block = page.locator("section.block", has=page.locator("h3", has_text="Trending 上榜紀錄"))
+    rows = block.locator("tbody tr")
+    expect(block.locator("tbody tr:visible")).to_have_count(10)
+    total = rows.count()
+    assert total > 10
+    more = block.locator("[data-hist-more]")
+    expect(more).to_have_text(f"顯示全部 {total} 筆")
+    more.click()
+    expect(block.locator("tbody tr:visible")).to_have_count(total)
+    expect(more).to_have_count(0)
+    expect(rows.nth(10)).to_be_focused()
 
 
 def test_repo_with_single_snapshot(page: Page, base_url: str) -> None:

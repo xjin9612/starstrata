@@ -392,7 +392,7 @@ JSON 檔：
 - `description_tr` 是 `translation.target` 的譯文，沒有設定翻譯或還沒翻到時為 `null`。`tr_native` 為 `true` 表示原文就是目標語言，前端不標示「AI 翻譯」。
 - 前端只在 `translation_lang` 不是 `null`、`tr_native` 為 `false` 且有譯文時顯示譯文，譯文加上 `lang` 屬性；其他情況顯示原文。原文不標語言。
   - 卡片的「原文」按鈕打開原文浮層，按鈕的 `title` 寫出「由 AI 翻譯成」目標語言。
-  - repo 詳細頁把「AI 翻譯」與「原文」標籤放在各自那段文字前面，同一欄對齊，換行後文字仍對齊。
+  - repo 詳細頁顯示譯文，原文放在下方預設收合的「AI 翻譯・顯示原文」裡（內嵌底），摘要的 `title` 寫出「由 AI 翻譯成」目標語言。
 - `is_new` 表示 `first_seen` 為最新資料日期，首日一律為 `false`；`is_hot` 表示最新資料日期有警示。
 - Trending 頁面查不到的 repo 仍列出，`language` 與 `stargazers` 為 `null`。
 - repo 詳細檔以 `full_name` 為路徑，對應 dashboard 網址 `#/repo/<owner>/<name>`。名稱只接受英數、`_`、`.`、`-`，其他名稱不產生詳細檔。
@@ -451,6 +451,8 @@ JSON 檔：
 - 提示條：`collected_at` 距今超過 36 小時（`STALE_HOURS`），或 `meta.run` 有缺漏時顯示，每個原因一行。GitHub 排程常延後數小時，實測最多約 9.5 小時；24 小時加上延後約 34 小時，所以門檻設 36 小時，提示條只表示流程停擺。
 - 目前的榜在 `run.trending_missing` 裡時，空狀態寫「沒有收集到資料」，與「沒有上榜的 repo」分開。
 - repo 詳細頁的「Trending 上榜天數」是 `trending` 紀錄裡不重複的日期數。
+- repo 詳細頁由上而下：返回連結、標頭卡（名稱、狀態與 GitHub 按鈕、說明、作者短評與 starcore 評測放在內嵌底，卡片底部是語言、日期與 topics）、4 格數字、star 走勢區塊卡（卡頭有說明與期間切換，累計與每日新增並排，720 px 以下上下排列）、Trending 上榜紀錄區塊卡。上榜紀錄先顯示 10 列，其餘按「顯示全部」展開，焦點移到第一列新顯示的紀錄。
+- 返回放在背景上，是文字連結而不是按鈕；repo 詳細頁的精簡列裡仍是按鈕。
 - 新上榜頁的 `from_search` 為 `true` 時，卡片寫「來自 Search，沒有今日 Trending 數字」；其他沒有今日新增數的 repo 顯示 `—`。
 - 報告的「新」標記與 `meta.reports_new` 用同一個條件：期間結束日距最新資料日期 7 天內。報告內文標上報告本身的語言，因為報告可能是以先前的 `i18n.locale` 產生的。
 - 「上次造訪後新出現」記在 `localStorage['starstrata-seen']`，最多 5,000 筆，超過時刪最舊的；第一次造訪不標記，存的值不是 JSON 物件時當成第一次造訪；`localStorage` 無法使用時停用。
