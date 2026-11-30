@@ -90,6 +90,7 @@
 {"key":"350161d13c219954","lang":"zh-TW","text":"適用於 Google Antigravity (CLI/Desktop/IDE) 的非侵入式 MCP 加速器外掛：在不影響原生 UI 或 diff 的情況下，減少 LLM 輪次 (-34%)、token 配額 (-31%) 與上傳流量 (-40%)。"}
 {"key":"352a331655920639","lang":"zh-TW","text":"逆向工程 Android apk 檔案的工具。"}
 {"key":"353c98f4ec16e817","lang":"zh-TW","text":"模型火箭的空氣動力與軌跡模擬軟體。"}
+{"key":"3561b378a7abad60","lang":"zh-TW","text":"用於 homelab 網路圖的瀏覽器編輯器，支援交換器連接埠、VLAN、伺服器與 VM。描述你的實驗室或透過 AI 生成，再透過拖放進行微調。使用 C#/Blazor 開發。"}
 {"key":"356dfb29b89cae6c","lang":"zh-TW","text":"擺脫 AI 罐頭風格的設計 skill，適用 Claude Code、Cursor 與 Codex。"}
 {"key":"3586dfe7beeaab29","lang":"zh-TW","text":"在單一伺服器上執行的 AI 直播主：語音、臉孔、聊天、記憶與貼文，也是 yoki 的底層。作者 Jacke_pp，聯絡方式：在 X 上私訊 @Jacke_pp。"}
 {"key":"35c7db0718840fb1","lang":"zh-TW","text":"以 Java 實作的所有演算法。"}
@@ -107,8 +108,10 @@
 {"key":"42a12180198303a9","lang":"zh-TW","text":"AI 原生的筆記 App，Evernote 與 Obsidian 的替代方案。全平台即時同步、豐富的筆記（表格、心智圖、圖表、海報）、網頁擷取工具與 MCP。可在 Cloudflare 或 Docker 上 100% 免費使用。"}
 {"key":"439842a8c5e90b34","lang":"zh-TW","text":"AI 程式開發 CLI 的多 agent 編排：在隔離的 tmux 工作階段中協調 Claude Code、Kiro、Codex 等工具。"}
 {"key":"43e617462c515e12","lang":"zh-TW","text":"misterdownloadmanager：以純 Rust 從零開始 clean-room 實作的終極開源下載管理器，支援 Windows、Mac 與 Linux。"}
+{"key":"43f6f4e3d4572647","lang":"zh-TW","text":"Xbox Series X|S 遊戲的原生 PC 連接埠層：遊戲的 x64 程式碼在你的 CPU 上執行，而其 RDNA2 GPU 程式碼則會重新編譯以對應你的顯示卡。請自備遊戲檔案。"}
 {"key":"441c815381479a86","lang":"zh-TW","text":"π RuView 將一般 WiFi 訊號轉化為即時的空間感知、生命徵象監測與人員存在偵測 — 完全不需要任何影像畫素。"}
 {"key":"4471906d72fe81a1","lang":"zh-TW","text":"🎥 用 React 以程式碼製作影片"}
+{"key":"448da749c6ca46cf","lang":"zh-TW","text":"由 Lean 社群成員正在清理與完善的黎曼猜想（Riemann Hypothesis）Lean 形式化證明（Alpöge, 2026-11-20）。"}
 {"key":"44eac8a683792155","lang":"zh-TW","text":"🧠 兩小時從零訓練出你的 64M 大模型。Train your own 64M LLM from scratch in 2 hours."}
 {"key":"45e1b829e7b990d8","lang":"zh-TW","text":"把 GitHub Copilot Agent 整合進應用程式與服務的多平台 SDK。"}
 {"key":"4645a7377ea4fb50","lang":"zh-TW","text":"KuroCat — 免費開源 3D/2D 桌面打字貓與 AI 程式碼夥伴 (Bongo Cat 替代品 · Tauri v2 + Rust + MCP · Claude/Codex/DeepSeek/OBS · Win/Mac/Linux/Android)｜開源 3D 桌面打字小黑貓與 AI 伴侶"}
@@ -159,6 +162,7 @@
 {"key":"5d0d6f9824bcbef0","lang":"zh-TW","text":"搭配 Stitch MCP server 使用的 Agent Skills 函式庫。每個 skill 都遵循 Agent Skills 開放標準，可用於 Antigravity、Gemini CLI、Claude Code、Cursor 等程式開發 agent。"}
 {"key":"5d9a4e7d4d0e142a","lang":"zh-TW","text":"⚙️🦀 以 Rust 打造模組化、可擴展的 LLM 應用程式。"}
 {"key":"5e5baa1d25d555a4","lang":"zh-TW","text":"用 Docker 定義並執行多容器應用程式。"}
+{"key":"5e701a690641e8b0","lang":"zh-TW","text":"讓遠端 Mac 在任意裝置上獲得原生級體驗。支援 UU遠端、CrossDesk 與向日葵（官方適配版）的顯示與觸控增強：手機、平板、電腦各有專屬螢幕，畫面鋪滿、字號隨屏，原生觸控手勢，App 資源庫。Make your remote Mac native on any device: display and touch enhancements for UU Remote, CrossDesk and Sunlogin (official port), with a dedicated screen for every phone, tablet and computer, native touch gestures and an App Library."}
 {"key":"5f9c63548a00fce0","lang":"zh-TW","text":"RustFS 是開源、相容 S3 的高效能物件儲存系統，支援從 MinIO、Ceph 等其他相容 S3 的平台遷移或並存。"}
 {"key":"5fd616dd27cc5656","lang":"zh-TW","text":"Apache Airflow：以程式撰寫、排程與監控工作流程的平台。"}
 {"key":"601256f47466db3a","lang":"zh-TW","text":"PC 重新編譯版遊戲的集中地：在同一個啟動器中尋找、安裝、更新與遊玩。"}
@@ -167,6 +171,8 @@
 {"key":"627f898b200db2a9","lang":"zh-TW","text":"自由、輕量的 Android 串流前端。"}
 {"key":"62e701c421046368","lang":"zh-TW","text":"Bend 2：以證明阻擋 AI 錯誤的快速程式語言。安裝：curl -fsSL https://bend-lang.com/install.sh | sh"}
 {"key":"636f7de747161c2c","lang":"zh-TW","text":"沒有 Reels、動態消息與廣告的 Instagram：開源、可更新的 Android 版 Instagram App，保留私訊與限時動態。"}
+{"key":"65223177b3c19929","lang":"zh-TW","text":"原生 Windows 影片動態捕捉、接觸點修正、人形動作重定向，以及 FBX/VMD 匯出。"}
+{"key":"6564bc9b4eb5d9f6","lang":"zh-TW","text":"免費的 Windows 10 與 11 檔案總管自訂工具，支援 Acrylic、Mica、透明度與背景模糊效果。"}
 {"key":"656ead11c03d5013","lang":"zh-TW","text":"Code on the Go 是能直接在 Android 手機上開發 Android App 的 IDE，不需要筆電，也不需要網路。這是 App Dev for All 的專案。"}
 {"key":"6620276e4d5381fd","lang":"zh-TW","text":"TradingAgents: 邁向智慧化金融研究"}
 {"key":"6635ceec2971313b","lang":"zh-TW","text":"開源的 Grok Bot 替代方案，可自選模型與沙箱。"}
@@ -203,6 +209,7 @@
 {"key":"7abb2d9104f53427","lang":"zh-TW","text":"江山時序 · 中國歷史互動地圖時間軸（西元前 403 年至今）：橫跨 18 個朝代、198 個疆域快照，涵蓋古今地名沿革與古典詩詞路線。"}
 {"key":"7ae43e483891bab6","lang":"zh-TW","text":"Agent Skills 的公開儲存庫"}
 {"key":"7b3f96441f8e5e8b","lang":"zh-TW","text":"APM：應用程式效能監控系統。"}
+{"key":"7b5a3467e1c88413","lang":"zh-TW","text":"f*ck_data_brokers.py 是一個免費且開源的 Python 用戶端腳本，能代你向資料商（data broker）發送退出與刪除請求。"}
 {"key":"7b8b598e675f551c","lang":"zh-TW","text":"在 Claude Code 裡用 Codex 審查程式碼或委派任務。"}
 {"key":"7bae59b2b7f4fb1a","lang":"zh-TW","text":"Linger 是完全在你的 PC 上執行的開源個人 Agent。我們希望透過模型與 harness 的高效協同設計，把強大的本機 AI 帶到一般電腦上，打破大型科技公司對 AI 的掌控，讓每個人都能執行自己的 AI。"}
 {"key":"7d7e0dde3d15fa5b","lang":"zh-TW","text":"dsh-go：把 DeepSeek Harness 裝進口袋，在手機本機執行，也能遙控你的電腦。"}
@@ -228,6 +235,8 @@
 {"key":"8addc7591a238ebd","lang":"zh-TW","text":"主要供知識工作者在 Claude Cowork 使用的開源外掛 repository。"}
 {"key":"8bbbaee50f04c491","lang":"zh-TW","text":"🤖 開源、本機優先的 Grok Bot、OpenAI dots 與 Claude Duet 替代方案。用任何模型打造你自己的 AI bot：透過一把 Modelflare key 使用 GPT、Claude、Gemini、Grok、DeepSeek、Kimi、GLM 等 70 多種模型。可在 App、微信或飛書找到它們；它們會記得你、在背景工作、執行指令並操作你的電腦。按使用量付費。"}
 {"key":"8d0c2c5f03aca564","lang":"zh-TW","text":"麥田：自媒體多平台發布中控與數據監控（B 站、抖音、小紅書、影片號、YouTube、X），附飛書卡片通知與數據大螢幕。"}
+{"key":"8d52e2ce4e8eb43f","lang":"zh-TW","text":"用來打造手作立體紙藝（pop-up papercraft）風格遊戲、互動場景、網頁與動畫的 Agent 技能"}
+{"key":"8d6e462a1dec910c","lang":"zh-TW","text":"快速上手 Inkling、Kimi、GLM、MiniMax、DeepSeek、gpt-oss、Qwen、Gemma 等模型。"}
 {"key":"8de7acc70aeb213d","lang":"zh-TW","text":"RAGFlow 是一個 agent 原生資料庫：一個從檢索增強生成（RAG）引擎發展而來的上下文基礎設施。"}
 {"key":"8e3e26c1c8a883ab","lang":"zh-TW","text":"在任何硬體與量化設定下逐步調校本機 LLM 推論速度（解碼、推測式解碼、預填、KV、啟動、TTFT）的 Agent skill。"}
 {"key":"8f5a42a205fbc90e","lang":"zh-TW","text":"給長達一個月的單一工作階段（數十億 token）與小型上下文視窗（100K 就夠）使用的上下文壓縮外掛，數十億上下文就是你所需要的一切。"}
@@ -251,6 +260,7 @@
 {"key":"9c716ec421d95479","lang":"zh-TW","text":"屬於大眾的分散式 AI/LLM。私下或公開分享算力，驅動你的 agent 與聊天。"}
 {"key":"9cb218005b4f30d7","lang":"zh-TW","text":"避開常見的 App Store 與 Google Play 審核退件。公開的作業手冊與送審前檢查，收錄 124 種退件模式與修正方式、隱私清單與資料安全檢查、112 項追蹤中的法規期限（EU AI Act、DSA、COPPA、年齡相關法規），並附 AI 程式開發 agent 用的 skill。"}
 {"key":"9d49ebb8a2d71d55","lang":"zh-TW","text":"給所有人的個人理財 App（由所有人打造）。"}
+{"key":"9d817076feb5f62d","lang":"zh-TW","text":"一個快速且精美、絕不讓你久等的 Windows 檔案總管。使用 Rust 與 GPUI 建構。"}
 {"key":"9fd4f3c4c6764135","lang":"zh-TW","text":"Antigravity 的光學 UI、阻尼彈簧動態效果、512K 淺水瓶、像素吉祥物與雙模式思考套件 (GPL-3.0)"}
 {"key":"9fd86027d8a197c2","lang":"zh-TW","text":"極速的原生筆記 App 與富文字編輯器，支援 macOS、Windows 與 Linux。以 Rust + GPUI 打造，本機優先且設計精美。"}
 {"key":"a00a46145b0afdda","lang":"zh-TW","text":"給 Claude 的 MCP server，提供終端機控制、檔案系統搜尋與 diff 式檔案編輯能力。"}
@@ -275,6 +285,7 @@
 {"key":"aa13fbd6fe1746ea","lang":"zh-TW","text":"自架的程式開發 agent 交付工作流程：以腳本與人工核准關卡編排 CodeBuddy、Codex 與 Claude Code，也包含給程式開發助理的本機工作流程。"}
 {"key":"aaf74f54a9130e72","lang":"zh-TW","text":"免費開源的 Windows PDF 編輯器，透過視覺化介面來合併、分割、旋轉、裁切、重新排序與管理 PDF 頁面。"}
 {"key":"ab30de3063b19e29","lang":"zh-TW","text":"為我們所有人打造的網頁開發"}
+{"key":"ace6754d7197e28a","lang":"zh-TW","text":"一個絕不卡頓、適用於 Windows 與 macOS 的快速檔案管理器：支援分頁、雙視窗、把壓縮檔當作資料夾、Quick Look 風格預覽。以 Rust 編寫的 File Explorer 與 Finder 替代方案。"}
 {"key":"ad25b3c5458f013f","lang":"zh-TW","text":"不用 USB 隨身碟，就能在 Windows 旁安裝 Linux。"}
 {"key":"ad52a896412b085e","lang":"zh-TW","text":":hedgehog: PostHog 是打造自動駕駛式產品的領先平台。開發者工具涵蓋 AI 可觀測性、分析、工作階段重播、功能旗標、實驗、錯誤追蹤、日誌等，蒐集 agent 診斷問題、發掘機會與發布修正所需的完整脈絡。可從 Slack、網頁、桌面或 MCP 操控一切。"}
 {"key":"ae0a6377166d1ccc","lang":"zh-TW","text":"給 AI 程式開發 agent 的 skill。"}
@@ -313,6 +324,7 @@
 {"key":"c2ba982fe6c85928","lang":"zh-TW","text":"免費且開源、分散式、RESTful 的搜尋引擎"}
 {"key":"c2d4725a91b967ae","lang":"zh-TW","text":"貼上連結，約 2 分鐘就產生附字幕的 9:16 短片。免費、本機執行的開源剪輯引擎（以音訊為主，支援 YouTube 字幕與本機 LLM）。"}
 {"key":"c2da0f391970dde9","lang":"zh-TW","text":"SeaTunnel 是多模態、高效能、分散式的大量資料整合工具。"}
+{"key":"c355539dde93d410","lang":"zh-TW","text":"iOS 配件層級定位模擬器 (iAP2 / MFi-v3 / NMEA)"}
 {"key":"c4123aaafff4a677","lang":"zh-TW","text":"外掛式媒體播放器。"}
 {"key":"c53bd240b6114d0f","lang":"zh-TW","text":"只要在 dsh 裡安裝這個外掛程式，無需登入、註冊或填寫 API Key，就能使用包含 DeepSeek V4.1 Flash、Kimi K3 在內的前沿模型——完全免費且不限流量。All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap."}
 {"key":"c6d69f75063c7426","lang":"zh-TW","text":"一個讓 agent 用來建構並驅動新世代使用者介面的行為庫。"}
