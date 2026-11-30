@@ -242,6 +242,16 @@ def test_report_reader(page: Page, base_url: str) -> None:
         " document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }"
     )
     assert before != hovered == accent
+    # 解讀卡片與列表頁的卡片一樣，滑過時邊框改用主色
+    pick = report.locator(".rp-pick").first
+    border = "e => getComputedStyle(e).borderTopColor"
+    before = pick.evaluate(border)
+    pick.hover()
+    accent = page.evaluate(
+        "() => { const d = document.createElement('div'); d.style.color = 'var(--accent)';"
+        " document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }"
+    )
+    assert before != pick.evaluate(border) == accent
     # 收合前後的兩張表欄位對齊
     columns = "t => [...t.querySelectorAll('thead th')].map(e => e.getBoundingClientRect().left)"
     shown = report.locator(".rp-table:has(+ .rp-more)").evaluate(columns)
