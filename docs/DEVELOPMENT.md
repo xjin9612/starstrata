@@ -471,7 +471,9 @@ JSON 檔：
 - `web/family/` 的 icon 複製自其他 repo，對方換 icon 時要重新複製：`starcore.svg`、`starfault.svg` 來自各 repo 的 `assets/icon.svg`，`observatory.svg` 來自家族規劃 repo starbedrock（私有）的 `telegram/group-photo.svg`。
 - 字型只用系統字型（`--font-sans`、`--font-mono`）。內文 16 px 是最小字級；標籤、徽章、表頭、圖表刻度用 14 px。
 - 底色用 `bg`；卡片、面板、表格用 `surface`；浮層用 `surface-raised` 加 `shadow-pop`。文字用 `ink`，次要文字用 `muted`。可操作元件的外框用 `control-border`。
-- `accent` 用在主要數字與單位、選取狀態與目前分頁、可點元件的 hover 外框、名次上升、搜尋命中的字、走勢線、上次造訪與追蹤中狀態的圓點，以及實測資料。新增為負的數字與它的單位用 `muted`，不用 `accent`。
+- `accent` 用在主要數字與單位、選取狀態與目前分頁、項目卡的 hover 外框、名次上升、搜尋命中的字、走勢線、上次造訪與追蹤中狀態的圓點，以及實測資料。新增為負的數字與它的單位用 `muted`，不用 `accent`。
+- hover 只換顏色，不動位置、不加陰影。能點的項目卡（repo 卡、報告卡、重點專案解讀卡）底色用 `hover`、邊框用 `accent`、名稱加底線；表格列底色用 `hover`、repo 名稱加底線；分頁、chip、切換、按鈕等控制元件底色用 `accent-soft`；不能點的容器卡不變。`hover` 比 `accent-soft` 淡一階，滑過的列和選取中的元件看得出差別。
+- 重點專案解讀卡整張是連到 repo 詳細頁的連結。
 - `hot` 用在爆紅的數字與標記、提示條的警告圖示，以及「已消失」狀態；提示條與「已消失」狀態的底色用 `hot-soft`。
 - 圖表的三種來源靠線型與填法區分，不只靠顏色：回補用 `chart-backfill`（虛線、實心長條）；實測用 `accent`（實線、實心長條）；推算用 `accent` 外框加 `accent-soft` 填色（點線、空心長條）。提示框寫出來源文字。
 - 地層線由上到下是 `brand-teal-300`、`brand-teal-400`、`brand-teal-500`、`brand-teal-700`，與 `assets/icon.svg` 一致。整站只有 icon 用漸層，也不用裝飾性陰影。

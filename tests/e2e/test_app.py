@@ -232,26 +232,6 @@ def test_report_reader(page: Page, base_url: str) -> None:
     more.locator("summary").click()
     expect(more.locator("summary")).to_have_text("另有 1 個")
     expect(more.get_by_text("hidden-repo")).to_be_visible()
-    # 報告表格與列表頁的表格一樣，滑過的列加上底色
-    row = report.locator(".rp-data tbody tr").first
-    before = row.evaluate("e => getComputedStyle(e).backgroundColor")
-    row.hover()
-    hovered = row.evaluate("e => getComputedStyle(e).backgroundColor")
-    accent = page.evaluate(
-        "() => { const d = document.createElement('div'); d.style.color = 'var(--accent-soft)';"
-        " document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }"
-    )
-    assert before != hovered == accent
-    # 解讀卡片與列表頁的卡片一樣，滑過時邊框改用主色
-    pick = report.locator(".rp-pick").first
-    border = "e => getComputedStyle(e).borderTopColor"
-    before = pick.evaluate(border)
-    pick.hover()
-    accent = page.evaluate(
-        "() => { const d = document.createElement('div'); d.style.color = 'var(--accent)';"
-        " document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }"
-    )
-    assert before != pick.evaluate(border) == accent
     # 收合前後的兩張表欄位對齊
     columns = "t => [...t.querySelectorAll('thead th')].map(e => e.getBoundingClientRect().left)"
     shown = report.locator(".rp-table:has(+ .rp-more)").evaluate(columns)
@@ -1073,6 +1053,49 @@ def test_report_reader_is_centered_in_content(page: Page, base_url: str, width: 
     assert reader["width"] < main["width"] - 200
     assert reader["x"] + reader["width"] / 2 == pytest.approx(main["x"] + main["width"] / 2, abs=1)
     assert _box(page, ".rp-page .back")["x"] == pytest.approx(reader["x"], abs=1)
+
+
+def _color(page: Page, var: str) -> str:
+    """CSS 變數換算成 getComputedStyle 的 rgb() 字串。"""
+    return str(
+        page.evaluate(
+            "v => { const d = document.createElement('div'); d.style.color = `var(${v})`;"
+            " document.body.append(d); const c = getComputedStyle(d).color; d.remove();"
+            " return c; }",
+            var,
+        )
+    )
+
+
+def test_hover_rules(page: Page, base_url: str) -> None:
+    # 能點的項目卡：底色 --hover、邊框主色、名稱底線；表格列：底色 --hover、名稱底線
+    page.goto(f"{base_url}#/trending")
+    card = page.locator(".card").first
+    card.hover()
+    expect(card).to_have_css("background-color", _color(page, "--hover"))
+    expect(card).to_have_css("border-top-color", _color(page, "--accent"))
+    expect(card.locator(".name a")).to_have_css("text-decoration-line", "underline")
+
+    page.goto(f"{base_url}#/alerts")
+    row = page.locator(".data tbody tr").first
+    row.hover()
+    expect(row).to_have_css("background-color", _color(page, "--hover"))
+    expect(row.locator(".repo a")).to_have_css("text-decoration-line", "underline")
+
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    report = page.locator(".report")
+    row = report.locator(".rp-data tbody tr").first
+    row.hover()
+    expect(row).to_have_css("background-color", _color(page, "--hover"))
+    pick = report.locator(".rp-pick").first
+    pick.hover()
+    expect(pick).to_have_css("background-color", _color(page, "--hover"))
+    expect(pick).to_have_css("border-top-color", _color(page, "--accent"))
+    # 整張解讀卡都是連到 repo 詳細頁的連結
+    box = pick.bounding_box()
+    assert box is not None
+    page.mouse.click(box["x"] + box["width"] - 8, box["y"] + box["height"] - 8)
+    expect(page).to_have_url(f"{base_url}#/repo/hot/rocket")
 
 
 def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None:

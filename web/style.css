@@ -4,7 +4,7 @@
   --bg: #f3f6fa; --surface: #ffffff; --surface-raised: #ffffff;
   --border: #d3dbe6; --control-border: #7b8798;
   --ink: #0f172a; --muted: #4b5869;
-  --accent: #0f766e; --on-accent: #ffffff; --accent-soft: #d7f5ef;
+  --accent: #0f766e; --on-accent: #ffffff; --accent-soft: #d7f5ef; --hover: #eef8f6;
   --hot: #9a3412; --hot-soft: #fff1d6;
   --focus: #1e3a8a;
   --header: #0f172a; --header-ink: #e6edf7; --header-muted: #a7b4c8; --header-field: #1b2740; --header-line: #5a6b88;
@@ -23,7 +23,7 @@
     --bg: #0b1220; --surface: #121b2e; --surface-raised: #1a2540;
     --border: #24324d; --control-border: #6b7a93;
     --ink: #e6edf7; --muted: #9ba9be;
-    --accent: #5eead4; --on-accent: #0b1220; --accent-soft: #123536;
+    --accent: #5eead4; --on-accent: #0b1220; --accent-soft: #123536; --hover: #122a33;
     --hot: #fbbf24; --hot-soft: #3a2a08;
     --focus: #5eead4;
     --header: #060b16; --header-field: #121b2e; --header-line: #5a6b8c;
@@ -36,7 +36,7 @@
   --bg: #0b1220; --surface: #121b2e; --surface-raised: #1a2540;
   --border: #24324d; --control-border: #6b7a93;
   --ink: #e6edf7; --muted: #9ba9be;
-  --accent: #5eead4; --on-accent: #0b1220; --accent-soft: #123536;
+  --accent: #5eead4; --on-accent: #0b1220; --accent-soft: #123536; --hover: #122a33;
   --hot: #fbbf24; --hot-soft: #3a2a08;
   --focus: #5eead4;
   --header: #060b16; --header-field: #121b2e; --header-line: #5a6b8c;
@@ -150,7 +150,9 @@ button { font: inherit; color: inherit; }
 /* 卡片 */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.card:hover { border-color: var(--accent); }
+/* 能點的項目卡與表格列：底色 --hover、名稱加底線；項目卡另外把邊框改成主色 */
+.card:hover, .rp-item:hover, .report .rp-pick:hover { border-color: var(--accent); background: var(--hover); }
+.card:hover .name a, .rp-item:hover .name a, .report .rp-pick:hover h4 a { text-decoration: underline; text-underline-offset: 3px; }
 .card:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .c-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--muted); font-weight: 500; }
 .rk { display: inline-flex; align-items: baseline; gap: 6px; }
@@ -205,8 +207,6 @@ button { font: inherit; color: inherit; }
 .rp-year .section-title { margin: 20px 0 10px; font-size: 18px; }
 .rp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
 .rp-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px; display: grid; gap: 6px; height: 100%; }
-.rp-item:hover { border-color: var(--accent); }
-
 .rp-item .name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
 .rp-item:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rp-top { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
@@ -238,8 +238,10 @@ button { font: inherit; color: inherit; }
 .report blockquote { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .report blockquote code { white-space: nowrap; overflow-wrap: normal; }
 .report blockquote.rp-warn { padding: 10px 14px; border: 1px solid var(--hot); border-radius: var(--radius-sm); background: var(--hot-soft); color: var(--ink); font-size: inherit; }
-.report .rp-pick { margin: 0 0 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.report .rp-pick:hover { border-color: var(--accent); }
+.report .rp-pick { position: relative; margin: 0 0 10px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.report .rp-pick h4 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.report .rp-pick:has(h4 a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.report .rp-pick h4 a:focus-visible { outline: none; }
 .report .rp-pick h4 { margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
 .report .rp-gain { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .report .rp-pick ul { list-style: none; margin: 0; padding: 0; }
@@ -255,7 +257,8 @@ button { font: inherit; color: inherit; }
 .rp-data tbody tr:last-child td { border-bottom: 0; }
 .rp-data tbody tr:has(+ tr.cont) td { border-bottom-color: transparent; }
 .rp-data .num { text-align: right; }
-.rp-data tbody tr:hover { background: var(--accent-soft); }
+.rp-data tbody tr:hover { background: var(--hover); }
+.rp-data tbody tr:hover a { text-decoration: underline; text-underline-offset: 3px; }
 .report .rp-more { margin: 0 0 12px; }
 /* 收合前後是兩張表，固定後三欄的寬度讓欄位對齊 */
 .rp-table:has(+ .rp-more) th:nth-child(2), .rp-more th:nth-child(2) { width: 8em; }
@@ -283,7 +286,7 @@ button { font: inherit; color: inherit; }
 .sk.h24 { height: 24px; } .sk.h28 { height: 28px; } .sk.h200 { height: 200px; }
 .kpi .sk { margin-top: 8px; }
 .card.sk-card { gap: 12px; }
-.card.sk-card:hover { border-color: var(--border); }
+.card.sk-card:hover { border-color: var(--border); background: var(--surface); }
 @media (prefers-reduced-motion: no-preference) {
   .sk { animation: sk-pulse 1.4s ease-in-out infinite; }
   @keyframes sk-pulse { 50% { opacity: .45; } }
@@ -295,7 +298,8 @@ table.data { width: 100%; border-collapse: collapse; }
 .data th, .data td { padding: 12px 18px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .data thead th { font-size: 14px; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .data tbody tr:last-child td { border-bottom: 0; }
-.data tbody tr:hover { background: var(--accent-soft); }
+.data tbody tr:hover { background: var(--hover); }
+.data tbody tr:hover .repo a { text-decoration: underline; text-underline-offset: 3px; }
 .data .num { text-align: right; white-space: nowrap; }
 .data .repo a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .data .repo a:hover { text-decoration: underline; text-underline-offset: 3px; }
