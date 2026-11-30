@@ -214,6 +214,41 @@ def test_alerts_rule_and_rows(page: Page, base_url: str) -> None:
     expect(burst.locator('td[data-label="倍數"]')).to_have_text("—")
 
 
+def test_multiplier_bars_use_log_scale(page: Page, base_url: str, patch_json: Patch) -> None:
+    def ratios(body: Any) -> Any:
+        rows = [("o/a", 300, 100.0), ("o/b", 1000, 10.0), ("o/c", 900, None)]
+        body["items"] = [
+            {"date": "2026-11-24", "full_name": n, "added": a, "baseline": b} for n, a, b in rows
+        ]
+        return body
+
+    patch_json("alerts", ratios)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{base_url}#/alerts")
+    bars = page.locator(".mult-bar")
+    expect(bars).to_have_count(2)
+    # ×100 是最長的 120 px；×3 依對數刻度是 ln 3 / ln 100 × 120 ≈ 29 px，線性刻度只有 4 px
+    assert [b["width"] for b in (x.bounding_box() for x in bars.all()) if b] == [120, 29]
+
+
+def test_alert_rows_on_mobile_put_numbers_in_three_columns(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(f"{base_url}#/alerts")
+    rows = page.locator(".data tbody tr")
+    expect(rows).to_have_count(2)
+    cols = rows.first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length")
+    assert cols == 3
+    expect(rows.first.locator("td.date")).to_be_visible()
+    expect(rows.nth(1).locator("td.date")).to_be_hidden()
+
+
+def test_chart_x_axis_has_three_labels_on_mobile(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 360, "height": 800})
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    labels = page.locator('#chartCum svg text[text-anchor="middle"]')
+    expect(labels).to_have_count(3)
+
+
 def test_reports_list(page: Page, base_url: str) -> None:
     page.goto(base_url)
     expect(page.locator('#tabs a[href="#/reports"] .badge')).to_contain_text("新")

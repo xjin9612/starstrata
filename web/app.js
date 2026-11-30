@@ -512,6 +512,9 @@ async function viewDaily(route, meta) {
   return headHtml({ title: t('daily.title'), desc: t('daily.desc'), count: esc(t('summary.count', { n: fmt(list.length) })) }) + `<ol class="grid" aria-label="${t('daily.list')}">${list.map(it => cardHtml(it, { unit: t('unit.gain'), markSeen: true })).join('')}</ol>`;
 }
 
+// 倍數長條用對數刻度：×3 與 ×114 都看得出長度差，又不會讓小倍數縮成一個點
+const multBar = (x, maxX) => (maxX <= 1 ? 4 : Math.max(4, Math.round(Math.log(Math.max(x, 1)) / Math.log(maxX) * 120)));
+
 async function viewAlerts(route, meta) {
   const rule = meta.alert_rule; // 後端一定輸出，不在前端寫死預設值
   const d = rule.baseline_days;
@@ -537,7 +540,7 @@ async function viewAlerts(route, meta) {
         <td class="repo"><a href="${repoHref(a.full_name)}">${nameHtml(a.full_name)}</a></td>
         <td data-label="${t('alerts.addedShort')}" class="num added">+${fmt(a.added)}</td>
         <td data-label="${base}" class="num">${a.baseline == null ? t('alerts.noBase') : fmt(a.baseline)}</td>
-        <td data-label="${t('alerts.mult')}" class="wide">${x == null ? '—' : `<span class="mult-bar" style="width:${Math.round(x / maxX * 120)}px" aria-hidden="true"></span><span class="mult">×${x.toFixed(1)}</span>`}</td>
+        <td data-label="${t('alerts.mult')}">${x == null ? '—' : `<span class="mult-bar" style="width:${multBar(x, maxX)}px" aria-hidden="true"></span><span class="mult">×${x.toFixed(1)}</span>`}</td>
       </tr>`;
     }).join('')}</tbody></table></div>`;
 }
@@ -710,7 +713,7 @@ async function viewRepo(route) {
   const table = `<section class="block clip" aria-labelledby="hT">${blockHead('hT', t('hist.title'), t('hist.desc'))}` + (trRows.length
     ? `<table class="data"><caption class="sr">${t('hist.title')}</caption>
       <thead><tr><th scope="col">${t('hist.date')}</th><th scope="col">${t('hist.period')}</th><th scope="col">${t('hist.lang')}</th><th scope="col" class="num">${t('hist.rank')}</th></tr></thead>
-      <tbody>${trRows.map(([dt, p, l, rk], i) => `<tr${i >= HIST_SHOWN ? ' hidden' : ''}><td data-label="${t('hist.date')}" class="mono">${esc(dt)}</td><td data-label="${t('hist.period')}">${PERIOD_ORDER.includes(p) ? t('period.' + p) : esc(p)}</td><td data-label="${t('hist.lang')}">${l ? esc(langName(l)) : t('hist.allLangs')}</td><td data-label="${t('hist.rank')}" class="num"><b>#${rk}</b></td></tr>`).join('')}</tbody></table>
+      <tbody>${trRows.map(([dt, p, l, rk], i) => `<tr${i >= HIST_SHOWN ? ' hidden' : ''}><td data-label="${t('hist.date')}" class="mono date">${esc(dt)}</td><td data-label="${t('hist.period')}">${PERIOD_ORDER.includes(p) ? t('period.' + p) : esc(p)}</td><td data-label="${t('hist.lang')}">${l ? esc(langName(l)) : t('hist.allLangs')}</td><td data-label="${t('hist.rank')}" class="num"><b>#${rk}</b></td></tr>`).join('')}</tbody></table>
       ${trRows.length > HIST_SHOWN ? `<div class="block-foot"><button type="button" class="link-btn" data-hist-more>${esc(t('hist.more', { n: fmt(trRows.length) }))}</button></div>` : ''}</section>`
     : `<div class="block-body"><div class="inset empty-inset"><b>${t('hist.none')}</b><span>${t('hist.noneText')}</span></div></div></section>`);
 
@@ -750,17 +753,14 @@ function niceTicks(min, max, count = 4) {
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
   return { lo, hi, ticks, step };
 }
-// 刻度縮寫：繁中用「萬」，英文用 k / M；間距不夠大時寫完整數字，避免相鄰刻度看起來一樣
+// 刻度縮寫用 k / M；間距不夠大時寫完整數字，避免相鄰刻度看起來一樣
 function shortNum(v, step) {
   if (v === 0) return '0';
-  if (LOCALE === 'en') {
-    if (step >= 1e6) return (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M';
-    if (step >= 1000) return (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k';
-    return fmt(v);
-  }
-  if (step >= 10000) return (v / 10000).toFixed(v % 10000 ? 1 : 0) + ' 萬';
+  if (step >= 1e6) return (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M';
+  if (step >= 1000) return (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k';
   return fmt(v);
 }
+const MOBILE_PLOT_W = 420;     // 圖表繪圖區窄於這個寬度時，x 軸只留頭、中、尾三個刻度
 function xTicks(data, plotW) {
   const days = data.length, maxN = Math.max(2, Math.floor(plotW / 90));
   let cand;
@@ -770,8 +770,11 @@ function xTicks(data, plotW) {
   } else if (days > 100) {
     cand = data.map((p, i) => ({ p, i })).filter(({ p }) => p.date.endsWith('-01')).map(({ p, i }) => ({ i, label: p.date.slice(0, 7) }));
   } else {
-    cand = data.map((p, i) => ({ p, i })).filter(({ i }) => (days - 1 - i) % 7 === 0).map(({ p, i }) => ({ i, label: p.date.slice(5) }));
+    const every = days <= 14 ? 1 : 7;
+    cand = data.map((p, i) => ({ p, i })).filter(({ i }) => (days - 1 - i) % every === 0).map(({ p, i }) => ({ i, label: p.date.slice(5) }));
   }
+  // 手機寬度只留頭、中、尾三個刻度
+  if (plotW < MOBILE_PLOT_W && cand.length > 3) return [cand[0], cand[Math.floor((cand.length - 1) / 2)], cand[cand.length - 1]];
   const step = Math.ceil(cand.length / maxN);
   return cand.filter((_, k) => (cand.length - 1 - k) % step === 0);
 }

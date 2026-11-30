@@ -508,7 +508,11 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
   /* 表格改為卡片列 */
   table.data, .data tbody, .data tr, .data td { display: block; }
   .data thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .data tr { padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  /* 表格改成每列一張卡：日期與 repo 各佔一整行，數字排成 3 欄；同一天的後續列不重複日期 */
+  .data tr { padding: 12px 16px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+  .data td.date { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+  .data td.date::before { display: none; }
+  .data tr.cont td.date { display: none; }
   .data tbody tr:last-child { border-bottom: 0; }
   .data td { padding: 0; border: 0; text-align: left !important; }
   .data td::before { content: attr(data-label); display: block; font-size: 14px; color: var(--muted); }
