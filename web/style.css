@@ -505,7 +505,6 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
   .block-head .seg button { flex: 1; padding: 0 6px; }
   .legend { margin-left: 0; width: 100%; }
   .chart { height: 240px; }
-  /* 表格改為卡片列 */
   table.data, .data tbody, .data tr, .data td { display: block; }
   .data thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   /* 表格改成每列一張卡：日期與 repo 各佔一整行，數字排成 3 欄；同一天的後續列不重複日期 */

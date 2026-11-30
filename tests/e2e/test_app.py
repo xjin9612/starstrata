@@ -210,7 +210,7 @@ def test_alerts_rule_and_rows(page: Page, base_url: str) -> None:
     expect(hot.locator('td[data-label="近 7 日平均"]')).to_have_text("10")
     expect(hot.locator(".mult")).to_have_text("×90.0")
     burst = rows.filter(has_text="late/burst")
-    expect(burst.locator('td[data-label="近 7 日平均"]')).to_have_text("資料不足")
+    expect(burst.locator('td[data-label="近 7 日平均"]')).to_have_text("基準不足")
     expect(burst.locator('td[data-label="倍數"]')).to_have_text("—")
 
 
@@ -317,7 +317,7 @@ def test_repo_with_backfill(page: Page, base_url: str) -> None:
     expect(page.locator("h2")).to_contain_text("hot/rocket")
     assert _kpi(page, "總 star") == "1,970"
     assert _kpi(page, "近 7 日新增") == "+960"
-    assert _kpi(page, "近 30 日新增") == "+975含回補"
+    assert _kpi(page, "近 30 日新增") == "+975含回補推算"
     assert _kpi(page, "Trending 上榜天數") == "1天"
     expect(page.locator("#chartCum svg")).to_have_count(1)
     expect(page.locator("#chartDaily svg")).to_have_count(1)
