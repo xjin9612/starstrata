@@ -110,6 +110,19 @@ def test_backfill_not_used_when_series_misses_first_snapshot() -> None:
     assert got == (100, None)
 
 
+@pytest.mark.parametrize(
+    ("hours", "expected"), [(None, 500), (12.0, 500), (24.0, 500), (48.0, 250), (31.0, 387)]
+)
+def test_gap_over_24_hours_scales_daily_stars(hours: float | None, expected: int) -> None:
+    assert alerts.evaluate(CFG, DAY, _series(10, 10, 10, 500), hours=hours) == (expected, 10.0)
+
+
+def test_scaled_daily_stars_checked_against_minimum() -> None:
+    # 130 × 24 ÷ 32 = 97.5，換算後不到 min_daily_stars
+    assert alerts.evaluate(CFG, DAY, _series(10, 10, 10, 130), hours=32.0) is None
+    assert alerts.evaluate(CFG, DAY, _series(10, 10, 10, 130), hours=24.0) is not None
+
+
 def test_missing_previous_day_gives_no_alert() -> None:
     series = _series(10, 10, 10, 500)
     del series[DAY - timedelta(days=1)]
@@ -162,3 +175,9 @@ def test_detect_records_alert(conn: sqlite3.Connection) -> None:
     alerts.detect(conn, CFG, DAY, {"R_a": _series(10, 10, 10, 500), "R_b": _series(1, 1, 1, 1)})
     rows = [tuple(r) for r in conn.execute("SELECT * FROM alerts")]
     assert rows == [("R_a", DAY.isoformat(), 500, 10.0)]
+
+
+def test_detect_records_scaled_daily_stars(conn: sqlite3.Connection) -> None:
+    alerts.detect(conn, CFG, DAY, {"R_a": _series(10, 10, 10, 500)}, hours=48.0)
+    rows = [tuple(r) for r in conn.execute("SELECT * FROM alerts")]
+    assert rows == [("R_a", DAY.isoformat(), 250, 10.0)]

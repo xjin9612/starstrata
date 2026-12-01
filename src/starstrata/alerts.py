@@ -68,11 +68,23 @@ def baseline(
 
 
 def evaluate(
-    cfg: AlertsConfig, day: date, series: Mapping[date, int], history: History | None = None
+    cfg: AlertsConfig,
+    day: date,
+    series: Mapping[date, int],
+    history: History | None = None,
+    hours: float | None = None,
 ) -> tuple[int, float | None] | None:
-    """符合警示條件時回傳 (日增 star, 基準)，基準資料不足時基準為 None。"""
+    """符合警示條件時回傳 (日增 star, 基準)，基準資料不足時基準為 None。
+
+    hours 是前一天到 day 兩次收集相隔的小時數。超過 24 時，日增 star 按比例換算成 24 小時；
+    不足 24 時不放大：短時間的增量隨時段的流量起伏，放大會造成假警示。
+    """
     today = _delta(series, day)
-    if today is None or today < cfg.min_daily_stars:
+    if today is None:
+        return None
+    if hours is not None and hours > 24:
+        today = round(today * 24 / hours)
+    if today < cfg.min_daily_stars:
         return None
     base = baseline(cfg, day, series, history)
     if base is not None and today < cfg.multiplier * base:
@@ -109,8 +121,12 @@ def detect(
     cfg: AlertsConfig,
     day: date,
     stars: Mapping[str, Mapping[date, int]],
+    hours: float | None = None,
 ) -> list[Alert]:
-    """重新判定並寫入 day 的警示，取代 day 原有的警示。冷卻期內已有警示的 repo 略過。"""
+    """重新判定並寫入 day 的警示，取代 day 原有的警示。冷卻期內已有警示的 repo 略過。
+
+    hours 見 evaluate。
+    """
     d = day.isoformat()
     candidates = [
         n
@@ -122,7 +138,7 @@ def detect(
     conn.execute("DELETE FROM alerts WHERE date = ?", (d,))
     alerts: list[Alert] = []
     for node_id in candidates:
-        result = evaluate(cfg, day, stars[node_id], known.get(node_id))
+        result = evaluate(cfg, day, stars[node_id], known.get(node_id), hours)
         if result is None:
             continue
         if cfg.cooldown_days > 0:

@@ -10,7 +10,7 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +30,7 @@ from starstrata.github.star_history import Week, expand
 from starstrata.snapshots import (
     ALERTS_FILE,
     REPOS_FILE,
+    RUN_FILE,
     SEARCH_FILE,
     TRENDING_FILE,
     day_dir,
@@ -178,12 +179,30 @@ def _settle_alerts(
             if path.is_file():
                 _load_alerts(conn, day, path)
             else:
-                alerts.detect(conn, cfg.alerts, day, _recent_stars(conn, day, window))
+                alerts.detect(
+                    conn,
+                    cfg.alerts,
+                    day,
+                    _recent_stars(conn, day, window),
+                    _gap_hours(data_root, day),
+                )
                 if i < len(days) - 1:
                     freeze_alerts(conn, data_root, day)
     if days:
         with conn:
             set_meta(conn, ALERTS_THROUGH, days[-1].isoformat())
+
+
+def _gap_hours(data_root: Path, day: date) -> float | None:
+    """前一天到 day 兩次收集相隔的小時數，取自 run.json 的 started_at；任一天讀不到時為 None。"""
+    times: list[datetime] = []
+    for d in (day - timedelta(days=1), day):
+        try:
+            run = json.loads((day_dir(data_root, d) / RUN_FILE).read_text(encoding="utf-8"))
+            times.append(datetime.fromisoformat(run["started_at"]))
+        except OSError, ValueError, KeyError, TypeError:
+            return None
+    return (times[1] - times[0]).total_seconds() / 3600
 
 
 def _load_alerts(conn: sqlite3.Connection, day: date, path: Path) -> None:

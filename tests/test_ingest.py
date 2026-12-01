@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import date, timedelta
@@ -214,6 +215,33 @@ def test_alert_is_detected_during_ingest(cfg: Config, paths: tuple[Path, Path]) 
     assert _query(db_path, "SELECT node_id, date, daily_stars, baseline FROM alerts") == [
         ("R_a", "2026-11-04", 300, 10.0)
     ]
+
+
+@pytest.mark.parametrize(
+    ("started", "daily_stars"),
+    [
+        # 相隔 48 小時：300 換算成 150
+        (("2026-11-03T00:00:00+00:00", "2026-11-05T00:00:00+00:00"), 150),
+        # 相隔 12 小時：不放大
+        (("2026-11-03T12:00:00+00:00", "2026-11-04T00:00:00+00:00"), 300),
+        # 前一天沒有 run.json：照原值
+        ((None, "2026-11-05T00:00:00+00:00"), 300),
+    ],
+)
+def test_alert_uses_collection_gap(
+    cfg: Config, paths: tuple[Path, Path], started: tuple[str | None, str], daily_stars: int
+) -> None:
+    data, db_path = paths
+    write_day(data, day(1), repos=[repo("R_a", 100)], search_rows=[search("R_a", "o/r_a")])
+    for n, s in [(2, 110), (3, 120), (4, 420)]:
+        write_day(data, day(n), repos=[repo("R_a", s)])
+    for n, at in zip((3, 4), started, strict=True):
+        if at is not None:
+            (day_dir(data, day(n)) / "run.json").write_text(
+                json.dumps({"started_at": at}), encoding="utf-8"
+            )
+    sync(db_path, cfg, data)
+    assert _query(db_path, "SELECT daily_stars FROM alerts") == [(daily_stars,)]
 
 
 def test_alert_is_redetected_after_backfill_arrives(cfg: Config, paths: tuple[Path, Path]) -> None:
