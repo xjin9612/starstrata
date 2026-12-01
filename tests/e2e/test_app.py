@@ -968,6 +968,8 @@ def test_repo_mini_bar_is_not_shown_on_mobile(page: Page, base_url: str) -> None
     page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
     page.evaluate(_TWO_FRAMES)
     expect(page.locator("#view .d-mini")).to_be_hidden()
+    # 頁頂的名稱：owner 自成一行
+    expect(page.locator("#view .d-head h2 .own")).to_have_css("display", "block")
 
 
 @pytest.mark.parametrize("width", [768, 1024])
@@ -1246,22 +1248,39 @@ def test_rows_without_links_have_no_hover(page: Page, base_url: str) -> None:
     expect(row).to_have_css("background-color", "rgba(0, 0, 0, 0)")
 
 
+@pytest.mark.parametrize(("lang", "capped"), [("zh", False), ("en", True)])
+def test_repo_description_width_follows_language(
+    page: Page, base_url: str, base_url_en: str, lang: str, capped: bool
+) -> None:
+    page.goto(f"{base_url if lang == 'zh' else base_url_en}#/repo/hot/rocket")
+    desc = page.locator("#view .d-desc > p").first
+    expect(desc).to_be_visible()
+    # 中文填滿欄寬；英文最寬 80ch
+    expect(desc).to_have_css("max-width", "none" if not capped else re.compile(r"\d+(\.\d+)?px"))
+
+
 @pytest.mark.parametrize(("width", "side_by_side"), [(1440, True), (1080, False)])
 def test_report_picks_are_one_column(
     page: Page, base_url: str, width: int, side_by_side: bool
 ) -> None:
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
-    picks = page.locator(".rp-picks")
-    cols = picks.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length")
-    assert cols == 1
+    # 每張解讀卡佔滿整列
+    assert _box(page, ".rp-pick")["width"] == pytest.approx(_box(page, ".rp-picks")["width"], abs=1)
     expect(page.locator(".rp-pick .rp-gain").first).to_contain_text("本期 +")
     head, qa = _box(page, ".rp-pick h4"), _box(page, ".rp-pick .rp-qa")
     # 寬螢幕時名次與 repo 在左欄、解讀在右欄；窄螢幕時上下排列
     if side_by_side:
-        assert 220 <= head["width"] <= 300
+        pick = _box(page, ".rp-pick")
+        assert head["width"] >= 200  # 左欄最窄 220px，含卡片的左邊框與內距
         assert qa["x"] == pytest.approx(head["x"] + head["width"] + 24, abs=1)
         assert qa["y"] == pytest.approx(head["y"], abs=1)
+        # 解讀文字填滿右欄，不留空白
+        inset = page.locator(".rp-pick").first.evaluate(
+            "e => { const s = getComputedStyle(e);"
+            " return parseFloat(s.paddingRight) + parseFloat(s.borderRightWidth); }"
+        )
+        assert qa["x"] + qa["width"] == pytest.approx(pick["x"] + pick["width"] - inset, abs=1)
     else:
         assert qa["x"] == pytest.approx(head["x"], abs=1) and qa["y"] > head["y"]
 
