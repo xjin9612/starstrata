@@ -379,6 +379,9 @@ def test_repo_with_note_and_translation(page: Page, base_url: str) -> None:
     expect(note).to_contain_text("穩定的參考實作。")
     expect(note).to_contain_text("更新於 2026-11-20")
     expect(note.locator("a")).to_have_attribute("href", "https://example.com/steady")
+    # 短評框與原文框一樣填滿卡片寬度
+    nb, ob = _box(page, ".note-box"), _box(page, ".d-orig")
+    assert nb["x"] + nb["width"] == pytest.approx(ob["x"] + ob["width"], abs=1)
     expect(page.locator(".d-desc p").first).to_have_text("穩定成長")
     expect(page.locator(".d-desc p").first).to_have_attribute("lang", "zh-TW")
     # 原文預設收合，標明是 AI 翻譯
@@ -1014,6 +1017,9 @@ def test_repo_detail_links_starcore_review(page: Page, base_url: str) -> None:
     link = box.locator("a")
     expect(link).to_have_attribute("href", f"{STARCORE_URL}#/a/Hot/Rocket")
     expect(link).to_have_attribute("target", "_blank")
+    # 評測框與說明一樣填滿卡片寬度
+    core, desc = _box(page, "#view .core-box"), _box(page, "#view .d-desc")
+    assert core["x"] + core["width"] == pytest.approx(desc["x"] + desc["width"], abs=1)
     page.goto(f"{base_url}#/repo/late/single")
     expect(page.locator("#view .d-head h2")).to_contain_text("late/single")
     expect(page.locator("#view .core-box")).to_have_count(0)
@@ -1257,6 +1263,9 @@ def test_repo_description_width_follows_language(
     expect(desc).to_be_visible()
     # 中文填滿欄寬；英文最寬 80ch
     expect(desc).to_have_css("max-width", "none" if not capped else re.compile(r"\d+(\.\d+)?px"))
+    page.goto(f"{base_url if lang == 'zh' else base_url_en}#/repo/o/steady")
+    note = page.locator("#view .note-box p")
+    expect(note).to_have_css("max-width", "none" if not capped else re.compile(r"\d+(\.\d+)?px"))
 
 
 @pytest.mark.parametrize(("width", "side_by_side"), [(1440, True), (1080, False)])

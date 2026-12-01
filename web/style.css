@@ -377,7 +377,7 @@ table.data { width: 100%; border-collapse: collapse; }
 .state.archived::before { display: none; }
 .d-desc { grid-column: 1 / -1; display: grid; gap: 10px; }
 /* 中文填滿欄寬；80ch 只放得下約 40 個中文字，所以只限制非中文的文字。原文多半不是中文 */
-.d-desc > p:not(:lang(zh)), .d-orig .orig, .rp-qa:not(:lang(zh)) { max-width: 80ch; }
+.d-desc > p:not(:lang(zh)), .d-orig .orig, .note-box p:not(:lang(zh)), .rp-qa:not(:lang(zh)) { max-width: 80ch; }
 .d-desc p { margin: 0; }
 .d-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; font-size: 14px; color: var(--muted); }
 .d-meta div { display: flex; gap: 6px; align-items: center; }
@@ -389,7 +389,7 @@ table.data { width: 100%; border-collapse: collapse; }
 .topics li:has(a) { padding: 0; border-color: var(--control-border); background: var(--surface); }
 .topics a { display: block; padding: 0 10px; border-radius: var(--radius-pill); color: inherit; text-decoration: none; }
 .topics li:has(a):hover { border-color: var(--accent); background: var(--accent-soft); }
-.note-box, .core-box { grid-column: 1 / -1; max-width: 80ch; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg); }
+.note-box, .core-box { grid-column: 1 / -1; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg); }
 .note-box h3, .core-box h3 { margin: 0 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .note-box p, .core-box p { margin: 0; white-space: pre-line; }
 .note-box .note-foot { margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
