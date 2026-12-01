@@ -123,7 +123,7 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
         "alert_rule": {
             "baseline_days": 7,
             "multiplier": 3.0,
-            "min_daily_stars": 200,
+            "min_daily_stars": cfg.alerts.min_daily_stars,
             "cooldown_days": 7,
         },
         "collected_at": None,

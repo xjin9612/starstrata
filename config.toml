@@ -31,7 +31,7 @@ dormant_snapshot_interval_days = 7
 # 日增 star 同時達到「baseline_days 日平均 × multiplier」與 min_daily_stars 才警示。
 baseline_days = 7
 multiplier = 3.0
-min_daily_stars = 200
+min_daily_stars = 500
 # 同一 repo 兩次警示至少相隔的天數；0 表示不設冷卻。
 cooldown_days = 7
 

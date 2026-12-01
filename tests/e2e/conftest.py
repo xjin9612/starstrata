@@ -143,13 +143,16 @@ def write_reports(root: Path) -> None:
 
 
 def _config(locale: str) -> str:
-    """repo 的 config.toml 換上測試用的網址、介面語言與翻譯目標，不受 fork 的設定影響。"""
+    """repo 的 config.toml 換上測試用的網址、介面語言、翻譯目標與警示門檻，不受 fork 的設定影響。"""
     text = (REPO_ROOT / "config.toml").read_text(encoding="utf-8")
     for key, value in [("site_url", SITE_URL), ("locale", locale), ("target", "zh-TW")]:
         text, count = re.subn(rf"(?m)^{key} = .*$", f'{key} = "{value}"', text)
         assert count == 1, key
     text, count = re.subn(r"(?m)^featured = .*$", 'featured = ["rocketry", "t", "unused"]', text)
     assert count == 1, "featured"
+    # 測試資料的警示依 200 的門檻安排
+    text, count = re.subn(r"(?m)^min_daily_stars = .*$", "min_daily_stars = 200", text)
+    assert count == 1, "min_daily_stars"
     for section, url in [("starcore", STARCORE_URL), ("starfault", STARFAULT_URL)]:
         text, count = re.subn(rf"(?ms)(^\[{section}\]\n.*?^url = ).*?$", rf'\g<1>"{url}"', text)
         assert count == 1, section

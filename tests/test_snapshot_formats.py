@@ -7,6 +7,7 @@ tests/fixtures/snapshots/ 下每個版本的檔案一旦提交就不再修改；
 from __future__ import annotations
 
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -71,5 +72,8 @@ def test_snapshot_version_alerts(
     data = tmp_path / "data"
     shutil.copytree(FIXTURES / version, data)
     db_path = tmp_path / "db.sqlite"
-    sync(db_path, load_config(ROOT.parent / "config.toml"), data)
+    cfg = load_config(ROOT.parent / "config.toml")
+    # 固定門檻，期望值不隨 repo 的 config.toml 改變
+    cfg = replace(cfg, alerts=replace(cfg.alerts, min_daily_stars=200))
+    sync(db_path, cfg, data)
     assert _rows(db_path, "SELECT node_id, date, daily_stars, baseline FROM alerts") == expected
