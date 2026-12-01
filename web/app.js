@@ -562,7 +562,7 @@ async function viewReports(route, meta) {
   if (!list.length) return head + emptyHtml('quiet', t('reports.none'), t('reports.noneText'));
   const groups = new Map();
   for (const r of list) { const y = r.end.slice(0, 4); if (!groups.has(y)) groups.set(y, []); groups.get(y).push(r); }
-  return head + [...groups].map(([y, rs]) => `<section class="rp-year" aria-labelledby="rpy${esc(y)}"><h3 class="section-title" id="rpy${esc(y)}">${esc(y)}</h3>
+  return head + [...groups].map(([y, rs]) => `<section class="block clip rp-year" aria-labelledby="rpy${esc(y)}"><div class="block-head"><h3 id="rpy${esc(y)}">${esc(y)}</h3></div>
     <ol class="rp-list">${rs.map(r => {
       const fresh = isNewReport(r, meta);
       return `<li><article class="rp-item">
@@ -619,7 +619,7 @@ async function viewReport(route) {
   // 期間的結束日與開始日同一年時只寫月日
   const end = rp.end.slice(0, 4) === rp.start.slice(0, 4) ? rp.end.slice(5) : rp.end;
   const note = rp.kind === 'weekly' ? t('reports.periodNote.weekly') : t('reports.periodNote.monthly');
-  return `<div class="rp-layout">${toc.nav}<div class="rp-page">${backHtml('#/reports', t('reports.toList'))}
+  return `${backHtml('#/reports', t('reports.toList'))}<div class="rp-layout">${toc.nav}<div class="rp-page">
     <section class="rp-titlecard"><div class="rp-head">
       <div><h2 tabindex="-1">${esc(t('reports.title.' + rp.kind, { period: rp.period }))}</h2>
       <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(end)}</span> · ${esc(note)}</p></div>

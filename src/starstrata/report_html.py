@@ -185,10 +185,11 @@ def _stats(items: list[str]) -> str:
     return f'<div class="rp-stats">{"".join(cells)}</div>'
 
 
-def _pick_head(text: str) -> str:
+def _pick_head(text: str, gain_fmt: str) -> str:
     head, gain = text, ""
     if m := _PICK_GAIN.fullmatch(text):
-        head, gain = m.group(1), f'<span class="rp-gain">{html.escape(m.group(2))}</span>'
+        label = gain_fmt.format(gain=m.group(2))
+        head, gain = m.group(1), f'<span class="rp-gain">{html.escape(label)}</span>'
     if num := _PICK_NUM.fullmatch(head):
         inner = f'<span class="rp-num">{html.escape(num.group(1))}</span> {_inline(num.group(2))}'
     else:
@@ -269,7 +270,8 @@ def _collapsed_rows(toks: list[_Token], k: int) -> tuple[str, list[list[str]]]:
     return "", []
 
 
-def to_html(md: str) -> str:
+def to_html(md: str, gain_fmt: str = "{gain}") -> str:
+    """gain_fmt 是解讀卡上本期新增 ★ 的寫法，`{gain}` 換成「+1,234 ★」。"""
     toks = _tokens(md)
     out: list[str] = []
     sections = picks = 0
@@ -306,7 +308,7 @@ def to_html(md: str) -> str:
             body = _qa(tok.items) if tok.items else ""
             out.append(
                 f'<section class="rp-pick" id="rp-p{picks}">'
-                f"<h4>{_pick_head(tok.text)}</h4>{body}</section>"
+                f"<h4>{_pick_head(tok.text, gain_fmt)}</h4>{body}</section>"
             )
         elif tok.kind == "table":
             summary, more = _collapsed_rows(toks, k)

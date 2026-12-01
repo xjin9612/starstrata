@@ -474,7 +474,9 @@ def _reports(
                 "lang": HTML_LANG[lang] if lang else None,
                 "url": url,
             }
-            _write(data / "reports" / kind / f"{period.label}.json", item | {"html": to_html(md)})
+            gain_fmt = MESSAGES[lang].pick_gain if lang else "{gain}"
+            body = to_html(md, gain_fmt)
+            _write(data / "reports" / kind / f"{period.label}.json", item | {"html": body})
             found.append((period, item | {"top": top_repos(md)}))
     found.sort(key=lambda f: (f[0].end, f[0].kind == MONTHLY), reverse=True)
     return found

@@ -41,6 +41,7 @@ class Messages:
     alert_count: str
     gainers_report_heading: str
     gainers_table: str
+    pick_gain: str
     no_data: str
     interpretation_heading: str
     disclaimer: str
@@ -112,6 +113,7 @@ ZH_TW = Messages(
     alert_count="爆紅警示：{n} 則",
     gainers_report_heading="Star 成長最多",
     gainers_table="| # | Repo | 語言 | 本期新增 ★ | 總 ★ |",
+    pick_gain="本期 {gain}",
     no_data="本期沒有可以比較的資料。",
     interpretation_heading="重點專案解讀",
     disclaimer="以下由 AI 依 repo 說明與 README 整理，可能有誤。模型：{model}。",
@@ -187,6 +189,7 @@ EN = Messages(
     alert_count="Spike alerts: {n}",
     gainers_report_heading="Most stars gained",
     gainers_table="| # | Repo | Language | ★ gained | Total ★ |",
+    pick_gain="{gain} this period",
     no_data="No data for this period.",
     interpretation_heading="Highlights",
     disclaimer="Written by AI from repo descriptions and READMEs. It may contain errors. "

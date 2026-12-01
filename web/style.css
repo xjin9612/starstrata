@@ -157,7 +157,8 @@ button { font: inherit; color: inherit; }
 /* 卡片 */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; height: 100%; }
-.card:hover, .rp-item:hover, .report .rp-pick:hover { border-color: var(--accent); background: var(--hover); }
+.card:hover, .report .rp-pick:hover { border-color: var(--accent); background: var(--hover); }
+.rp-item:hover { background: var(--hover); }
 .card:hover .name a, .rp-item:hover .name a, .report .rp-pick:hover h4 a { text-decoration: underline; text-underline-offset: 3px; }
 .card:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .c-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--muted); font-weight: 500; }
@@ -209,18 +210,18 @@ button { font: inherit; color: inherit; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* 報告列表與閱讀 */
-.rp-year .section-title { margin: 20px 0 10px; font-size: 18px; }
-.rp-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.rp-item { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 18px; display: grid; gap: 6px; height: 100%; }
-.rp-item .name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
-.rp-item:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 報告列表：每年一張區塊卡，卡身是整列可點的報告列 */
+.rp-list { list-style: none; margin: 0; padding: 0; }
+.rp-list > li + li { border-top: 1px solid var(--border); }
+.rp-item { position: relative; padding: 14px 20px; display: grid; gap: 6px; }
+.rp-item .name a::after { content: ""; position: absolute; inset: 0; }
+.rp-item:has(.name a:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
 .rp-top { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 .rp-top .flag { margin-left: auto; }
 .rp-kind { font-weight: 600; color: var(--ink); }
 .rp-tops { margin: 0; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .rp-tops span { overflow-wrap: anywhere; }
 /* 報告閱讀頁：標題卡、段落卡（.rp-sec）、解讀卡格線（.rp-picks）；寬螢幕時目錄卡在左側 */
-.rp-page { max-width: 100ch; margin: 0 auto; }
 .rp-titlecard { margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .rp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; padding: 20px 24px; }
 .rp-head h2 { margin: 0; font-size: 28px; line-height: 36px; }
@@ -237,10 +238,10 @@ button { font: inherit; color: inherit; }
 .rp-toc button:hover { background: var(--accent-soft); color: var(--ink); }
 .rp-toc button[aria-current] { background: var(--accent-soft); color: var(--ink); font-weight: 700; }
 .rp-toc-t { margin: 0 0 6px 10px; font-weight: 700; color: var(--muted); }
-@media (min-width: 1400px) {
-  .rp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 100ch) minmax(0, 1fr); column-gap: 16px; }
-  .rp-layout > .rp-page { grid-column: 2; grid-row: 1; max-width: none; margin: 0; min-width: 0; }
-  .rp-toc { display: block; grid-column: 1; grid-row: 1; justify-self: end; align-self: start; position: sticky; top: calc(var(--tabs-h, 49px) + 16px); width: min(240px, 100%); max-height: calc(100vh - var(--tabs-h, 49px) - 32px); overflow-y: auto; margin-top: 52px; padding: 12px 8px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+@media (min-width: 1100px) {
+  .rp-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 16px; }
+  .rp-layout > .rp-page { grid-column: 2; grid-row: 1; min-width: 0; }
+  .rp-toc { display: block; grid-column: 1; grid-row: 1; align-self: start; position: sticky; top: calc(var(--tabs-h, 49px) + 16px); max-height: calc(100vh - var(--tabs-h, 49px) - 32px); overflow-y: auto; margin-top: 8px; padding: 12px 8px; font-size: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
   .rp-toc-m { display: none; }
 }
 .rp-sec { margin-top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
@@ -262,15 +263,19 @@ button { font: inherit; color: inherit; }
 .rp-stat b small { font-size: 16px; font-weight: 500; color: var(--muted); }
 .rp-stat:nth-child(2) b { color: var(--accent); }
 .rp-stat:nth-child(3) b { color: var(--hot); }
-.rp-picks { margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.report .rp-pick { position: relative; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+/* 解讀卡照名次單欄排列；1100px 以上左欄是名次、repo 與本期新增，右欄是解讀 */
+.rp-picks { margin-top: 12px; display: grid; gap: 12px; }
+.report .rp-pick { position: relative; padding: 14px 18px; display: grid; gap: 8px 24px; align-items: start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .report .rp-pick h4 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
 .report .rp-pick:has(h4 a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .report .rp-pick h4 a:focus-visible { outline: none; }
-.report .rp-pick h4 { margin: 0; font-size: 17px; line-height: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; overflow-wrap: anywhere; }
+.report .rp-pick h4 { margin: 0; font-size: 17px; line-height: 24px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 1100px) {
+  .report .rp-pick { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+}
 .rp-num { font-family: var(--font-mono); font-weight: 400; color: var(--muted); }
 .report .rp-gain { font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-.rp-qa { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+.rp-qa { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 10px; margin: 0; max-width: 80ch; }
 .rp-qa dt { color: var(--muted); font-weight: 600; }
 .rp-qa dd { margin: 0; }
 .rp-table { overflow-x: auto; }
@@ -494,9 +499,8 @@ a.fam-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
   .charts { grid-template-columns: 1fr; }
   .charts > .panel + .panel { border-left: 0; border-top: 1px solid var(--border); }
   .d-card .d-head, .d-foot { padding-left: 16px; padding-right: 16px; }
-  .block-head, .block-body, .block-foot { padding-left: 16px; padding-right: 16px; }
+  .block-head, .block-body, .block-foot, .rp-item { padding-left: 16px; padding-right: 16px; }
   .block-head .seg { display: flex; width: 100%; }
-  .rp-picks { grid-template-columns: 1fr; }
   .rp-head { padding: 16px; }
   .rp-toc-m summary { padding: 12px 16px; }
   .rp-body > :not(.rp-table, .rp-foot) { margin: 12px 16px; }

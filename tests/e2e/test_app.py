@@ -254,6 +254,9 @@ def test_reports_list(page: Page, base_url: str) -> None:
     expect(page.locator('#tabs a[href="#/reports"] .badge')).to_contain_text("新")
     page.locator('#tabs a[href="#/reports"]').click()
     expect(page.locator(".rp-year h3")).to_have_text(["2026", "2025"])
+    # 每年一張區塊卡，報告是卡裡的列，本身沒有邊框
+    expect(page.locator(".rp-year.block")).to_have_count(2)
+    expect(page.locator(".rp-item").first).to_have_css("border-top-width", "0px")
     items = page.locator(".rp-item")
     expect(items).to_have_count(3)
     expect(items.nth(0)).to_contain_text("2026-W47")
@@ -1131,15 +1134,21 @@ def test_content_width_is_capped_on_wide_screens(page: Page, base_url: str) -> N
     assert columns == 5
 
 
-@pytest.mark.parametrize("width", [1440, 2560])
-def test_report_reader_is_centered_in_content(page: Page, base_url: str, width: int) -> None:
+@pytest.mark.parametrize("width", [1200, 1440, 2560])
+def test_report_toc_and_reader_align_left(page: Page, base_url: str, width: int) -> None:
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
-    expect(page.locator(".report")).to_be_visible()
-    main, reader = _box(page, "#main"), _box(page, ".rp-page")
-    assert reader["width"] < main["width"] - 200
-    assert reader["x"] + reader["width"] / 2 == pytest.approx(main["x"] + main["width"] / 2, abs=1)
-    assert _box(page, ".rp-page .back")["x"] == pytest.approx(reader["x"], abs=1)
+    expect(page.locator(".rp-toc")).to_be_visible()
+    left = _box(page, ".kpis")["x"]
+    toc, reader = _box(page, ".rp-toc"), _box(page, ".rp-page")
+    assert _box(page, ".btn.back")["x"] == pytest.approx(left, abs=1)
+    assert toc["x"] == pytest.approx(left, abs=1)
+    assert toc["width"] == pytest.approx(240, abs=1)
+    assert toc["y"] == pytest.approx(_box(page, ".rp-titlecard")["y"], abs=1)
+    assert reader["x"] == pytest.approx(left + 240 + 16, abs=1)
+    # 閱讀欄和 repo 詳細頁一樣延伸到內容區右緣
+    kpis = _box(page, ".kpis")
+    assert reader["x"] + reader["width"] == pytest.approx(kpis["x"] + kpis["width"], abs=1)
 
 
 def _color(page: Page, var: str) -> str:
@@ -1179,10 +1188,37 @@ def test_hover_rules(page: Page, base_url: str) -> None:
     expect(pick).to_have_css("background-color", _color(page, "--hover"))
     expect(pick).to_have_css("border-top-color", _color(page, "--accent"))
     # 整張解讀卡都是連到 repo 詳細頁的連結
+    pick.scroll_into_view_if_needed()
     box = pick.bounding_box()
     assert box is not None
     page.mouse.click(box["x"] + box["width"] - 8, box["y"] + box["height"] - 8)
     expect(page).to_have_url(f"{base_url}#/repo/hot/rocket")
+
+    page.goto(f"{base_url}#/reports")
+    item = page.locator(".rp-item").first
+    item.hover()
+    expect(item).to_have_css("background-color", _color(page, "--hover"))
+    expect(item.locator(".name a")).to_have_css("text-decoration-line", "underline")
+
+
+@pytest.mark.parametrize(("width", "side_by_side"), [(1440, True), (1080, False)])
+def test_report_picks_are_one_column(
+    page: Page, base_url: str, width: int, side_by_side: bool
+) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    picks = page.locator(".rp-picks")
+    cols = picks.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length")
+    assert cols == 1
+    expect(page.locator(".rp-pick .rp-gain").first).to_contain_text("本期 +")
+    head, qa = _box(page, ".rp-pick h4"), _box(page, ".rp-pick .rp-qa")
+    # 寬螢幕時名次與 repo 在左欄、解讀在右欄；窄螢幕時上下排列
+    if side_by_side:
+        assert 220 <= head["width"] <= 300
+        assert qa["x"] == pytest.approx(head["x"] + head["width"] + 24, abs=1)
+        assert qa["y"] == pytest.approx(head["y"], abs=1)
+    else:
+        assert qa["x"] == pytest.approx(head["x"], abs=1) and qa["y"] > head["y"]
 
 
 def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None:
@@ -1209,9 +1245,10 @@ def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None
 
 
 def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> None:
-    page.set_viewport_size({"width": 1300, "height": 900})
+    page.set_viewport_size({"width": 1080, "height": 900})
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     expect(page.locator(".report")).to_be_visible()
+    assert _box(page, ".rp-page")["width"] == pytest.approx(_box(page, ".kpis")["width"], abs=1)
     expect(page.locator(".rp-toc")).to_be_hidden()
     # 窄螢幕改用標題卡裡收合的目錄，只列段落
     toc = page.locator(".rp-toc-m")

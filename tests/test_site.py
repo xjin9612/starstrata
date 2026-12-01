@@ -753,6 +753,30 @@ def test_english_report_lang_and_fallback_title(cfg: Config, tmp_path: Path) -> 
     assert item["title"] == "starstrata weekly report 2026-W47 (2026-11-16 to 2026-11-22)"
 
 
+def test_pick_gain_is_labelled_in_report_language(cfg: Config, tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    write_day(data, date(2026, 11, 24), repos=[repo("R_a", 10, full_name="o/a", meta=meta())])
+    root = tmp_path / "reports"
+    (root / "weekly").mkdir(parents=True)
+    pick = "### 1. [o/a](https://github.com/o/a) · +5 ★\n"
+    reports = {
+        "2026-W45": f"## {ZH_TW.gainers_report_heading}\n\n{pick}",
+        "2026-W46": f"## {EN.gainers_report_heading}\n\n{pick}",
+        "2026-W47": pick,
+    }
+    for label, md in reports.items():
+        (root / "weekly" / f"{label}.md").write_text(md, encoding="utf-8")
+    out, _ = _build(cfg, tmp_path, data, reports_root=root)
+    gains = {
+        label: _read(out / "data" / "reports" / "weekly" / f"{label}.json")["html"]
+        for label in reports
+    }
+    assert '<span class="rp-gain">本期 +5 ★</span>' in gains["2026-W45"]
+    assert '<span class="rp-gain">+5 ★ this period</span>' in gains["2026-W46"]
+    # 認不出語言的報告不加說明，只留數字
+    assert '<span class="rp-gain">+5 ★</span>' in gains["2026-W47"]
+
+
 @pytest.mark.parametrize(("latest", "expected"), [(date(2026, 11, 29), 1), (date(2026, 11, 30), 0)])
 def test_reports_new_boundary(cfg: Config, tmp_path: Path, latest: date, expected: int) -> None:
     data = tmp_path / "data"
