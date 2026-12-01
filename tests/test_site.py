@@ -363,6 +363,10 @@ def test_cli_site_copies_web_and_icon(tmp_path: Path) -> None:
         "data",
     }
     assert (out / "social-preview.png").read_bytes() == b"png"
+    # 真正的 index.html 引用的 css、js 都帶上內容 hash
+    page = (out / "index.html").read_text(encoding="utf-8")
+    for name in ("style.css", "i18n.js", "calc.js", "app.js"):
+        assert f'"{name}?v=' in page
 
 
 def _site_sources(tmp_path: Path) -> tuple[list[str], list[Path]]:

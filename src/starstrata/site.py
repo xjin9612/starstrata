@@ -24,7 +24,7 @@ from starstrata.notes import Note
 from starstrata.queries import active_count, is_first_day, top_gainers
 from starstrata.report_html import title, to_html, top_repos
 from starstrata.reports import MONTHLY, WEEKLY, Period, parse_period, report_locale
-from starstrata.site_page import fill_index
+from starstrata.site_page import fill_index, version_assets
 from starstrata.snapshots import RUN_FILE, day_dir
 from starstrata.starcore import Review
 from starstrata.translate import lookup, normalize
@@ -510,7 +510,10 @@ def build_site(
     index = out_dir / "index.html"
     if index.is_file():
         index.write_text(
-            fill_index(index.read_text(encoding="utf-8"), cfg, github_repo), encoding="utf-8"
+            version_assets(
+                fill_index(index.read_text(encoding="utf-8"), cfg, github_repo), out_dir
+            ),
+            encoding="utf-8",
         )
     data = out_dir / "data"
     latest = _latest(conn)

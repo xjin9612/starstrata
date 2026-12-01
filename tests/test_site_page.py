@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from starstrata.config import Config, I18nConfig, SiblingConfig, load_config
-from starstrata.site_page import detect_repo, fill_index
+from starstrata.site_page import detect_repo, fill_index, version_assets
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PAGE = """<!doctype html>
@@ -131,3 +131,21 @@ def test_detect_repo_from_git_remote(tmp_path: Path, remote: str, expected: str 
 def test_detect_repo_without_origin_remote(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     assert detect_repo({}, tmp_path) is None
+
+
+def test_version_assets_follow_file_content(tmp_path: Path) -> None:
+    page = (
+        '<link rel="stylesheet" href="style.css">\n<link rel="icon" href="icon.svg">\n'
+        '<script src="app.js"></script>\n<script src="gone.js"></script>'
+    )
+    (tmp_path / "style.css").write_text("a", encoding="utf-8")
+    (tmp_path / "app.js").write_text("b", encoding="utf-8")
+    first = version_assets(page, tmp_path)
+    assert '<link rel="stylesheet" href="style.css?v=' in first
+    assert '<script src="app.js?v=' in first
+    # 不是 css、js，或檔案不存在的維持原樣
+    assert 'href="icon.svg"' in first and 'src="gone.js"' in first
+    (tmp_path / "app.js").write_text("c", encoding="utf-8")
+    second = version_assets(page, tmp_path)
+    assert second.split("app.js?v=")[1][:10] != first.split("app.js?v=")[1][:10]
+    assert second.split("style.css?v=")[1][:10] == first.split("style.css?v=")[1][:10]

@@ -97,7 +97,7 @@ uv run python scripts/serve.py --site _site
 | `report_html` | 把報告 Markdown 轉成 dashboard 用的 HTML |
 | `notes` | 讀取並驗證作者短評 `notes.toml` |
 | `starcore` | 讀取 starcore 已發布的文章清單，讓 repo 詳細頁連回評測 |
-| `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結與 GitHub 連結 |
+| `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結、GitHub 連結與 css、js 的版本參數 |
 | `cli` | 命令列入口 |
 
 dashboard 前端放在 `web/`，是純 HTML/JS/CSS，不經過建置。
@@ -353,6 +353,7 @@ Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 
 - `<!-- site:meta -->`：依 `i18n.locale` 的說明、Open Graph 與 Twitter card 標籤。`og:url`、`og:image` 用 `notify.site_url` 組成絕對網址；`site_url` 是空字串時不輸出這兩個。
 - `<!-- site:repo-link -->` 到 `<!-- /site:repo-link -->`：頁尾的 GitHub 連結，`__REPO_URL__`、`__REPO_NAME__` 換成實際值。repo 依序取 `GITHUB_REPOSITORY` 環境變數與 git 的 `origin` remote；都取不到時移除整段。
 - `<!-- site:starcore-link -->` 到 `<!-- /site:starcore-link -->`、`<!-- site:starfault-link -->` 到 `<!-- /site:starfault-link -->`：頁尾家族導覽裡的 starcore、starfault 連結，`__STARCORE_URL__`、`__STARFAULT_URL__` 換成 `starcore.url`、`starfault.url`；空字串時移除整段。
+- 同目錄的 `.css`、`.js` 網址加上 `?v=` 與檔案內容 SHA-256 的前 10 碼。檔案一改網址就變，瀏覽器不會沿用 GitHub Pages 快取的舊檔。
 
 JSON 檔：
 
