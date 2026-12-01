@@ -198,7 +198,7 @@ def test_baseline_day_repos_are_not_new(world: tuple[Path, Path]) -> None:
     summary, section = _summary_and_new_section(
         db_path, Period(WEEKLY, date(2026, 11, 9), date(2026, 11, 15))
     )
-    assert "- 本期新上榜：0 個（不含 2026-11-15 建立基準時收錄的 repo）" in summary
+    assert "- 本期新上榜：0 個（不含 11-15 首日基準）" in summary
     assert "本期沒有新上榜的 repo。" in section
 
 

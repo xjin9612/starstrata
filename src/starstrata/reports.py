@@ -290,7 +290,7 @@ def render(
         )
     )
     baseline_note = (
-        m.baseline_excluded.format(day=baseline_day)
+        m.baseline_excluded.format(day=baseline_day[5:])
         if baseline_day is not None and start <= baseline_day <= end
         else ""
     )

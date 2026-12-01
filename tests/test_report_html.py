@@ -140,7 +140,7 @@ def test_baseline_note_is_kept(db_path: Path) -> None:
     html = to_html(_render(db_path, BASELINE_WEEK))
     assert (
         '<div class="inset rp-stat"><span class="lbl">本期新上榜</span><b>0 <small>個</small></b>'
-        '<span class="note">不含 2026-11-15 建立基準時收錄的 repo</span></div>'
+        '<span class="note">不含 11-15 首日基準</span></div>'
     ) in html
 
 
