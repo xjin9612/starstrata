@@ -35,7 +35,11 @@ README 的截圖 `docs/screenshots/trending.png` 由 `scripts/screenshot.py` 產
 uv run python scripts/screenshot.py
 ```
 
-預覽 dashboard：先執行 `uv run starstrata site`，再執行 `python3 -m http.server -d _site 8000`，開啟 `http://localhost:8000`。
+預覽 dashboard：先執行 `uv run starstrata site`，再執行下列指令，開啟 `http://127.0.0.1:8000`。`web/` 裡除了 `index.html` 以外的檔案直接讀原始檔，存檔後重新整理就看得到；改了 `web/index.html` 或 Python 端要重跑 `starstrata site`。
+
+```sh
+uv run python scripts/serve.py --site _site
+```
 
 ## 相依套件
 
