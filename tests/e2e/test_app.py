@@ -240,6 +240,8 @@ def test_alert_rows_on_mobile_put_numbers_in_three_columns(page: Page, base_url:
     assert cols == 3
     expect(rows.first.locator("td.date")).to_be_visible()
     expect(rows.nth(1).locator("td.date")).to_be_hidden()
+    # owner 自成一行，repo 名稱從下一行開始
+    expect(rows.first.locator(".repo .own")).to_have_css("display", "block")
 
 
 def test_chart_x_axis_has_three_labels_on_mobile(page: Page, base_url: str) -> None:
@@ -251,8 +253,16 @@ def test_chart_x_axis_has_three_labels_on_mobile(page: Page, base_url: str) -> N
 
 def test_reports_list(page: Page, base_url: str) -> None:
     page.goto(base_url)
-    expect(page.locator('#tabs a[href="#/reports"] .badge')).to_contain_text("新")
+    badge = page.locator('#tabs a[href="#/reports"] .badge')
+    expect(badge).to_contain_text("新")
+    # 「新」是實心主色，數量徽章是中性底，都不隨分頁選中狀態改變
+    expect(badge).to_have_css("background-color", _color(page, "--accent"))
+    expect(badge).to_have_css("color", _color(page, "--on-accent"))
+    count = page.locator('#tabs a[href="#/new"] .badge')
+    expect(count).to_have_css("background-color", _color(page, "--bg"))
     page.locator('#tabs a[href="#/reports"]').click()
+    page.mouse.move(0, 0)
+    expect(badge).to_have_css("background-color", _color(page, "--accent"))
     expect(page.locator(".rp-year h3")).to_have_text(["2026", "2025"])
     # 每年一張區塊卡，報告是卡裡的列，本身沒有邊框
     expect(page.locator(".rp-year.block")).to_have_count(2)
@@ -260,7 +270,9 @@ def test_reports_list(page: Page, base_url: str) -> None:
     items = page.locator(".rp-item")
     expect(items).to_have_count(3)
     expect(items.nth(0)).to_contain_text("2026-W47")
-    expect(items.nth(0).locator(".flag.new")).to_have_count(1)
+    flag = items.nth(0).locator(".flag.new")
+    expect(flag).to_have_count(1)
+    expect(flag).to_have_css("background-color", _color(page, "--accent"))
     expect(items.nth(1).locator(".flag.new")).to_have_count(0)
     expect(items.nth(0).locator(".rp-tops")).to_contain_text("hot/rocket")
 
@@ -1067,6 +1079,13 @@ def test_featured_topics_on_repo_page_link_to_tracked(
     topics = page.locator("#view .topics li")
     expect(topics.nth(0).locator("a")).to_have_attribute("href", "#/tracked?topic=rocketry")
     expect(topics.nth(1).locator("a")).to_have_count(0)
+    # 可點的 topic 是外框膠囊、不加底線；不可點的維持淡底膠囊
+    expect(topics.nth(0)).to_have_css("background-color", _color(page, "--surface"))
+    expect(topics.nth(0).locator("a")).to_have_css("text-decoration-line", "none")
+    expect(topics.nth(1)).to_have_css("background-color", _color(page, "--accent-soft"))
+    topics.nth(0).hover()
+    expect(topics.nth(0)).to_have_css("background-color", _color(page, "--accent-soft"))
+    expect(topics.nth(0)).to_have_css("border-top-color", _color(page, "--accent"))
     topics.nth(0).locator("a").click()
     expect(page).to_have_url(f"{base_url}#/tracked?topic=rocketry")
     assert _cards(page) == ["hot/rocket"]
@@ -1187,6 +1206,11 @@ def test_hover_rules(page: Page, base_url: str) -> None:
     pick.hover()
     expect(pick).to_have_css("background-color", _color(page, "--hover"))
     expect(pick).to_have_css("border-top-color", _color(page, "--accent"))
+    # 返回是一般按鈕：有外框，hover 時主色淡底
+    back = page.locator(".btn.back")
+    expect(back).to_have_css("border-top-width", "1px")
+    back.hover()
+    expect(back).to_have_css("background-color", _color(page, "--accent-soft"))
     # 整張解讀卡都是連到 repo 詳細頁的連結
     pick.scroll_into_view_if_needed()
     box = pick.bounding_box()
@@ -1199,6 +1223,14 @@ def test_hover_rules(page: Page, base_url: str) -> None:
     item.hover()
     expect(item).to_have_css("background-color", _color(page, "--hover"))
     expect(item.locator(".name a")).to_have_css("text-decoration-line", "underline")
+
+
+def test_rows_without_links_have_no_hover(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/repo/o/steady")
+    block = page.locator("section.block", has=page.locator("h3", has_text="Trending 上榜紀錄"))
+    row = block.locator("tbody tr").first
+    row.hover()
+    expect(row).to_have_css("background-color", "rgba(0, 0, 0, 0)")
 
 
 @pytest.mark.parametrize(("width", "side_by_side"), [(1440, True), (1080, False)])

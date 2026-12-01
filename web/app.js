@@ -234,7 +234,7 @@ function renderTabs(route, meta) {
     ['new', meta && !meta.is_first_day && meta.new_count ? `<span class="badge">${fmt(meta.new_count)}<span class="sr">${t('badge.items')}</span></span>` : ''],
     ['daily', ''],
     ['tracked', ''],
-    ['reports', meta && meta.reports_new ? `<span class="badge">${t('reports.newBadge')}<span class="sr">${esc(t('reports.newSr', { n: meta.reports_new }))}</span></span>` : '']
+    ['reports', meta && meta.reports_new ? `<span class="badge new">${t('reports.newBadge')}<span class="sr">${esc(t('reports.newSr', { n: meta.reports_new }))}</span></span>` : '']
   ];
   $('#tabs').innerHTML = items.map(([k, extra]) =>
     `<a class="tab" href="#/${k}"${route.name === k || (k === 'reports' && route.name === 'report') ? ' aria-current="page"' : ''}>${t('route.' + k)}${extra}</a>`).join('');

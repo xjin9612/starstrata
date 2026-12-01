@@ -455,7 +455,8 @@ JSON 檔：
 - 目前的榜在 `run.trending_missing` 裡時，空狀態寫「沒有收集到資料」，與「沒有上榜的 repo」分開。
 - repo 詳細頁的「Trending 上榜天數」是 `trending` 紀錄裡不重複的日期數。
 - repo 詳細頁由上而下：返回連結、標頭卡（名稱、狀態與 GitHub 按鈕、說明、作者短評與 starcore 評測放在內嵌底，卡片底部是語言、日期與 topics）、4 格數字、star 走勢區塊卡（卡頭有說明與期間切換，累計與每日新增並排，720 px 以下上下排列）、Trending 上榜紀錄區塊卡。上榜紀錄先顯示 10 列，其餘按「顯示全部」展開，焦點移到第一列新顯示的紀錄。
-- 返回放在背景上，是文字連結而不是按鈕；repo 詳細頁的精簡列裡仍是按鈕。
+- 返回放在背景上，和精簡列裡的返回一樣是 `.btn` 外框按鈕。
+- repo 詳細頁的 topics：屬於 `meta.topics` 的畫成外框膠囊、連到追蹤中，hover 時邊框主色、底色 `accent-soft`；其他是不能點的淡底膠囊。
 - 新上榜頁的 `from_search` 為 `true` 時，卡片寫「來自 Search，沒有今日 Trending 數字」；其他沒有今日新增數的 repo 顯示 `—`。
 - 報告的「新」標記與 `meta.reports_new` 用同一個條件：期間結束日距最新資料日期 7 天內。報告內文標上報告本身的語言，因為報告可能是以先前的 `i18n.locale` 產生的。
 - 「上次造訪後新出現」記在 `localStorage['starstrata-seen']`，最多 5,000 筆，超過時刪最舊的；第一次造訪不標記，存的值不是 JSON 物件時當成第一次造訪；`localStorage` 無法使用時停用。
@@ -482,13 +483,13 @@ JSON 檔：
 - `web/family/` 的 icon 複製自其他 repo，對方換 icon 時要重新複製：`starcore.svg`、`starfault.svg` 來自各 repo 的 `assets/icon.svg`，`observatory.svg` 來自家族規劃 repo starbedrock（私有）的 `telegram/group-photo.svg`。
 - 字型只用系統字型（`--font-sans`、`--font-mono`）。內文 16 px 是最小字級；標籤、徽章、表頭、圖表刻度用 14 px。
 - 版面分三層，卡片裡不再放有邊框的卡片：
-  - 背景（`bg`）只當卡與卡之間的縫與返回連結的底，不放說明文字。
+  - 背景（`bg`）只當卡與卡之間的縫與返回按鈕的底，不放說明文字。
   - 卡片（`surface`、1 px `border`、10 px 圓角）放所有內容。
   - 內嵌底（`bg`、6 px 圓角、無邊框）是卡片裡要和正文分開的一塊：規則、原文、AI 聲明、作者短評、報告摘要的數字、空狀態。
 - 頁面由四種卡片組成：頁首卡（標題、說明、規則、篩選列、筆數）、區塊卡（卡頭、卡身、可收合的卡尾）、數字組卡（1 px 分格）、項目卡（可點，排成格線）。
 - 浮層用 `surface-raised` 加 `shadow-pop`。文字用 `ink`，次要文字用 `muted`。可操作元件的外框用 `control-border`。
 - `accent` 用在主要數字與單位、選取狀態與目前分頁、項目卡的 hover 外框、名次上升、搜尋命中的字、走勢線、上次造訪與追蹤中狀態的圓點，以及實測資料。新增為負的數字與它的單位用 `muted`，不用 `accent`。
-- hover 只換顏色，不動位置、不加陰影。能點的項目卡（repo 卡、報告卡、重點專案解讀卡）底色用 `hover`、邊框用 `accent`、名稱加底線；表格列底色用 `hover`、repo 名稱加底線；分頁、chip、切換、按鈕等控制元件底色用 `accent-soft`；不能點的容器卡不變。`hover` 比 `accent-soft` 淡一階，滑過的列和選取中的元件看得出差別。
+- hover 只換顏色，不動位置、不加陰影。能點的項目卡（repo 卡、重點專案解讀卡）底色用 `hover`、邊框用 `accent`、名稱加底線；報告列表的報告列底色用 `hover`、名稱加底線；有連結的表格列底色用 `hover`、repo 名稱加底線，沒有連結的列不變；分頁、chip、切換、按鈕等控制元件底色用 `accent-soft`；不能點的容器卡不變。`hover` 比 `accent-soft` 淡一階，滑過的列和選取中的元件看得出差別。
 - 重點專案解讀卡整張是連到 repo 詳細頁的連結。
 - `hot` 用在爆紅的數字與標記、提示條的警告圖示，以及「已消失」狀態；提示條與「已消失」狀態的底色用 `hot-soft`。
 - 圖表的三種來源靠線型與填法區分，不只靠顏色：回補用 `chart-backfill`（虛線、實心長條）；實測用 `accent`（實線、實心長條）；推算用 `accent` 外框加 `accent-soft` 填色（點線、空心長條）。提示框寫出來源文字。
@@ -496,7 +497,8 @@ JSON 檔：
 - 介面圖示是 24 格線的 inline SVG，以 `currentColor` 上色。GitHub 圖示例外，用 Octicons 的 `mark-github`（16 格線，MIT 授權）。
 - 焦點外框是 2 px 實線，offset 2 px。顏色用 `focus`；頁首的控制項用 `brand-teal-300`，頁首的搜尋下拉選單仍用 `focus`。
 - 載入超過 150 ms 才顯示骨架；脈動動畫只在 `prefers-reduced-motion: no-preference` 時播放。
-- repo 一律寫成 `owner/name`：owner 用 `muted`，name 加粗。
+- repo 一律寫成 `owner/name`：owner 用 `muted`，name 加粗。720 px 以下的表格裡 owner 自成一行。
+- 分頁徽章：數量用 `bg` 底、`ink` 字，爆紅數量用 `hot-soft` 底、`hot` 字，「新」用 `accent` 底、`on-accent` 字，都不隨分頁選中狀態改變。報告列表的「新」用同一組顏色。
 - 繁中介面的 Trending、repo、star、agent、topics、archived 保留英文；英文介面寫自然的英文，不逐字翻譯。
 - 符號：▲ 表示爆紅，★ 表示 star，↑↓ 表示名次變化。emoji 只出現在 repo 自己的說明裡。
 - 空狀態與錯誤訊息寫出原因，以及什麼時候會有資料。
