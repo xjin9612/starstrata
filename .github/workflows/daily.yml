@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       report_period:
-        description: 另外重新產生指定的報告，例如 weekly/2026-W48、monthly/2026-11；留空不產生
+        description: 只重新產生指定的報告並部署 dashboard，不收集資料，例如 weekly/2026-W48、monthly/2026-11；留空照常收集
         type: string
         default: ""
 
@@ -105,8 +105,10 @@ jobs:
           fi
 
       # 讓卡住的步驟提前結束。官方文件沒有說明逾時是否套用 continue-on-error（未查證）。
+      # 指定 report_period 時只產生報告：不收集、不翻譯、不回補、不通知，當天的快照維持原樣。
       - name: 收集
         id: collect
+        if: ${{ !inputs.report_period }}
         continue-on-error: true
         timeout-minutes: 30
         env:
@@ -121,7 +123,7 @@ jobs:
       # 翻譯失敗時各處顯示原文，下次執行再補，所以不列入下方的各步驟結果。
       - name: 翻譯說明
         id: translate
-        if: steps.ingest.outcome == 'success'
+        if: ${{ steps.ingest.outcome == 'success' && !inputs.report_period }}
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -131,7 +133,7 @@ jobs:
 
       - name: 回補歷史
         id: backfill
-        if: steps.ingest.outcome == 'success'
+        if: ${{ steps.ingest.outcome == 'success' && !inputs.report_period }}
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -160,7 +162,7 @@ jobs:
 
       - name: 通知
         id: notify
-        if: steps.ingest.outcome == 'success'
+        if: ${{ steps.ingest.outcome == 'success' && !inputs.report_period }}
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -172,6 +174,8 @@ jobs:
       - name: commit 並 push 資料
         id: push
         if: always()
+        env:
+          REPORT_PERIOD: ${{ inputs.report_period }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -182,7 +186,11 @@ jobs:
             echo "沒有新資料"
             exit 0
           fi
-          git commit -q -m "chore(data): $(date +%F) 每日快照"
+          if [ -n "$REPORT_PERIOD" ]; then
+            git commit -q -m "chore(reports): 重新產生 $REPORT_PERIOD"
+          else
+            git commit -q -m "chore(data): $(date +%F) 每日快照"
+          fi
           for attempt in 1 2 3; do
             if git pull --rebase -q origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then
               exit 0

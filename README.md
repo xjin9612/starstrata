@@ -60,7 +60,7 @@ The first day only sets the baseline. New entries, daily gainers and alerts appe
 
 Pushing to `main` does not redeploy the dashboard. To publish changes under `web/` without collecting again, run `gh workflow run daily.yml -R <owner>/<repo> -f site_only=true`, or tick `site_only` in Run workflow.
 
-To regenerate one report (for example after changing the prompt or model), run `gh workflow run daily.yml -R <owner>/<repo> -f report_period=weekly/2026-W48`, or fill `report_period` in Run workflow with `weekly/2026-W48` or `monthly/2026-11`. The run also collects as usual.
+To regenerate one report (for example after changing the prompt or model), run `gh workflow run daily.yml -R <owner>/<repo> -f report_period=weekly/2026-W48`, or fill `report_period` in Run workflow with `weekly/2026-W48` or `monthly/2026-11`. The run only regenerates the report and deploys the dashboard; it does not collect.
 
 ## Telegram
 

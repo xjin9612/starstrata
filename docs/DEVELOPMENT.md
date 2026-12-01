@@ -679,7 +679,8 @@ updated = 2026-11-24
   - 下載 release 上的 DB，以 repo 裡的快照與譯文建置。DB 不存在或解壓失敗時，`site` 從快照重建。
   - 不收集、不翻譯、不通知、不 push、不上傳 DB。
   - `site` job 失敗時不發 Telegram 通知；`deploy` 失敗照常通知。
-- 手動執行填了 `report_period`（例如 `weekly/2026-W48`）時，`report` 步驟先以 `--period` 重新產生該期，再照常執行 `report due`。兩者任一失敗，步驟就失敗。輸入經環境變數傳給 shell，不直接展開在指令裡。
+- 手動執行填了 `report_period`（例如 `weekly/2026-W48`）時只產生報告：略過收集、翻譯、回補與通知，匯入既有快照後，`report` 步驟先以 `--period` 重新產生該期，再照常執行 `report due`，最後 push 報告並部署 dashboard。兩者任一失敗，步驟就失敗。輸入經環境變數傳給 shell，不直接展開在指令裡。
+- 只產生報告時不重新收集：重新收集會覆寫當天的快照與收集時間，隔天的日增 star 跟著失真。
 - 當天收集完整後，其餘步驟（`ingest`、`backfill`、`report`、`notify`、上傳 DB、部署）失敗或 job 逾時，排程也會跳過，不會重試；要手動執行 `daily`。
 - 下載的 DB 解壓失敗時刪除，由 `ingest` 從快照重建。
 
