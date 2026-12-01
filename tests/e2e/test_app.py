@@ -1150,7 +1150,20 @@ def test_content_width_is_capped_on_wide_screens(page: Page, base_url: str) -> N
     columns = page.evaluate(
         "getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length"
     )
-    assert columns == 5
+    assert columns == 4
+
+
+@pytest.mark.parametrize(("width", "expected"), [(1440, 4), (1000, 3), (390, 1)])
+def test_card_grid_has_at_most_four_columns(
+    page: Page, base_url: str, width: int, expected: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(f"{base_url}#/trending")
+    _loaded(page)
+    columns = page.evaluate(
+        "getComputedStyle(document.querySelector('.grid')).gridTemplateColumns.split(' ').length"
+    )
+    assert columns == expected
 
 
 @pytest.mark.parametrize("width", [1200, 1440, 2560])

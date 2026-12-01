@@ -156,7 +156,8 @@ button { font: inherit; color: inherit; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
 
 /* 卡片 */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+/* 卡片最寬 4 欄，窄時每張至少 300px、欄數自動減少 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(300px, calc((100% - 3 * 16px) / 4)), 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .card { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .card:hover, .report .rp-pick:hover { border-color: var(--accent); background: var(--hover); }
 .rp-item:hover { background: var(--hover); }
