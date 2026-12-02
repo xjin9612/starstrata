@@ -9,6 +9,7 @@
 {"key":"04ff48c93442bd3d","lang":"zh-TW","text":"Jan 是 ChatGPT 的開源替代方案，可在你的電腦上 100% 離線執行。"}
 {"key":"054e166cb6b8c198","lang":"zh-TW","text":"只留在你電腦上的私人 AI 會議筆記。不需要會議機器人，免費開源，支援 Mac、Windows 與 Linux，是 Granola、Otter 與 Fireflies 的替代方案。"}
 {"key":"057b9bda2ddc59e3","lang":"zh-TW","text":"Blender 的 AI 助理與 MCP server：視覺化聊天、場景工具、多 agent 工作流程。支援 ChatGPT/GPT、Claude、Gemini、Ollama、OpenCode。Blender AI 外掛、3D 的 copilot、bpy Python 腳本與 MCP 整合。"}
+{"key":"069975b53a596ce2","lang":"zh-TW","text":"專為 AI agent 設計的 3D、VFX 與動態圖形引擎。使用 Rust 編寫，基於 Vulkan 與 Metal，可在 GPU 上進行高速渲染。"}
 {"key":"08526f171638f744","lang":"zh-TW","text":"原生建構在物件儲存上的圖資料庫，支援分支與型別化本體論。"}
 {"key":"085d7556e94cec34","lang":"zh-TW","text":"ung220z-tool 是針對 UNG220Z 的一鍵憑證擷取工具，另支援中興、烽火、華為、九聯等多家廠商，提供韌體指紋辨識與依產品家族的排錯建議。僅限在你自己的設備上用於找回忘記的管理密碼、遷移寬頻設定或安全自查。"}
 {"key":"087d5271ba074136","lang":"zh-TW","text":"🌼 🌼 🌼 🌼 🌼 最受歡迎的免費開源 Tailwind CSS 元件庫。"}
@@ -72,7 +73,9 @@
 {"key":"27b866426266e0a6","lang":"zh-TW","text":"島仔 Daozai 是一款用 Rust 構建的 Windows 桌面資訊島。抬眼就能看天氣、系統效能、藍牙電量、音樂歌詞、郵件驗證碼、行程、待辦和 AI 額度。內置外掛市集，可按需擴充功能。"}
 {"key":"27f3f68e63df8b34","lang":"zh-TW","text":"在 iOS 上原生執行真正的 Linux 核心。"}
 {"key":"281aa68b240556a9","lang":"zh-TW","text":"逐步將你的 App 改寫為 Rust，每個步驟都與原本的程式碼進行比對驗證。支援 TypeScript、JavaScript、Python、Go、Ruby、Java、C、PHP、C#、Kotlin 與 PowerShell。"}
+{"key":"2887b7a6b3c61314","lang":"zh-TW","text":"MiniMax-H3 的 ncnn 實作，可用於從文字、關鍵影格或多模態參考資料生成影片與立體聲音訊"}
 {"key":"28cef45e1dd36cd5","lang":"zh-TW","text":"全世界的法律都在 git 裡：任何條文、任何國家、任何日期，以及寫下每個字的那條法律。"}
+{"key":"28da3d1e285e1d1d","lang":"zh-TW","text":"讓遠端 Mac 在任意設備上獲得原生級體驗。支援 UU遠端、CrossDesk、連連控與向日葵（官方適配版）的顯示與操作增強：每台設備專屬螢幕，畫面鋪滿無黑邊；觸控、桌面兩種模式；原生觸控手勢，App 資源庫。Make your remote Mac native on any device: display and input enhancements for UU Remote, CrossDesk, AskLink and Sunlogin (official port), with a dedicated screen per device, touch and desktop modes, native touch gestures and an App Library."}
 {"key":"2926722ffa59f169","lang":"zh-TW","text":"Worktrunk 是管理 Git worktree 的 CLI，專為平行的 AI agent 工作流程設計。"}
 {"key":"2948c35a9fd047d8","lang":"zh-TW","text":"在 Android 裝置上執行的 AI agent，會操作 App 與網頁幫你把事情做完。"}
 {"key":"2b0baffa11330924","lang":"zh-TW","text":"用於 Windows 的實驗性 Xbox Series X|S (GDK) 遊戲執行器，基於 XCL 轉譯層建構：將 D3D12.X 轉為 D3D12，並將 RDNA2 著色器轉為 DXIL。"}
@@ -244,6 +247,7 @@
 {"key":"7f8256fe5b4919d4","lang":"zh-TW","text":"使用 MacBook 觸控板的觸覺回饋馬達讓它發出聲音"}
 {"key":"7f9e9efd34451a24","lang":"zh-TW","text":"免費開源的 Windows 剪貼簿管理工具，具備可搜尋的歷史紀錄、圖片預覽、標籤、編輯與備份功能。"}
 {"key":"7fed8cf4a0393dfc","lang":"zh-TW","text":"在任何 Apple Watch 上啟用 Hermès 錶面。"}
+{"key":"80dcab9c78a97907","lang":"zh-TW","text":"Unlimited SVG Works: Trace On — Projection of Visual Worlds into SVG-Anything"}
 {"key":"80f9597ffbd849a5","lang":"zh-TW","text":"OLake Go：把資料庫、Kafka 與 S3 的資料開源複寫到 Apache Iceberg 與 Parquet。來源支援 Postgres、MySQL、MongoDB、Oracle、MSSQL、DB2、Kafka、S3。前身為 datazip-inc/olake，資料表維護功能在 datazip-inc/olake-fusion。"}
 {"key":"821c03875894dac4","lang":"zh-TW","text":"給已 root 的 LG webOS 電視：即時儀表板、隱私控制、移除預裝軟體、廣告與遙測封鎖、替代主畫面與自訂螢幕保護程式，直接在電視上執行。另附可選的 Home Assistant MQTT 橋接，用於智慧家庭控制。"}
 {"key":"8315f690bed0b209","lang":"zh-TW","text":"Winc 是一款使用 Rust 與自研渲染引擎打造的桌面編輯器。它能在約十分之一秒內啟動，開啟大檔時依然保持輕量，並且對每次按鍵與滾動都能即時回應。"}
@@ -333,6 +337,7 @@
 {"key":"b38b36b9147086b8","lang":"zh-TW","text":"CLI 代理工具，可在常見的開發指令中減少 60-90% 的 LLM token 消耗。單一 Rust 執行檔，無任何相依性"}
 {"key":"b4a246f4e84263b1","lang":"zh-TW","text":"BillionMail 提供開源的郵件伺服器、電子報與電子郵件行銷，完全自架、對開發者友善，而且沒有月費。加入 Discord：https://discord.gg/asfXzBUhZr"}
 {"key":"b4c66a09f2c118ca","lang":"zh-TW","text":"讓你的 AI agent 像團隊裡最懶的資深工程師一樣思考。最好的程式碼，就是你從來沒寫的那段。"}
+{"key":"b4f7fd21b4375998","lang":"zh-TW","text":"為 Claude Code、Codex、GitHub Copilot、Cursor、Factory Droid、Qoder 與 Pi 設計的編輯級圖表。包含 54 種圖表類型。獨立的 HTML + SVG。無陰影。無 Mermaid 冗餘。"}
 {"key":"b54c8b2641a6de27","lang":"zh-TW","text":"女媧之樹的第一顆果實：自主 AI 滲透測試軍團（634 隊冠軍、無人值守 8 小時、以 10 億 token 擊敗 45 億 token）。不只是工具，從設計上就能演化。在 Nüwa Foundation（Create／Language／History）上種出你自己的果實。"}
 {"key":"b6e0b8ff0cc209bd","lang":"zh-TW","text":"整合眾多即時通訊平台、LLM、外掛與 AI 功能的 AI Agent 助理與開發框架，可作為 openclaw 的替代方案。✨"}
 {"key":"b86a7d54d8affb39","lang":"zh-TW","text":"ScopeSentry：網路空間測繪、子網域列舉、連接埠掃描、敏感資訊探索、漏洞掃描與分散式節點。"}
@@ -416,6 +421,7 @@
 {"key":"dcf3343be8953bfd","lang":"zh-TW","text":"用來將檔案與 Office 文件轉換為 Markdown 的 Python 工具。"}
 {"key":"dd57376d58d41252","lang":"zh-TW","text":"Vercel 官方的 agent skill 集。"}
 {"key":"dd62b949c1b9a6aa","lang":"zh-TW","text":"適用於 Claude Code 的通用 SEO 技能。包含 29 個子技能與 20 個子代理程式，涵蓋技術性 SEO、E-E-A-T、結構化資料、GEO/AEO、代理程式就緒度（Lighthouse Agentic Browsing、WebMCP、llms.txt）、反向連結、在地 SEO、電子商務、國際 SEO、Google APIs，以及 PDF/HTML/Excel 報表產出。另有 11 個用於即時 SEO 資料的選用擴充功能。"}
+{"key":"de0bc19674316c09","lang":"zh-TW","text":"專為 coding agents 設計的本機影片編輯器：具備機器可讀介面與 MCP server 的 41 種 FFmpeg 工具，適用於 Claude Code、Cursor 與 Codex。支援剪輯、字幕、重新構圖、音量調整、各平台匯出。無需雲端、無需 API keys。"}
 {"key":"de5c69630f29f8b5","lang":"zh-TW","text":"手機隱私稽核：用 adb 掃描 Android App 的權限、回報端點與資料流向，並提供可還原的處置方式。"}
 {"key":"dea45948fb0dfbfe","lang":"zh-TW","text":"給 agent 程式開發 CLI 的長期記憶方案，也方便在不同 agent 廠商之間交接。"}
 {"key":"df7dbfe3781c368d","lang":"zh-TW","text":"RuiC-PoseAtlas｜姿勢與服裝雙圖鑑：288 組人體姿勢 × 5 個視角 × 1,439 張人台線稿，加上 1,407 套無人物服裝 × 8 個分類 × 86 個三語標籤。支援中英日切換、搜尋篩選、鍵盤瀏覽與原圖下載，純靜態、零相依。"}
@@ -433,8 +439,10 @@
 {"key":"e6b56e27d65b0c99","lang":"zh-TW","text":"小巧、快速的容器執行環境，支援 macOS、Windows 與 Linux，並附免費的 Ngrok 替代方案。"}
 {"key":"e709e2dd8e762c00","lang":"zh-TW","text":"讓你的 agent 操控你的手機。"}
 {"key":"e8538c14b21e4d9a","lang":"zh-TW","text":"分散式系統中最關鍵資料使用的分散式可靠 key-value 儲存。"}
+{"key":"e95609843a98a813","lang":"zh-TW","text":"使用 Claude Fable 5.2 打造的遊戲、3D 世界與網頁，全部都可以實際開啟 — 277 個線上作品（每個連結皆已驗證）+ 164 個影片展示，皆附有 GIF 預覽與創作者署名。每日更新。"}
 {"key":"e98448904facc369","lang":"zh-TW","text":"一個人格，多個程式開發 agent。透過本機網頁控制台，在 codex、claude、opencode、grok、omp、hermes、pi、zcode 之間替換或注入 system prompt。"}
 {"key":"e9fd9cefeae26b12","lang":"zh-TW","text":"快速上手 Kimi、GLM、MiniMax、DeepSeek、gpt-oss、Qwen、Gemma 與其他模型。"}
+{"key":"ea444b0a05534040","lang":"zh-TW","text":"Answer me with HTML — 一個能用真正看得懂的單頁 HTML 來回答困難問題的 agent skill。讓 AI Agent 用一頁 HTML 回答複雜問題。"}
 {"key":"ed59976bc090a991","lang":"zh-TW","text":"AG-UI：Agent 與使用者互動協定，把 agent 帶進前端應用程式。"}
 {"key":"ee626e3e638bfc9b","lang":"zh-TW","text":"AI agent 技能，可跨 Reddit、X、YouTube、HN、Polymarket 和網路研究任何主題，並統整出有憑有據的摘要"}
 {"key":"eea8346683fbbdbb","lang":"zh-TW","text":"讓你的 agents 更聰明的知識基礎設施。透過單一 API 進行搜尋、爬蟲並存取 550 多個資料提供者。"}
@@ -446,6 +454,7 @@
 {"key":"f288116123d59cd6","lang":"zh-TW","text":"開源的 Google Maps 商家資訊爬蟲工具。可將電話號碼、網站、評分與評論匯出為 CSV 或 JSONL。透過 CLI、網頁介面或 REST API 在本地執行，或使用內建的 MCP server 連線你的 AI agent。"}
 {"key":"f3a6297dd2b04a6c","lang":"zh-TW","text":"Beta：真正免費、開源、本機優先的跨平台影片編輯器，可透過 JSON-RPC API 與 MCP 以程式控制。"}
 {"key":"f41108045516f609","lang":"zh-TW","text":"開源的生成式 UI 框架：agent 串流傳送版面資料，應用程式以 React、Angular、Lit、Flutter、SwiftUI 與 Jetpack Compose 的原生元件呈現。"}
+{"key":"f4b7b1ba9d1038d9","lang":"zh-TW","text":"Agent skill: 將四個像素藝術視角轉為可旋轉的偽 3D 精靈圖。適用於 Claude Code、Codex、Cursor、OpenCode、Gemini CLI、Pi。"}
 {"key":"f56cdfd8d4471a49","lang":"zh-TW","text":"Kubernetes 的宣告式持續部署。"}
 {"key":"f5777c197a00c760","lang":"zh-TW","text":"每月 101 億 token、87 個免費 LLM 供應商、1,313 個免費模型端點，全部整合在單一 /v1 端點後方，也可加入任何相容 OpenAI 的自訂端點。具備智慧路由、自動容錯切換與金鑰加密，僅供個人實驗使用。"}
 {"key":"f578fe4cb5373977","lang":"zh-TW","text":"你唯一需要的下載器，下載器的集大成者。"}
