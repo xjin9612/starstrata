@@ -28,6 +28,7 @@
 {"key":"0effcab5d95b24eb","lang":"zh-TW","text":"Windows 專用的免費開源剪貼簿管理工具，支援跨裝置同步、剪貼簿歷史記錄，以及文字、圖片和檔案分享。"}
 {"key":"11eb658da109b4ac","lang":"zh-TW","text":"在 GitHub 的免費 runner 上，同時執行 20 個不同手機上的 20 個 AI 測試員：於 iOS Simulator 與 Android emulator 上運作的 Claude Code agent，能找出畫面損壞、翻譯、排版與無障礙功能等各種 bug"}
 {"key":"123e541a1b6d4c06","lang":"zh-TW","text":"Cursor 外掛規格與官方外掛。"}
+{"key":"1298023afe4862d3","lang":"zh-TW","text":"Minecraft: Bedrock Edition 在 Android 上的啟動器"}
 {"key":"132ec307efb96bc0","lang":"zh-TW","text":"給 AI agent 用的安全、快速、可擴充的沙箱執行環境。"}
 {"key":"1500121ba7620a69","lang":"zh-TW","text":"OpenAI 的 Codex Security CLI 與 TypeScript SDK，用來找出、驗證並修正安全漏洞。npm：https://www.npmjs.com/package/@openai/codex-security"}
 {"key":"151efcc923acb41c","lang":"zh-TW","text":"可執行複雜滲透測試任務的全自主 AI Agent 系統。"}
@@ -70,6 +71,7 @@
 {"key":"26afd3ad0de656d0","lang":"zh-TW","text":"AI agent 工具包：統一的 LLM API、agent loop、TUI、coding agent CLI"}
 {"key":"26c4f850847cdbd3","lang":"zh-TW","text":"把舊 Android 手機變成可自訂的桌面面板與觸控控制台，支援 Windows、Linux 與 macOS。提供 124 個小工具與 30 個範本，涵蓋系統狀態、AI 程式開發、媒體與自動化，支援 13 種語言。可用 USB 或配對 Wi-Fi 連線，不需要雲端。"}
 {"key":"26c79c27b220e82a","lang":"zh-TW","text":"VIctory 的開發中 fork：讓 Xbox Series 的遊戲能在 Windows PC 上渲染與執行。不包含遊戲檔案。"}
+{"key":"26ed01f68d15e052","lang":"zh-TW","text":"MATE Wayland Desktop：基於 Ubuntu 26.04，搭配 labwc 的 Wayland MATE 桌面環境。包含原始碼與建置系統。"}
 {"key":"27b866426266e0a6","lang":"zh-TW","text":"島仔 Daozai 是一款用 Rust 構建的 Windows 桌面資訊島。抬眼就能看天氣、系統效能、藍牙電量、音樂歌詞、郵件驗證碼、行程、待辦和 AI 額度。內置外掛市集，可按需擴充功能。"}
 {"key":"27f3f68e63df8b34","lang":"zh-TW","text":"在 iOS 上原生執行真正的 Linux 核心。"}
 {"key":"281aa68b240556a9","lang":"zh-TW","text":"逐步將你的 App 改寫為 Rust，每個步驟都與原本的程式碼進行比對驗證。支援 TypeScript、JavaScript、Python、Go、Ruby、Java、C、PHP、C#、Kotlin 與 PowerShell。"}
@@ -81,8 +83,10 @@
 {"key":"2b0baffa11330924","lang":"zh-TW","text":"用於 Windows 的實驗性 Xbox Series X|S (GDK) 遊戲執行器，基於 XCL 轉譯層建構：將 D3D12.X 轉為 D3D12，並將 RDNA2 著色器轉為 DXIL。"}
 {"key":"2b37f3f895973307","lang":"zh-TW","text":"GTA VI 可以在 PC 上跑了嗎？追蹤社群重新編譯與模擬進度的即時狀態，每日更新。"}
 {"key":"2b4394b4c02fde0d","lang":"zh-TW","text":"專為 agent 設計的 Headless 3D、VFX 與動態圖像引擎"}
+{"key":"2bc8c4b134da27f4","lang":"zh-TW","text":"第一名的主動式社群搜尋引擎。AI agent 技能，可跨 Reddit、X、YouTube、TikTok、HN、Polymarket 與其他 15 個以上的來源研究任何主題。"}
 {"key":"2c2e669d8ff4cb7b","lang":"zh-TW","text":"適用於 Windows 的 Xbox Series 相容層 - 可原生執行主機遊戲程式碼、重新實作主機系統函式庫，並將 RDNA2 著色器重新編譯為 DXIL"}
 {"key":"2d1a53506ec55149","lang":"zh-TW","text":"讓遠端 Mac 在任意裝置上獲得原生級體驗。支援 UU 遠端、CrossDesk、連連控與向日葵（官方適配版）的顯示與觸控增強：手機、平板、電腦各有專屬螢幕，畫面鋪滿、字號隨屏，原生觸控手勢，App 資源庫。Make your remote Mac native on any device: display and touch enhancements for UU Remote, CrossDesk, AskLink and Sunlogin (official port), with a dedicated screen for every phone, tablet and computer, native touch gestures and an App Library."}
+{"key":"2d5968993a9f35b9","lang":"zh-TW","text":"原生 C 語言 UI 元件：約有 150 個，具備彈簧動畫與完整的鍵盤支援。支援 Windows、macOS 與 Linux，無任何相依性。"}
 {"key":"2da7b8aea8828f4e","lang":"zh-TW","text":"適用於 AWS Trainium 的開放原始碼 LLM 推論引擎：具備 NKI megakernels、1M-token context、OpenAI 相容的 API。由 RunAnywhere 開發。"}
 {"key":"2e9758321ce57821","lang":"zh-TW","text":"Claude Code 與 Codex 的 AI 影片 skill：用 Remotion 製作電影感、可編輯的產品宣傳片，含 124 張鏡頭配方卡、150 個動態預覽、節拍同步、音效設計、Motion Workbench 與剪映（CapCut 中國版）匯出。"}
 {"key":"2ee5d5809daddc03","lang":"zh-TW","text":"提升 CI/CD 可靠性的開源 agent。"}
@@ -156,6 +160,7 @@
 {"key":"4df70089be2cffd3","lang":"zh-TW","text":"賦予 coding agents 美感的 Agent skills：藝術指導、參考圖片與瀏覽器檢查，告別千篇一律的 AI 網頁"}
 {"key":"4e9c52293574a134","lang":"zh-TW","text":"DeepTutor：終身個人化家教。https://deeptutor.info/"}
 {"key":"4ec9144472f92fdc","lang":"zh-TW","text":"目標：在 PC 上以不開啟光追的情況下，讓 Xbox Series 遊戲（你自己的 dump）達到穩定的 30+ fps，之後再追求更高。這是移植而非模擬：採用渲染器修補加上預先編譯 (ahead-of-time) shaders，以 RX 7900 XTX 為首要目標。不包含任何遊戲檔案。"}
+{"key":"4efd0bc717fe737e","lang":"zh-TW","text":"用 Claude Fable 5.2 打造的遊戲、3D 世界與網頁，可以直接開啟——包含 282 個線上作品（皆已檢查連結）與 164 個影片展示，每個都有 GIF 預告與創作者署名。每日更新。"}
 {"key":"4f99e09eaac514c5","lang":"zh-TW","text":"Apache Fineract。"}
 {"key":"50220f4a26cac7f2","lang":"zh-TW","text":"雲端原生的 Agentic AI｜Discord：https://bit.ly/kagentdiscord"}
 {"key":"50758f05022051ac","lang":"zh-TW","text":"使用 Rust 編寫的高效、支援斷點續傳的 Telegram 下載、上傳與匯出工具。提供命令列介面與全螢幕 TUI。"}
@@ -166,6 +171,7 @@
 {"key":"52b096492bb28ba1","lang":"zh-TW","text":"逐格逆向分析任何動畫，再證明複製版的動態完全一致的 Claude Code skill。"}
 {"key":"52c68c26abc11fad","lang":"zh-TW","text":"LSPosed 框架。"}
 {"key":"531be86dec629ea8","lang":"zh-TW","text":"以 Rust 撰寫、速度極快的 Python linter 與程式碼格式化工具。"}
+{"key":"53a7852ca2b39ffd","lang":"zh-TW","text":"在 Windows 桌面執行 macOS 應用程式，具備背景執行階段與整合式應用程式視窗。"}
 {"key":"5406cf700ea858e5","lang":"zh-TW","text":"具備專屬電腦的開源個人 AI 助理。它能幫你追討發票、準備通話資料、在真實網站上取消試用訂閱，且在執行動作前一定會先詢問你。可在你的電腦上執行，並支援你選擇的模型。由 n8n 開發。"}
 {"key":"540d7923ce4c8803","lang":"zh-TW","text":"Apache Iceberg。"}
 {"key":"5449d3ae5b7a7503","lang":"zh-TW","text":"隨處編排一切。跨資料、基礎設施、業務流程與 AI agent 的開源工作流程控制平面：宣告式 YAML、事件驅動、支援任何語言、以 Git 版本控管，可擴展到數百萬次執行。"}
@@ -181,9 +187,11 @@
 {"key":"59d657b9c35fd0b4","lang":"zh-TW","text":"給 agent 與開發者的開源雲端平台，包含驗證、資料庫、儲存、函式、訊息、代管、即時、WAF 等功能。"}
 {"key":"5a5faf0e1aa5c691","lang":"zh-TW","text":"《搞機工具箱》的網頁移植版。"}
 {"key":"5b1e90c0a8c6b30e","lang":"zh-TW","text":"中文版 AI 姿勢參考圖庫：1439 組、2878 張圖片、完整中文化，零相依的靜態圖庫。"}
+{"key":"5b22ec0b4860e6d7","lang":"zh-TW","text":"PyBot：一個由代理程式群體以純 Python 撰寫的聊天機器人。沒有權重、沒有訓練，只有規則。"}
 {"key":"5c0b1b558935bf90","lang":"zh-TW","text":"以 JavaScript 撰寫、極快且精確的 glob 比對工具，沒有相依套件，完整支援標準與延伸的 Bash glob 功能，包含大括號、extglob、POSIX 方括號與正規表示式。GraphQL、Jest、Astro、Snowpack、Storybook、bulma、Serverless、fdir、Netlify、AWS Amplify、Revogrid、rollup、routify、open-wc、imba、ava、docusaurus、fast-glob、globby、chokidar、anymatch、cloudflare/miniflare、pts 等超過 500 萬個專案都在使用！請追蹤 picomatch 的作者：https://github.com/jonschlinkert"}
 {"key":"5d0d6f9824bcbef0","lang":"zh-TW","text":"搭配 Stitch MCP server 使用的 Agent Skills 函式庫。每個 skill 都遵循 Agent Skills 開放標準，可用於 Antigravity、Gemini CLI、Claude Code、Cursor 等程式開發 agent。"}
 {"key":"5d9a4e7d4d0e142a","lang":"zh-TW","text":"⚙️🦀 以 Rust 打造模組化、可擴展的 LLM 應用程式。"}
+{"key":"5de1ba88c1191818","lang":"zh-TW","text":"專為 AI agent 打造的 1.2 MB 純 Rust 版 headless Blender 重構 — 具備 3D B-rep 建模引擎、CLI 與 MCP 伺服器"}
 {"key":"5e17e1ccade33f6c","lang":"zh-TW","text":"AI 原生的螢幕錄製工具。錄製你的螢幕並開口說話，收看的人和你的 AI agents 都能輕鬆理解。"}
 {"key":"5e5baa1d25d555a4","lang":"zh-TW","text":"用 Docker 定義並執行多容器應用程式。"}
 {"key":"5e701a690641e8b0","lang":"zh-TW","text":"讓遠端 Mac 在任意裝置上獲得原生級體驗。支援 UU遠端、CrossDesk 與向日葵（官方適配版）的顯示與觸控增強：手機、平板、電腦各有專屬螢幕，畫面鋪滿、字號隨屏，原生觸控手勢，App 資源庫。Make your remote Mac native on any device: display and touch enhancements for UU Remote, CrossDesk and Sunlogin (official port), with a dedicated screen for every phone, tablet and computer, native touch gestures and an App Library."}
@@ -203,8 +211,10 @@
 {"key":"6635ceec2971313b","lang":"zh-TW","text":"開源的 Grok Bot 替代方案，可自選模型與沙箱。"}
 {"key":"66f707055e2863cd","lang":"zh-TW","text":"聊天示範。"}
 {"key":"6745f251f834f267","lang":"zh-TW","text":"Allo 是你親切的鄰家字型，免費且開源"}
+{"key":"67908be1624382ab","lang":"zh-TW","text":"MR Office 現已成為 MRNote 的一部分 → github.com/mrnote-ai/MRNote。最接近 Microsoft Office（文件、試算表、簡報、PDF、程式碼）的開源編輯器將在那裡與 MRNote AI 工作區（筆記本、畫布、資料庫、行事曆）繼續發展。Copilot 可編輯真實的 Word、Excel 和 PowerPoint 檔案；並提供適用於 Claude、ChatGPT、Codex 的 MCP。"}
 {"key":"67c2074e3c3a3019","lang":"zh-TW","text":"使用網頁前端打造更小、更快、更安全的桌面與行動應用程式。"}
 {"key":"6832124debf8ca8b","lang":"zh-TW","text":"多引擎 Android VPN：Xray、WARP、Psiphon、Tor、Geph、OpenVPN、MASQUE/AmneziaWG，以及依每個 App 各自的最佳路徑分流的 MLM Adaptive Engine；另有 Cloudflare 面板、Config Studio 與遊戲加速。以 Kotlin + Jetpack Compose 打造。"}
+{"key":"6896222d44409159","lang":"zh-TW","text":"BatteryHub - 使用 Rust 重寫"}
 {"key":"69543395bd442a7b","lang":"zh-TW","text":"免費的 Claude skill：讓 Claude 打造得獎等級、電影感的登陸頁。由 MotionSites 製作。"}
 {"key":"69dfe0f437b79603","lang":"zh-TW","text":"在瀏覽器中執行的開源預視化軟體：安排場景走位、擺放角色姿勢、設計運鏡與剪接，再把同樣的鏡頭交給 AI 影片模型。"}
 {"key":"69f03e8e370c876f","lang":"zh-TW","text":"給 bot 與 agent 用的 AI 搜尋引擎與 MCP server。單一 Rust 執行檔即可為程式碼、文件、日誌、JSONL/CSV 與 PDF 建立索引，支援 BM25 全文、向量與混合搜尋、不需 grep 的程式碼搜尋、agent 記憶與 RAG。提供相容 Elasticsearch 的 API；Corpus Hub 提供數百個參考記憶語料庫。"}
@@ -240,6 +250,7 @@
 {"key":"7b5a3467e1c88413","lang":"zh-TW","text":"f*ck_data_brokers.py 是一個免費且開源的 Python 用戶端腳本，能代你向資料商（data broker）發送退出與刪除請求。"}
 {"key":"7b8b598e675f551c","lang":"zh-TW","text":"在 Claude Code 裡用 Codex 審查程式碼或委派任務。"}
 {"key":"7bae59b2b7f4fb1a","lang":"zh-TW","text":"Linger 是完全在你的 PC 上執行的開源個人 Agent。我們希望透過模型與 harness 的高效協同設計，把強大的本機 AI 帶到一般電腦上，打破大型科技公司對 AI 的掌控，讓每個人都能執行自己的 AI。"}
+{"key":"7cf2d9d23a2f6c8d","lang":"zh-TW","text":"11 個免費的 Claude 技能，可用來複製任何 App：進行逆向工程、重建、測試臭蟲，然後修復使用者討厭的問題。免費、採用 MIT 授權。"}
 {"key":"7d7e0dde3d15fa5b","lang":"zh-TW","text":"dsh-go：把 DeepSeek Harness 裝進口袋，在手機本機執行，也能遙控你的電腦。"}
 {"key":"7d980d83a9a82db2","lang":"zh-TW","text":"Git 配杯茶！輕鬆自架的一站式軟體開發服務，包含 Git 代管、程式碼審查、團隊協作、套件倉庫與 CI/CD。"}
 {"key":"7dd0cf06a162f7bb","lang":"zh-TW","text":"ZapFast：以 Rust 與 egui 打造的快速原生 WhatsApp 用戶端。"}
@@ -284,8 +295,10 @@
 {"key":"974036aa8626db5e","lang":"zh-TW","text":"給程式開發 agent 用的 Chrome DevTools。"}
 {"key":"978f96e79be0cd27","lang":"zh-TW","text":"專業的 Antigravity 帳號管理與切換工具，為 Antigravity 提供一鍵無縫帳號切換。以 Tauri v2 + React（Rust）打造。"}
 {"key":"98242acc131c8183","lang":"zh-TW","text":"可以在瀏覽器中悠游的夢幻海底世界：搖曳的海藻林、陽光光束、沉船與鬼蝠魟。全部以 WebGPU 用程式碼產生（沒有圖片、模型或音效檔），整個只有一個 97 KB 的 HTML 檔。"}
+{"key":"98519fc088e9e249","lang":"zh-TW","text":"廣義黎曼猜想的簡短 Lean 4 證明"}
 {"key":"9887689015ec2abf","lang":"zh-TW","text":"美觀、注重隱私、本機優先的個人理財追蹤工具，涵蓋投資、淨資產、支出與模擬。"}
 {"key":"98b033daef5f4338","lang":"zh-TW","text":"Macro 是給團隊的整合工作空間：電子郵件、聊天、文件、任務、agent、通話與 CRM，以 @ 互相連結並共享 AI 記憶。"}
+{"key":"991e3a7fe33c8bd7","lang":"zh-TW","text":"逐步使用 Rust 重寫你的 App，每個步驟都會與原版進行比對檢查。支援 TypeScript、JavaScript、Python、Go、Ruby、Java、C、PHP、C#、Kotlin、PowerShell 與 Swift。"}
 {"key":"99ed60689127fa64","lang":"zh-TW","text":"開源的 coding agent。"}
 {"key":"9afaf9fe375e4ed6","lang":"zh-TW","text":"🕵️‍♂️ 依使用者名稱從 6 千個網站蒐集個人資料檔案。"}
 {"key":"9bc0c42dc804dc38","lang":"zh-TW","text":"🕷️ 最棒的 Web Scraping 框架，從單一請求到大規模爬蟲通包！趕快加入：https://discord.gg/EMgGbDceNQ 並追蹤取得每日小技巧：https://x.com/Scrapling_dev"}
@@ -367,14 +380,17 @@
 {"key":"c53bd240b6114d0f","lang":"zh-TW","text":"只要在 dsh 裡安裝這個外掛程式，無需登入、註冊或填寫 API Key，就能使用包含 DeepSeek V4.1 Flash、Kimi K3 在內的前沿模型——完全免費且不限流量。All you do is install this plugin in dsh: no login, no sign-up, no API key — the frontier models are just there, DeepSeek V4.1 Flash and Kimi K3 among them. Completely free, with no usage cap."}
 {"key":"c6d69f75063c7426","lang":"zh-TW","text":"一個讓 agent 用來建構並驅動新世代使用者介面的行為庫。"}
 {"key":"c7cef7e97c54480f","lang":"zh-TW","text":"把整個 App 一塊一塊改寫成 Rust，每一步都對照原版錄下的行為驗證。支援以 TypeScript、Python、C、Go、Ruby 與 Java 撰寫的 CLI、HTTP 伺服器與函式庫。"}
+{"key":"c7ee7e356d013e56","lang":"zh-TW","text":"正版 dsh-purge DeepSeek Harness 破甲：預設提示詞面向國模，原小碼醬，完整開放版，無付費牆，技能庫與知識庫全含，免費公開。Jailbreak for every model — swap prompts per model. 求 Star 收藏 ⭐"}
 {"key":"c8be9ad7f81f45a8","lang":"zh-TW","text":"社群貢獻的指示、agent、skill 與設定，幫你充分發揮 GitHub Copilot。"}
 {"key":"c8e02ead124e309b","lang":"zh-TW","text":"Apache Polaris：可互通的 Apache Iceberg 開源目錄。"}
 {"key":"c92f94e19048a123","lang":"zh-TW","text":"輕小說文庫（Wenku8.com）的第三方公益 Android App，始於 2014 年的初版 Material Design 風格、非營利，是 Play Store 上安裝檔最小的輕小說閱讀器。由於網站 API 遭大量濫用，目前已改用作者自架的 Cloudflare Worker API 中繼節點，否則網站關閉 API 後就無法使用。"}
 {"key":"c95b88bf660265b2","lang":"zh-TW","text":"在 PC 上執行 Xbox Series X|S 組建的進度筆記 (TomBox + rage9)"}
 {"key":"caf29e670360d5e2","lang":"zh-TW","text":"從任何電腦或手機操控 Claude Code、Codex 等工具的最佳方式。"}
 {"key":"cb88b1471f148e7f","lang":"zh-TW","text":"專為臭蟲追獵與外部紅隊演練打造的 Claude Code 技能包 - 包含 85 項技能、16 個斜線指令、橫跨 24 種核心弱點類別精選出的 681 種已揭露報告模式，以及企業身分與基礎設施攻擊矩陣。"}
+{"key":"cb91332cd838fe71","lang":"zh-TW","text":"Email 與 Workspace，專為專業人士與團隊打造的開源方案"}
 {"key":"cbaeb8fa88160a71","lang":"zh-TW","text":"為 LLM 打造的 Python 3D 建模。"}
 {"key":"cbf1ccdfb3bcda40","lang":"zh-TW","text":"一個提供設計智慧的 AI 技能，用於跨多個平台打造專業的 UI/UX。"}
+{"key":"cc4fa445a1f8e4ca","lang":"zh-TW","text":"透過 warm BBR TCP multiplexing + 1-RTT Ground-TLS + zlib（零相依性）加速高延遲的 GEO 機上 Wi-Fi"}
 {"key":"cc59e0d6326e3670","lang":"zh-TW","text":"🤯 LobeHub - 團隊中的超級代理。將超級代理加入你團隊現有的聊天中。它們能自主處理工作，且每週不斷進化。"}
 {"key":"ce7e4eea257ebe33","lang":"zh-TW","text":"開源 GPS 追蹤平台，可自架或使用代管服務，支援 200 多種裝置協定。"}
 {"key":"cf360f0e97fcead4","lang":"zh-TW","text":"適用於 Mac 的快速且強大的影片剪輯工具"}
@@ -391,13 +407,16 @@
 {"key":"d22b21fab5b46e89","lang":"zh-TW","text":"開源的 CapCut 替代方案。"}
 {"key":"d2cd66dc5c0a3b4e","lang":"zh-TW","text":"Telegram X 的主要 repository：官方推出的 Android 版 Telegram 替代用戶端。"}
 {"key":"d30e1eee1b558866","lang":"zh-TW","text":"真正的 Linux 核心，已編譯為 WebAssembly。能在不到一秒的時間內開機並進入 shell。"}
+{"key":"d3323ed04a06e065","lang":"zh-TW","text":"在 Windows 10/11 工作列上顯示無線滑鼠、耳機、鍵盤與手把的電池電量。輕量級的系統匣應用程式，不需安裝原廠軟體。支援 Logitech、Razer、SteelSeries、Corsair、HyperX、Glorious、PS4/PS5 DualSense、Xbox 與藍牙裝置。"}
 {"key":"d3bea48abd243765","lang":"zh-TW","text":"Agent skill 集。"}
 {"key":"d472acc9f183d625","lang":"zh-TW","text":"Apex Compute 推出的 Apex Neural Rendering（ANR）。"}
 {"key":"d514651ff71def03","lang":"zh-TW","text":"244 種像素藝術特效，每一種都是一小段程式碼，另附可自製特效的 Claude Code skill。"}
 {"key":"d55dc3b712bbafa0","lang":"zh-TW","text":"使用 100% 純 x86-64 NASM 組語實作的 Qwen3-0.6B 推論（12 KB）、裸機可開機作業系統（22 KB），以及具備即時 Braille TUI 的從零開始 Mini-GPT 訓練器（32 KB）。零 C 語言、零 libc、零相依性。"}
+{"key":"d5d522370f7a4e56","lang":"zh-TW","text":"用於製作完全由程式碼建構的旁白電影之 Agent 技能。"}
 {"key":"d5f5230f566dcd93","lang":"zh-TW","text":"社群維護的華為 Ascend 硬體 vLLM 外掛。"}
 {"key":"d6504b7ebf4363a4","lang":"zh-TW","text":"Claude Code 的學術研究 skill：研究 → 撰寫 → 審閱 → 修訂 → 定稿。"}
 {"key":"d6a5f4060f3aa306","lang":"zh-TW","text":"Termux：Android 上的終端機模擬器，可透過各種套件擴充。"}
+{"key":"d70be9d6740f916a","lang":"zh-TW","text":"ARTEX 全球版 — 一個 LLM 多代理自主滲透測試框架。預設為英文，可切換為韓文/中文/西班牙文/日文。僅限授權、防禦與偵測使用。（上游：Autumn-27/ARTEX，AGPL-3.0）"}
 {"key":"d73e0693876d250b","lang":"zh-TW","text":"使用 Go 開發具備原生 UI 或網頁前端的桌面應用程式"}
 {"key":"d79cd209e997a832","lang":"zh-TW","text":"原生 Windows 影片動作捕捉，使用 ExMR、FlowHMR 與 GVHMR，提供接觸修正、人形骨架重定向與 FBX/VMD 匯出。"}
 {"key":"d7bcce213589e486","lang":"zh-TW","text":"Leonida 是 Grand Theft Auto 6 Xbox 版的原生 PC 重新編譯版。"}
@@ -452,6 +471,7 @@
 {"key":"f21c16e42ef47d3a","lang":"zh-TW","text":"適用於 Windows 的免費開源 Steam 成就管理工具，可用於管理遊戲成就並編輯 Steam 遊戲統計數據。"}
 {"key":"f24f80da9afb8484","lang":"zh-TW","text":"AutoClip｜開源的 OpusClip 替代方案 — 本機優先的 AI 剪輯與 MCP 服務器，零訂閱費用。一個連結，一鍵出片。開源 AI 影片剪輯桌面工具，將Podcast、訪談、課程等長影片自動剪成短影片，產生字幕、封面與發布文案，適配抖音、小紅書、TikTok、Reels 與 YouTube Shorts。"}
 {"key":"f288116123d59cd6","lang":"zh-TW","text":"開源的 Google Maps 商家資訊爬蟲工具。可將電話號碼、網站、評分與評論匯出為 CSV 或 JSONL。透過 CLI、網頁介面或 REST API 在本地執行，或使用內建的 MCP server 連線你的 AI agent。"}
+{"key":"f2aa02a68dae1dbe","lang":"zh-TW","text":"開源的 ServerOS 控制台：集中管理你擁有的 Linux 伺服器。"}
 {"key":"f3a6297dd2b04a6c","lang":"zh-TW","text":"Beta：真正免費、開源、本機優先的跨平台影片編輯器，可透過 JSON-RPC API 與 MCP 以程式控制。"}
 {"key":"f41108045516f609","lang":"zh-TW","text":"開源的生成式 UI 框架：agent 串流傳送版面資料，應用程式以 React、Angular、Lit、Flutter、SwiftUI 與 Jetpack Compose 的原生元件呈現。"}
 {"key":"f4b7b1ba9d1038d9","lang":"zh-TW","text":"Agent skill: 將四個像素藝術視角轉為可旋轉的偽 3D 精靈圖。適用於 Claude Code、Codex、Cursor、OpenCode、Gemini CLI、Pi。"}
