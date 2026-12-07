@@ -854,7 +854,14 @@ function drawChart(box, full, kind, subEl, rangeKey) {
         el('path', { d: path(pick(a, b)), class: 'ln-' + seg(a) }, svg);
         a = b;
       }
-      for (let i = firstS; i < n; i += stride) if (items[i].s === 's') el('circle', { cx: sx(i), cy: sy(items[i].c), r: 4, class: 'pt-s' }, svg);
+      // 點距小於 18px 時省略中間圓點，只留孤立點與最新點
+      const measuredCount = n - firstS;
+      const dense = measuredCount > 1 && pw / measuredCount < 18;
+      for (let i = firstS; i < n; i += stride) {
+        if (items[i].s !== 's') continue;
+        const isolated = (i === firstS || items[i - 1].s !== 's') && (i === n - 1 || items[i + 1].s !== 's');
+        if (!dense || isolated || i === n - 1) el('circle', { cx: sx(i), cy: sy(items[i].c), r: 4, class: 'pt-s' }, svg);
+      }
     }
   } else {
     const bw = Math.max(1, pw / n - (pw / n > 4 ? 2 : 0));
@@ -896,6 +903,7 @@ function drawChart(box, full, kind, subEl, rangeKey) {
   const hide = () => { hover.style.display = 'none'; tip.hidden = true; cur = -1; };
   const idxAt = px => kind === 'bar' ? Math.floor((px - m.l) / pw * n) : Math.round((px - m.l) / pw * (n - 1));
   box.onpointermove = e => { const r = box.getBoundingClientRect(); show(idxAt(e.clientX - r.left)); };
+  box.onpointerdown = e => { const r = box.getBoundingClientRect(); show(idxAt(e.clientX - r.left)); };
   box.onpointerleave = hide;
   box.onblur = hide;
   box.onkeydown = e => {
@@ -1075,6 +1083,15 @@ window.addEventListener('hashchange', e => {
 window.addEventListener('pagehide', () => { entry().scrollY = window.scrollY; saveStore(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { entry().scrollY = window.scrollY; saveStore(); } });
 
+function scrollToListTop() {
+  const f = $('#filters');
+  if (!f) return;
+  f.style.position = 'static';
+  const y = f.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabs-h')) || 0);
+  f.style.position = '';
+  if (window.scrollY > y) window.scrollTo(0, y);
+}
+
 document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -1087,11 +1104,13 @@ document.addEventListener('click', e => {
     if (b.dataset.topic) r.topic = b.dataset.topic;
     if (r.name === 'tracked') entry().trackedShown = PAGE_SIZE;
     if (r.name === 'new') entry().newShown = PAGE_SIZE;
+    scrollToListTop();
     history.replaceState(history.state, '', routeHash(r));
     const sel = b.dataset.lang ? `[data-lang="${CSS.escape(r.lang)}"]` : b.dataset.period ? `[data-period="${r.period}"]` : b.dataset.topic ? `[data-topic="${CSS.escape(r.topic)}"]` : `[data-sort="${r.sort}"]`;
     render('update').then(() => $('#filters ' + sel)?.focus({ preventScroll: true }));
   } else if (b.dataset.rkind) {
     const kind = b.dataset.rkind;
+    scrollToListTop();
     history.replaceState(history.state, '', '#/reports' + (kind === 'all' ? '' : '?kind=' + kind));
     render('update').then(() => $(`[data-rkind="${kind}"]`)?.focus({ preventScroll: true }));
   } else if (b.id === 'moreBtn') {
@@ -1136,7 +1155,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('click', e => {
-  if (!e.target.closest('.ai')) document.querySelectorAll('.ai[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
+  if (!e.target.closest('.ai, .pop')) document.querySelectorAll('.ai[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
 }, true);
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.querySelectorAll('.ai[aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false'));
@@ -1167,6 +1186,7 @@ const MAX_RESULTS = 8;
 const q = $('#q'), panel = $('#qPanel'), listEl = $('#qList'), foot = $('#qFoot');
 const idx = { basic: { state: 'idle', rows: null }, full: { state: 'idle', map: null } };
 let results = [], active = -1;
+let dismissed = false;
 
 function loadBasic() {
   if (idx.basic.state === 'loading' || idx.basic.state === 'ready') return;
@@ -1174,8 +1194,9 @@ function loadBasic() {
   getData('search-index').then(rows => {
     idx.basic.rows = rows.map(([full, lang, stars]) => ({ full, lang, stars, key: full.toLowerCase(), nameKey: (full.split('/')[1] || '').toLowerCase() }));
     idx.basic.state = 'ready';
-    if (q.value.trim()) updateSearch();
-  }, () => { idx.basic.state = 'error'; if (q.value.trim()) updateSearch(); });
+  }, () => { idx.basic.state = 'error'; }).then(() => {
+    if (document.activeElement === q && !dismissed && q.value.trim()) updateSearch();
+  });
 }
 function loadFull() {
   if (idx.full.state !== 'idle') return;
@@ -1188,20 +1209,22 @@ function loadFull() {
       return [full, { tr: tr ? all[0] : null, texts: all, topics: (topics || []).map(x => x.toLowerCase()) }];
     }));
     idx.full.state = 'ready';
-    if (q.value.trim()) updateSearch();
+    if (document.activeElement === q && !dismissed && q.value.trim()) updateSearch();
   }, () => { idx.full.state = 'idle'; }); // 失敗時只用名稱搜尋，下次輸入再試
 }
+const findTerm = (text, term) => new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu').exec(text);
 function markText(text, term) {
-  const i = text.toLowerCase().indexOf(term);
-  if (i < 0) return esc(text);
-  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + term.length)) + '</mark>' + esc(text.slice(i + term.length));
+  const m = findTerm(text, term);
+  if (!m) return esc(text);
+  return esc(text.slice(0, m.index)) + '<mark>' + esc(m[0]) + '</mark>' + esc(text.slice(m.index + m[0].length));
 }
 function highlight(full, term) {
-  const i = full.toLowerCase().indexOf(term);
-  if (i < 0 || !term) return nameHtml(full);
+  const m = term ? findTerm(full, term) : null;
+  if (!m) return nameHtml(full);
+  const i = m.index, len = m[0].length;
   const [o] = splitName(full);
   const seg = (s, a) => {
-    const lo = Math.max(i, a), hi = Math.min(i + term.length, a + s.length);
+    const lo = Math.max(i, a), hi = Math.min(i + len, a + s.length);
     if (lo >= hi) return esc(s);
     return esc(s.slice(0, lo - a)) + '<mark>' + esc(s.slice(lo - a, hi - a)) + '</mark>' + esc(s.slice(hi - a));
   };
@@ -1209,8 +1232,7 @@ function highlight(full, term) {
   return `<span class="own">${seg(ownPart, 0)}</span>${seg(full.slice(ownPart.length), ownPart.length)}`;
 }
 function snippet(desc, term) {
-  const i = desc.toLowerCase().indexOf(term);
-  const start = Math.max(0, i - 24);
+  const start = Math.max(0, (findTerm(desc, term)?.index ?? 0) - 24);
   return (start > 0 ? '…' : '') + markText(desc.slice(start, start + 90), term);
 }
 function openPanel() { panel.hidden = false; q.setAttribute('aria-expanded', 'true'); }
@@ -1266,13 +1288,13 @@ function syncActive() {
 function closeSearch() { panel.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); active = -1; }
 function openRepo(full) { closeSearch(); q.value = ''; q.blur(); location.hash = repoHref(full); }
 
-q.addEventListener('focus', () => { loadBasic(); if (q.value.trim()) updateSearch(); });
-q.addEventListener('input', updateSearch);
+q.addEventListener('focus', () => { dismissed = false; loadBasic(); if (q.value.trim()) updateSearch(); });
+q.addEventListener('input', () => { dismissed = false; updateSearch(); });
 q.addEventListener('keydown', e => {
   if (e.key === 'ArrowDown' && results.length) { active = (active + 1) % results.length; syncActive(); e.preventDefault(); }
   else if (e.key === 'ArrowUp' && results.length) { active = (active - 1 + results.length) % results.length; syncActive(); e.preventDefault(); }
   else if (e.key === 'Enter' && active >= 0) { openRepo(results[active].r.full); e.preventDefault(); }
-  else if (e.key === 'Escape') { if (!panel.hidden) closeSearch(); else { q.value = ''; q.blur(); } }
+  else if (e.key === 'Escape') { dismissed = true; if (!panel.hidden) closeSearch(); else { q.value = ''; q.blur(); } }
 });
 panel.addEventListener('mousedown', e => {
   const li = e.target.closest('.dd-item');
@@ -1284,6 +1306,7 @@ panel.addEventListener('click', e => {
 });
 listEl.addEventListener('mousemove', e => { const li = e.target.closest('.dd-item'); if (li) { active = [...listEl.children].indexOf(li); syncActive(); } });
 document.addEventListener('mousedown', e => { if (!e.target.closest('.search')) closeSearch(); });
+$('.search').addEventListener('focusout', e => { if (!e.currentTarget.contains(e.relatedTarget)) closeSearch(); });
 document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); q.focus(); }
 });

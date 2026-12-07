@@ -544,6 +544,67 @@ def test_search_without_results(page: Page, base_url: str) -> None:
     page.goto(base_url)
     page.locator("#q").fill("zzz-none")
     expect(page.locator("#qPanel")).to_contain_text("找不到符合「zzz-none」的 repo")
+    # Tab 離開搜尋框時關閉下拉選單
+    page.locator("#q").press("Tab")
+    expect(page.locator("#qPanel")).to_be_hidden()
+
+
+def test_ai_popup_allows_selecting_and_card_foot_whitespace_opens_repo(
+    page: Page, base_url: str
+) -> None:
+    page.goto(base_url)
+    steady = _card(page, "o/steady")
+    ai = steady.locator("button.ai")
+    box = ai.bounding_box()
+    assert box and box["height"] >= 24
+    ai.click()
+    pop = steady.locator(".pop")
+    expect(pop).to_be_visible()
+    # 點擊浮層內部不會關閉浮層
+    pop.click()
+    expect(pop).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(pop).to_be_hidden()
+    # 點擊 .c-foot 按鈕右側空白處仍能開啟 repo 詳細頁
+    foot = steady.locator(".c-foot").bounding_box()
+    assert foot
+    page.mouse.click(foot["x"] + foot["width"] - 8, foot["y"] + foot["height"] / 2)
+    expect(page).to_have_url(f"{base_url}#/repo/o/steady")
+
+
+def test_filter_scrolls_back_to_list_top(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    _scroll_to_list_end(page)
+    page.wait_for_function("window.scrollY > 400")
+    before = page.evaluate("window.scrollY")
+    page.locator('#filters [data-sort="total"]').click()
+    expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
+    after = page.evaluate("window.scrollY")
+    assert after < before - 100
+    first_box = page.locator("#view .card, #view .trow").first.bounding_box()
+    assert first_box and 0 < first_box["y"] < 600
+
+
+def test_dense_cumulative_chart_omits_overlapping_dots(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    """實測點密集時只保留最新點圓點，避免重疊成粗線。"""
+
+    def many_days(body: Any) -> Any:
+        from datetime import date, timedelta
+
+        start = date(2026, 9, 1)
+        pts = [[(start + timedelta(days=i)).isoformat(), 100 + i * 5, "s"] for i in range(80)]
+        daily = [[(start + timedelta(days=i)).isoformat(), 5, "s"] for i in range(1, 80)]
+        return body | {"points": pts, "daily": daily}
+
+    patch_json("repos/o/steady", many_days)
+    page.set_viewport_size({"width": 1200, "height": 800})
+    page.goto(f"{base_url}#/repo/o/steady")
+    expect(page.locator("#chartCum svg")).to_have_count(1)
+    assert page.locator("#chartCum svg circle.pt-s").count() == 1
 
 
 def test_tabs_and_kpis_share_the_same_order(page: Page, base_url: str) -> None:
