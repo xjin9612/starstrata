@@ -450,7 +450,7 @@ def test_cards_show_translation_note_and_spark(page: Page, base_url: str) -> Non
     steady = _card(page, "o/steady")
     expect(steady.locator(".desc")).to_have_text("穩定成長")
     expect(steady.locator(".desc")).to_have_attribute("lang", "zh-TW")
-    expect(steady.locator("button.ai")).to_have_text("原文")
+    expect(steady.locator("button.ai")).to_have_text("AI 翻譯・原文")
     expect(steady.locator(".note-ic")).to_have_count(1)
     expect(steady.locator("svg.spark")).to_have_count(1)
     expect(steady.get_by_text("近 7 日共新增 35 star")).to_have_count(1)
@@ -608,7 +608,7 @@ def test_dense_cumulative_chart_omits_overlapping_dots(
 
 
 def test_tabs_and_kpis_share_the_same_order(page: Page, base_url: str) -> None:
-    page.goto(f"{base_url}#/tracked")
+    page.goto(f"{base_url}#/trending")
     tabs = page.locator("#tabs a.tab")
     expect(tabs).to_have_count(6)
     assert [a.get_attribute("href") for a in tabs.all()] == [
@@ -619,15 +619,19 @@ def test_tabs_and_kpis_share_the_same_order(page: Page, base_url: str) -> None:
         "#/tracked",
         "#/reports",
     ]
-    expect(page.locator('#tabs a[href="#/tracked"]')).to_have_attribute("aria-current", "page")
+    expect(page.locator('#tabs a[href="#/trending"]')).to_have_attribute("aria-current", "page")
     expect(page.locator(".kpi dt")).to_have_text(
-        ["資料日期", "今日爆紅", "今日新上榜", "追蹤中 repo"]
+        ["今日爆紅", "今日新上榜", "今日最高日增", "追蹤中 repo"]
     )
     assert [a.get_attribute("href") for a in page.locator(".kpi-link").all()] == [
         "#/alerts",
         "#/new",
+        "#/daily",
         "#/tracked",
     ]
+    # KPI 僅出現在 Trending 總覽，不佔用子頁頂部
+    page.locator('#tabs a[href="#/tracked"]').click()
+    expect(page.locator("#kpis")).to_have_count(0)
 
 
 def test_loading_kpis_use_the_same_order(page: Page, base_url: str) -> None:
@@ -635,7 +639,7 @@ def test_loading_kpis_use_the_same_order(page: Page, base_url: str) -> None:
     page.route("**/data/meta.json", lambda route: held.append(route))
     page.goto(base_url)
     expect(page.locator(".kpi dt")).to_have_text(
-        ["資料日期", "今日爆紅", "今日新上榜", "追蹤中 repo"]
+        ["今日爆紅", "今日新上榜", "今日最高日增", "追蹤中 repo"]
     )
     expect(page.locator(".kpi .sk")).to_have_count(4)
     page.unroute("**/data/meta.json")
@@ -1240,7 +1244,7 @@ def test_report_toc_and_reader_align_left(page: Page, base_url: str, width: int)
     page.set_viewport_size({"width": width, "height": 900})
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     expect(page.locator(".rp-toc")).to_be_visible()
-    left = _box(page, ".kpis")["x"]
+    left = _box(page, "#subnav")["x"]
     toc, reader = _box(page, ".rp-toc"), _box(page, ".rp-page")
     assert _box(page, ".btn.back")["x"] == pytest.approx(left, abs=1)
     assert toc["x"] == pytest.approx(left, abs=1)
@@ -1248,8 +1252,8 @@ def test_report_toc_and_reader_align_left(page: Page, base_url: str, width: int)
     assert toc["y"] == pytest.approx(_box(page, ".rp-titlecard")["y"], abs=1)
     assert reader["x"] == pytest.approx(left + 240 + 16, abs=1)
     # 閱讀欄和 repo 詳細頁一樣延伸到內容區右緣
-    kpis = _box(page, ".kpis")
-    assert reader["x"] + reader["width"] == pytest.approx(kpis["x"] + kpis["width"], abs=1)
+    nav = _box(page, "#subnav")
+    assert reader["x"] + reader["width"] == pytest.approx(nav["x"] + nav["width"], abs=1)
 
 
 def _color(page: Page, var: str) -> str:
@@ -1382,14 +1386,15 @@ def test_report_toc_is_hidden_on_narrow_screens(page: Page, base_url: str) -> No
     page.set_viewport_size({"width": 1080, "height": 900})
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     expect(page.locator(".report")).to_be_visible()
-    assert _box(page, ".rp-page")["width"] == pytest.approx(_box(page, ".kpis")["width"], abs=1)
+    assert _box(page, ".rp-page")["width"] == pytest.approx(_box(page, "#subnav")["width"], abs=1)
     expect(page.locator(".rp-toc")).to_be_hidden()
-    # 窄螢幕改用標題卡裡收合的目錄，只列段落
+    # 窄螢幕改用標題卡裡收合的目錄，點選段落後自動收合
     toc = page.locator(".rp-toc-m")
     toc.locator("summary").click()
     items = toc.locator("[data-toc]")
     expect(items).to_have_text(["摘要", "Star 成長最多", "重點專案解讀", "新上榜", "爆紅警示"])
     items.nth(3).click()
+    expect(toc).not_to_have_attribute("open", "")
     expect(page.locator('.rp-sec[data-sec="new"]')).to_be_focused()
 
 
@@ -1570,3 +1575,44 @@ def test_seen_store_that_is_not_a_json_object_is_reset(
     seen = page.evaluate("JSON.parse(localStorage.getItem('starstrata-seen'))")
     assert isinstance(seen, dict)
     assert {"o/steady", "hot/rocket", "late/single", "o/typed"} <= set(seen)
+
+
+def test_search_clear_button_and_multiword_and_matching(page: Page, base_url: str) -> None:
+    page.goto(base_url)
+    q = page.locator("#q")
+    clear = page.locator("#qClear")
+    expect(clear).to_be_hidden()
+    q.fill("hot rocket")
+    expect(clear).to_be_visible()
+    items = page.locator("#qList .dd-item")
+    expect(items).to_have_count(1)
+    expect(items.first.locator("a.dd-link")).to_have_attribute("href", "#/repo/hot/rocket")
+    clear.click()
+    expect(q).to_have_value("")
+    expect(q).to_be_focused()
+    expect(clear).to_be_hidden()
+    expect(page.locator("#qPanel")).to_be_hidden()
+
+
+def test_new_and_daily_support_language_filter_and_clear_all(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/daily")
+    _loaded(page)
+    page.locator('#filters [data-lang="python"]').click()
+    expect(page).to_have_url(f"{base_url}#/daily?lang=python")
+    clear = page.locator("#filters [data-clear-filters]")
+    expect(clear).to_be_visible()
+    clear.click()
+    expect(page).to_have_url(f"{base_url}#/daily")
+    expect(clear).to_have_count(0)
+
+
+def test_report_page_has_sticky_mini_bar_on_scroll(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    _loaded(page)
+    mini = page.locator("#view .d-mini")
+    expect(mini).to_be_hidden()
+    page.evaluate("window.scrollTo(0, 500)")
+    expect(mini).to_be_visible()
+    expect(page.locator("#subnav")).not_to_be_in_viewport()
+    assert _box(page, "#view .d-mini")["y"] == pytest.approx(0, abs=1)

@@ -135,12 +135,19 @@ def test_detect_repo_without_origin_remote(tmp_path: Path) -> None:
 
 def test_version_assets_follow_file_content(tmp_path: Path) -> None:
     page = (
+        '<link rel="stylesheet" href="shared/base.css">\n'
         '<link rel="stylesheet" href="style.css">\n<link rel="icon" href="icon.svg">\n'
+        '<script src="shared/shell.js"></script>\n'
         '<script src="app.js"></script>\n<script src="gone.js"></script>'
     )
+    (tmp_path / "shared").mkdir()
+    (tmp_path / "shared" / "base.css").write_text("base", encoding="utf-8")
+    (tmp_path / "shared" / "shell.js").write_text("shell", encoding="utf-8")
     (tmp_path / "style.css").write_text("a", encoding="utf-8")
     (tmp_path / "app.js").write_text("b", encoding="utf-8")
     first = version_assets(page, tmp_path)
+    assert '<link rel="stylesheet" href="shared/base.css?v=' in first
+    assert '<script src="shared/shell.js?v=' in first
     assert '<link rel="stylesheet" href="style.css?v=' in first
     assert '<script src="app.js?v=' in first
     # 不是 css、js，或檔案不存在的維持原樣

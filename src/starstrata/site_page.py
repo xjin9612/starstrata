@@ -39,8 +39,10 @@ DESCRIPTIONS = {
     ),
 }
 
-# index.html 引用的同目錄 css、js
-_ASSET = re.compile(r'(?P<attr>src|href)="(?P<name>[A-Za-z0-9_.-]+\.(?:css|js))"')
+# index.html 引用的本地 css、js（含 shared/ 等子目錄，不含上層路徑）
+_ASSET = re.compile(
+    r'(?P<attr>src|href)="(?P<name>(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:css|js))"'
+)
 _REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 _REMOTE = re.compile(r"github\.com[:/]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$")
 
@@ -130,6 +132,8 @@ def version_assets(text: str, root: Path) -> str:
     """
 
     def repl(m: re.Match[str]) -> str:
+        if ".." in m["name"].split("/"):
+            return m[0]
         path = root / m["name"]
         if not path.is_file():
             return m[0]

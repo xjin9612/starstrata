@@ -131,6 +131,7 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
         "generated_at": "2026-11-23T01:00:00+00:00",
         "trending_prev_date": "2026-11-01",
         "reports_new": 0,
+        "top_gainer": {"full_name": "o/a", "delta": 30},
     }
     new = _read(out / "data" / "new.json")["items"]
     assert [(r["rank"], r["full_name"], r["period_stars"], r["is_new"]) for r in new] == [

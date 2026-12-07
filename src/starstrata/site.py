@@ -550,6 +550,9 @@ def build_site(
         if latest
         else 0
     )
+    meta["top_gainer"] = (
+        {"full_name": daily[0]["full_name"], "delta": daily[0]["period_stars"]} if daily else None
+    )
     _write(data / "meta.json", meta)
     _write(data / "trending.json", trending)
     _write(data / "new.json", {"items": new})

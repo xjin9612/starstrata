@@ -40,7 +40,11 @@ def test_languages_have_same_keys_and_variables(dicts: dict[str, dict[str, str]]
 
 @pytest.fixture(scope="module")
 def app() -> str:
-    return (WEB / "app.js").read_text(encoding="utf-8")
+    return (
+        (WEB / "app.js").read_text(encoding="utf-8")
+        + "\n"
+        + (WEB / "shared" / "shell.js").read_text(encoding="utf-8")
+    )
 
 
 def _js_array(app: str, name: str) -> list[str]:

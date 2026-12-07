@@ -393,6 +393,7 @@ JSON 檔：
 | `collected_at` | 最新資料日期 `run.json` 的 `finished_at`，代表資料收集完成的時間；找不到 `run.json` 時為 `null` |
 | `run` | 最新資料日期 `run.json` 的 `merged`：`{ trending_missing, search_ok, repos_missing }`，`repos_missing` 是個數；`run.json` 沒有 `merged` 或找不到時為 `null` |
 | `reports_new` | 期間結束日距最新資料日期 7 天內的報告份數 |
+| `top_gainer` | 今日日增最多的 repo：`{ full_name, delta }`；首日或無日增資料時為 `null` |
 | `generated_at` | 建置網站的時間。收集失敗時匯入與建置仍會成功，所以不用它判斷資料新鮮度 |
 
 `Item` 的欄位：`rank`、`full_name`、`language`、`period_stars`（期間新增，沒有資料時為 `null`）、`stargazers`、`description`、`description_tr`、`tr_native`、`created_at`、`is_new`、`is_hot`、`spark`、`has_note`、`topics`（只含 `topics.featured` 裡的 topic）。
@@ -401,7 +402,7 @@ JSON 檔：
 - `trending.json` 的 `Item` 另有 `prev_rank`：`trending_prev_date` 當天同期間、同語言的名次，那天沒上榜為 `null`。依 `node_id` 比對，查不到 `node_id` 的列改用不分大小寫的 `full_name`。`trending_prev_date` 為 `null` 時不輸出這個欄位。
 - `description_tr` 是 `translation.target` 的譯文，沒有設定翻譯或還沒翻到時為 `null`。`tr_native` 為 `true` 表示原文就是目標語言，前端不標示「AI 翻譯」。
 - 前端只在 `translation_lang` 不是 `null`、`tr_native` 為 `false` 且有譯文時顯示譯文，譯文加上 `lang` 屬性；其他情況顯示原文。原文不標語言。
-  - 卡片的「原文」按鈕打開原文浮層，按鈕的 `title` 寫出「由 AI 翻譯成」目標語言。
+  - 卡片的「AI 翻譯・原文」按鈕打開原文浮層，按鈕的 `title` 寫出「由 AI 翻譯成」目標語言。
   - repo 詳細頁顯示譯文，原文放在下方預設收合的「AI 翻譯・顯示原文」裡（內嵌底），摘要的 `title` 寫出「由 AI 翻譯成」目標語言。
 - `is_new` 表示 `first_seen` 為最新資料日期，首日一律為 `false`；`is_hot` 表示最新資料日期有警示。
 - Trending 頁面查不到的 repo 仍列出，`language` 與 `stargazers` 為 `null`。
@@ -419,7 +420,9 @@ JSON 檔：
 | 檔案 | 內容 |
 |---|---|
 | `index.html` | 頁面骨架；`site_page` 填入的位置見上方 |
-| `style.css` | 樣式，設計 token 在開頭的 `:root` |
+| `shared/base.css` | 三站共用的設計 token 基底、頁首、搜尋、導覽、數字組卡、卡片、頁尾與響應式規則 |
+| `shared/shell.js` | 三站共用的外殼工具（`StrataUI`：快取、主題、搜尋、高亮、捲動、剪貼簿與語言色票） |
+| `style.css` | 本站主色覆寫與專屬樣式 |
 | `i18n.js` | 介面文字，`{ "zh-TW": {...}, en: {...} }` |
 | `calc.js` | 不碰 DOM 的計算：每日序列、近 N 日合計、爆紅倍數 |
 | `app.js` | 路由、頁面、圖表與搜尋 |
@@ -429,7 +432,7 @@ JSON 檔：
 | 網址 | 頁面 |
 |---|---|
 | `#/trending?lang=<key>&period=<period>&sort=stars&topic=<topic>` | Trending，篩選與排序寫在網址，預設值不寫 |
-| `#/new?topic=<topic>`、`#/daily`、`#/alerts` | 新上榜、日增排行、爆紅警示。數字列的「今日新上榜」「今日爆紅」也連到 `#/new`、`#/alerts`，首日不連結 |
+| `#/new?lang=<key>&topic=<topic>`、`#/daily?lang=<key>&topic=<topic>`、`#/alerts` | 新上榜、日增排行、爆紅警示。Trending 總覽的數字組卡連到 `#/alerts`、`#/new`、`#/daily`、`#/tracked` |
 | `#/tracked?lang=<key>&sort=total\|recent&topic=<topic>` | 追蹤中的 repo，排序預設依今日新增，預設值不寫 |
 | `#/reports?kind=weekly\|monthly` | 報告列表 |
 | `#/reports/<kind>/<period>` | 報告閱讀 |
@@ -437,9 +440,9 @@ JSON 檔：
 
 規則：
 
-- 數字列與 repo 詳細頁的 4 格數字是數字組卡：一張卡用 1 px 的分隔線分格，720 px 以下排成 2 × 2。
-- 分頁放在一張卡裡，目前頁用 `accent-soft` 底。720 px 以下排成 3 欄 × 2 列，不橫向捲動。
-- 分頁列依序是 Trending、爆紅警示、新上榜、日增排行、追蹤中、報告：先放今天的變化，再放全部 repo，最後是報告。數字列依序是資料日期、今日爆紅、今日新上榜、追蹤中 repo，與分頁同序；後三格連到對應的分頁，首日只有「追蹤中 repo」是連結。
+- 數字列（僅顯示於 Trending 總覽）與 repo 詳細頁的 4 格數字是數字組卡：一張卡用 1 px 的分隔線分格，整格可點擊，720 px 以下排成 2 × 2。
+- 分頁放在一張卡裡，目前頁用 `accent-soft` 底。720 px 以下排成 3 欄 × 2 列且不吸頂，不橫向捲動。
+- 分頁列依序是 Trending、爆紅警示、新上榜、日增排行、追蹤中、報告：先放今天的變化，再放全部 repo，最後是報告。數字列依序是今日爆紅、今日新上榜、今日最高日增、追蹤中 repo，與分頁同序；四格皆連到對應的分頁，首日只有「追蹤中 repo」是連結。
 - 介面文字只寫在 `i18n.js`，程式用 `t(key, vars)` 取用。兩種語言的 key 與變數必須相同，新增文字時兩種語言一起補。`tests/test_i18n.py` 檢查 key 一致、`app.js` 用到的 key 都存在；以「字面前綴 + 變數」組成的 key，要在測試的 `_dynamic_keys` 列出變數的所有值。e2e 測試檢查英文介面沒有中文。
 - 介面語言取自 `site_page` 寫入的 `<html lang>`。千分位一律用 `en-US`；圖表刻度縮寫用 k、M；日期寫 `YYYY-MM-DD`，時間依 `meta.timezone` 換算。
 - 插入 HTML 的資料一律先經過 `esc()` 跳脫，作者短評也一樣。報告的 `html` 已由 `report_html` 跳脫，直接插入。
