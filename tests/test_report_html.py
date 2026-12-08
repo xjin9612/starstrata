@@ -100,7 +100,7 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
         ("4", "new"),
         ("5", "alerts"),
     ]
-    assert re.findall(r"<h3>(.*?)</h3>", html) == [
+    assert re.findall(r"<h2>(.*?)</h2>", html) == [
         "摘要",
         "Star 成長最多",
         "重點專案解讀",
@@ -108,8 +108,8 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
         "爆紅警示",
     ]
     # 段落說明取自 messages；摘要沒有說明
-    assert f"<h3>新上榜</h3><p>{ZH_TW.sec_new}</p>" in html
-    assert "<h3>摘要</h3></div>" in html
+    assert f"<h2>新上榜</h2><p>{ZH_TW.sec_new}</p>" in html
+    assert "<h2>摘要</h2></div>" in html
     assert top_repos(md) == ["o/a", "o/b"]
     assert '<a href="#/repo/o/a"><span class="own">o/</span>a</a>' in html
     assert '<th scope="col" class="num">#</th>' in html
@@ -119,7 +119,7 @@ def test_structure_title_and_top_repos(db_path: Path) -> None:
 def test_english_report_structure_and_top_repos(db_path: Path) -> None:
     md = _render(db_path, NEXT_WEEK, messages=EN)
     assert title(md) == "starstrata weekly report 2026-W47 (2026-11-16 to 2026-11-22)"
-    assert re.findall(r"<h3>(.*?)</h3>", to_html(md)) == [
+    assert re.findall(r"<h2>(.*?)</h2>", to_html(md)) == [
         "Summary",
         "Most stars gained",
         "Highlights",
@@ -216,7 +216,7 @@ def test_escaped_asterisks_stay_literal() -> None:
 def test_each_pick_is_one_section_with_its_list(db_path: Path) -> None:
     html = to_html(_render(db_path, NEXT_WEEK))
     picks = re.findall(
-        r'<section class="rp-pick" id="rp-p(\d)"><h4>(.*?)</h4><dl class="rp-qa">(.*?)</dl>'
+        r'<section class="rp-pick" id="rp-p(\d)"><h3>(.*?)</h3><dl class="rp-qa">(.*?)</dl>'
         "</section>",
         html,
     )
@@ -234,9 +234,9 @@ def test_each_pick_is_one_section_with_its_list(db_path: Path) -> None:
 
 def test_pick_without_list_is_still_a_section() -> None:
     assert to_html("### 1. x\n\n## next") == (
-        '<div class="rp-picks">\n<section class="rp-pick" id="rp-p1"><h4><span>'
-        '<span class="rp-num">1.</span> x</span></h4></section>\n</div>\n'
-        '<section class="rp-sec" id="rp-s1"><div class="block-head"><div><h3>next</h3></div></div>'
+        '<div class="rp-picks">\n<section class="rp-pick" id="rp-p1"><h3><span>'
+        '<span class="rp-num">1.</span> x</span></h3></section>\n</div>\n'
+        '<section class="rp-sec" id="rp-s1"><div class="block-head"><div><h2>next</h2></div></div>'
         '<div class="rp-body">\n</div></section>'
     )
 

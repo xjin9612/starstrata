@@ -297,7 +297,7 @@ function cardHtml(it, opts = {}) {
     </div>
     <div class="name-row">
       ${unseen ? `<span class="seen-dot" title="${t('card.seen')}"></span><span class="sr">${t('card.seen')}</span>` : ''}
-      <h3 class="name"><a href="${repoHref(it.full_name)}">${nameHtml(it.full_name)}</a></h3>
+      <h2 class="name"><a href="${repoHref(it.full_name)}">${nameHtml(it.full_name)}</a></h2>
       ${it.has_note ? `<span title="${t('card.note')}">${ICON.note}</span><span class="sr">${t('card.note')}</span>` : ''}
     </div>
     ${opts.created && it.created_at ? `<div class="created">${esc(t('card.created', { date: it.created_at }))}</div>` : ''}
@@ -327,7 +327,7 @@ function emptyHtml(kind, title, text, action = '') {
   }
   return `<div class="empty" role="status">
     <svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="10" fill="#0f172a"/>${art}</svg>
-    <h3>${title}</h3><p>${text}</p>${action}</div>`;
+    <h2>${title}</h2><p>${text}</p>${action}</div>`;
 }
 const errorHtml = () => emptyHtml('error', t('error.title'), t('error.text'), `<button type="button" class="btn" data-retry>${t('error.retry')}</button>`);
 
@@ -363,7 +363,7 @@ function countWithSeen(text, items) {
 function headHtml({ title, desc = '', rule = '', filters = '', count = '', srTitle = false }) {
   const foot = filters || count;
   return `<div class="head${foot ? ' has-foot' : ''}">
-      <h2${srTitle ? ' class="sr"' : ''} tabindex="-1">${title}</h2>${desc ? `<p class="head-desc">${desc}</p>` : ''}
+      <h1${srTitle ? ' class="sr"' : ''} tabindex="-1">${title}</h1>${desc ? `<p class="head-desc">${desc}</p>` : ''}
       ${rule ? `<div class="inset rule"><b>${t('alerts.ruleLabel')}</b><span>${rule}</span></div>` : ''}
     </div>${foot ? `<div class="head-foot${filters ? ' filters' : ''}"${filters ? ' id="filters"' : ''}>${filters}${count ? `<p class="head-count">${count}</p>` : ''}</div>` : ''}`;
 }
@@ -410,7 +410,7 @@ async function viewTrending(route, meta) {
   return kpisHtml(meta) + headHtml({
     title: t('route.trending'), desc: t('trending.desc'),
     filters: filtersHtml(route, langs, periods, ['rank', 'stars'], meta.topics || []),
-    count: countWithSeen(t('summary.count', { n: fmt(list.length) }) + t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'), list)
+    count: countWithSeen(t(list.length === 1 ? 'summary.countOne' : 'summary.count', { n: fmt(list.length) }) + t(route.sort === 'stars' ? 'summary.byStars' : 'summary.byRank'), list)
   }) + body;
 }
 
@@ -468,7 +468,7 @@ async function viewNew(route, meta) {
   const head = headHtml({
     title: t('new.title'), desc: t('new.desc'),
     filters: filtersHtml(route, langs, null, null, meta.topics || []),
-    count: countWithSeen(t('summary.count', { n: fmt(list.length) }), list)
+    count: countWithSeen(t(list.length === 1 ? 'summary.countOne' : 'summary.count', { n: fmt(list.length) }), list)
   });
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) {
@@ -499,7 +499,7 @@ async function viewTracked(route, meta) {
   const head = headHtml({
     title: t('tracked.title'), desc: t('tracked.desc'),
     filters: filtersHtml(route, langs, null, TRACKED_SORTS, meta.topics || []),
-    count: countWithSeen(t('tracked.summary', { n: fmt(list.length) }) + t('tracked.by.' + route.sort), list)
+    count: countWithSeen(t(list.length === 1 ? 'tracked.summaryOne' : 'tracked.summary', { n: fmt(list.length) }) + t('tracked.by.' + route.sort), list)
   });
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), route.lang === 'all' ? '' : `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
@@ -522,7 +522,7 @@ async function viewDaily(route, meta) {
   const head = headHtml({
     title: t('daily.title'), desc: t('daily.desc'),
     filters: filtersHtml(route, langs, null, null, meta.topics || []),
-    count: countWithSeen(t('summary.count', { n: fmt(list.length) }), list)
+    count: countWithSeen(t(list.length === 1 ? 'summary.countOne' : 'summary.count', { n: fmt(list.length) }), list)
   });
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) {
@@ -547,7 +547,7 @@ async function viewAlerts(route, meta) {
   const rows = [...list].sort((a, b) => b.date.localeCompare(a.date) || (alertRatio(b) ?? -1) - (alertRatio(a) ?? -1) || b.added - a.added);
   const maxX = Math.max(1, ...rows.map(a => alertRatio(a) ?? 0));
   const base = esc(t('alerts.base', { d }));
-  return headHtml({ ...headArgs, count: esc(t('alerts.count', { n: fmt(rows.length) })) }) + `<div class="table-wrap"><table class="data">
+  return headHtml({ ...headArgs, count: esc(t(rows.length === 1 ? 'alerts.countOne' : 'alerts.count', { n: fmt(rows.length) })) }) + `<div class="table-wrap"><table class="data">
     <caption class="sr">${t('alerts.caption')}</caption>
     <thead><tr><th scope="col">${t('alerts.date')}</th><th scope="col">${t('alerts.repo')}</th><th scope="col" class="num">${t('alerts.added')}</th><th scope="col" class="num">${base}</th><th scope="col">${t('alerts.mult')}</th></tr></thead>
     <tbody>${rows.map((a, i) => {
@@ -576,16 +576,16 @@ async function viewReports(route, meta) {
   const list = all.filter(r => route.kind === 'all' || r.kind === route.kind);
   const head = headHtml({ title: t('reports.title'), desc: t('reports.desc'),
     filters: `<div class="f-row"><div class="seg" role="group" aria-label="${t('reports.kindLabel')}">${seg}</div></div>`,
-    count: esc(t('reports.count', { n: fmt(list.length) })) });
+    count: esc(t(list.length === 1 ? 'reports.countOne' : 'reports.count', { n: fmt(list.length) })) });
   if (!list.length) return head + emptyHtml('quiet', t('reports.none'), t('reports.noneText'));
   const groups = new Map();
   for (const r of list) { const y = r.end.slice(0, 4); if (!groups.has(y)) groups.set(y, []); groups.get(y).push(r); }
-  return head + [...groups].map(([y, rs]) => `<section class="block clip rp-year" aria-labelledby="rpy${esc(y)}"><div class="block-head"><h3 id="rpy${esc(y)}">${esc(y)}</h3></div>
+  return head + [...groups].map(([y, rs]) => `<section class="block clip rp-year" aria-labelledby="rpy${esc(y)}"><div class="block-head"><h2 id="rpy${esc(y)}">${esc(y)}</h2></div>
     <ol class="rp-list">${rs.map(r => {
       const fresh = isNewReport(r, meta);
       return `<li><article class="rp-item">
         <div class="rp-top"><span class="rp-kind ${esc(r.kind)}">${t('reports.kind.' + r.kind)}</span><span class="mono">${esc(r.period)}</span><span class="rp-range">${esc(shortRange(r))}</span>${fresh ? `<span class="flag new">${t('reports.newBadge')}</span>` : ''}</div>
-        <h4 class="name"><a href="${reportHref(r)}">${esc(t('reports.title.' + r.kind, { period: r.period }))}</a></h4>
+        <h3 class="name"><a href="${reportHref(r)}">${esc(t('reports.title.' + r.kind, { period: r.period }))}</a></h3>
         ${r.top?.length ? `<p class="rp-tops"><span class="sr">${t('reports.top')}</span>${r.top.map(n => `<span>${nameHtml(n)}</span>`).join('')}</p>` : ''}
       </article></li>`;
     }).join('')}</ol></section>`).join('');
@@ -596,13 +596,13 @@ function tocHtml(html, lang) {
   tpl.innerHTML = html;
   const sections = [];
   for (const el of tpl.content.querySelectorAll('.rp-sec[id], .rp-pick[id]')) {
-    if (el.matches('.rp-sec')) sections.push({ id: el.id, text: el.querySelector('h3')?.textContent || '', picks: [] });
+    if (el.matches('.rp-sec')) sections.push({ id: el.id, text: el.querySelector('h2')?.textContent || '', picks: [] });
     else if (sections.length) {
-      const h4 = el.querySelector('h4');
-      h4?.querySelector('.rp-gain')?.remove();
-      const full = h4?.textContent || '';
-      h4?.querySelector('.own')?.remove();
-      sections.at(-1).picks.push({ id: el.id, text: h4?.textContent || '', full });
+      const h3 = el.querySelector('h3');
+      h3?.querySelector('.rp-gain')?.remove();
+      const full = h3?.textContent || '';
+      h3?.querySelector('.own')?.remove();
+      sections.at(-1).picks.push({ id: el.id, text: h3?.textContent || '', full });
     }
   }
   if (sections.length < 2) return { nav: '', mobile: '' };
@@ -638,7 +638,7 @@ async function viewReport(route) {
     <div class="d-mini" hidden><div class="d-mini-in">${backHtml('#/reports', t('reports.toList'), 'd-mini-back')}<span class="d-mini-title">${esc(titleText)}</span></div></div>
     <div class="rp-layout">${toc.nav}<div class="rp-page">
     <section class="rp-titlecard"><div class="rp-head">
-      <div><h2 tabindex="-1">${esc(titleText)}</h2>
+      <div><h1 tabindex="-1">${esc(titleText)}</h1>
       <p class="rp-meta"><span class="mono">${esc(rp.start)} – ${esc(end)}</span> · ${esc(note)}</p></div>
       ${rp.url ? `<a class="btn rp-src" href="${esc(rp.url)}" target="_blank" rel="noopener noreferrer">${t('reports.source')}${ICON.external}<span class="sr">${t('newTab')}</span></a>` : ''}
     </div>${toc.mobile}</section>
@@ -686,10 +686,10 @@ async function viewRepo(route) {
   const translated = isTranslated(det);
   const range = entry().range || 'all';
 
-  const note = det.note ? `<section class="note-box" aria-labelledby="noteT"><h3 id="noteT">${ICON.note}${t('note.title')}</h3><p>${esc(det.note.text)}</p>
+  const note = det.note ? `<section class="note-box" aria-labelledby="noteT"><h2 id="noteT">${ICON.note}${t('note.title')}</h2><p>${esc(det.note.text)}</p>
       <div class="note-foot">${det.note.updated ? `<span>${esc(t('note.updated', { date: det.note.updated }))}</span>` : ''}${det.note.article_url ? `<a href="${esc(det.note.article_url)}" target="_blank" rel="noopener noreferrer">${t('note.read')} ↗<span class="sr">${t('newTab')}</span></a>` : ''}</div></section>` : '';
 
-  const core = det.starcore ? `<section class="core-box" aria-labelledby="coreT"><h3 id="coreT"><span class="core-ic" aria-hidden="true"></span>${t('core.title')}</h3>
+  const core = det.starcore ? `<section class="core-box" aria-labelledby="coreT"><h2 id="coreT"><span class="core-ic" aria-hidden="true"></span>${t('core.title')}</h2>
       <p>${esc(t('core.rating', { rating: det.starcore.rating }))}<a href="${esc(det.starcore.url)}" target="_blank" rel="noopener noreferrer">${t('core.read')} ↗<span class="sr">${t('newTab')}</span></a></p></section>` : '';
 
   const tiles = `<dl class="tiles" aria-label="${t('tiles.label')}">
@@ -700,18 +700,18 @@ async function viewRepo(route) {
 
   const hasI = !!series?.some(p => p.s === 'i');
   const rangeSeg = Object.keys(RANGES).map(k => `<button type="button" data-range="${k}" aria-pressed="${range === k}">${t('chart.r' + k)}</button>`).join('');
-  const blockHead = (id, title, desc, extra = '') => `<div class="block-head"><div><h3 id="${id}">${title}</h3><p>${desc}</p></div>${extra}</div>`;
+  const blockHead = (id, title, desc, extra = '') => `<div class="block-head"><div><h2 id="${id}">${title}</h2><p>${desc}</p></div>${extra}</div>`;
   const charts = series && series.length > 1 ? `
     <section class="block" aria-labelledby="chT">
       ${blockHead('chT', t('chart.history'), t('chart.desc'), `<div class="seg" role="group" aria-label="${t('chart.range')}">${rangeSeg}</div>`)}
       <div class="charts">
         <section class="panel" aria-labelledby="c1t">
-          <div class="panel-head"><h4 id="c1t">${t('chart.cum')}</h4><span class="sub" id="c1sub"></span>
+          <div class="panel-head"><h3 id="c1t">${t('chart.cum')}</h3><span class="sub" id="c1sub"></span>
             <div class="legend"><span><i class="lg-line"></i>${t('chart.backfill')}</span><span><i class="lg-line s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-line i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
           <div class="chart" id="chartCum" tabindex="0" role="group" aria-roledescription="${t('chart.cumType')}" aria-label="${t('chart.cumAria')}"></div>
         </section>
         <section class="panel" aria-labelledby="c2t">
-          <div class="panel-head"><h4 id="c2t">${t('chart.daily')}</h4><span class="sub" id="c2sub"></span>
+          <div class="panel-head"><h3 id="c2t">${t('chart.daily')}</h3><span class="sub" id="c2sub"></span>
             <div class="legend"><span><i class="lg-bar"></i>${t('chart.backfill')}</span><span><i class="lg-bar s"></i>${t('chart.measured')}</span>${hasI ? `<span><i class="lg-bar i"></i>${t('chart.estimated')}</span>` : ''}</div></div>
           <div class="chart" id="chartDaily" tabindex="0" role="group" aria-roledescription="${t('chart.barType')}" aria-label="${t('chart.dailyAria')}"></div>
         </section>
@@ -732,7 +732,7 @@ async function viewRepo(route) {
   return `${backHtml()}
     <div class="d-mini" hidden><div class="d-mini-in">${backHtml(undefined, undefined, 'd-mini-back')}<span class="d-mini-title">${nameHtml(full)}</span></div></div>
     <section class="d-card"><div class="d-head">
-      <h2 tabindex="-1">${nameHtml(full)}</h2>
+      <h1 tabindex="-1">${nameHtml(full)}</h1>
       <div class="d-badges">
         <span class="state ${esc(det.state)}">${t('state.' + det.state) === 'state.' + det.state ? esc(det.state) : t('state.' + det.state)}</span>
         ${det.archived ? `<span class="state archived">${t('repo.archived')}</span>` : ''}
@@ -1224,7 +1224,7 @@ searchCtrl = UI.createSearch({
     </a></li>`,
   renderFooter: ({ total, shown, raw, maxResults }) => (!shown
     ? `<div class="dd-empty">${esc(t('search.none', { q: raw }))}</div>`
-    : `<div class="dd-foot">${t('search.count', { n: fmt(total) })}${total > maxResults ? t('search.first', { m: maxResults }) : ''}${t('search.hint')}</div>`),
+    : `<div class="dd-foot">${t(total === 1 ? 'search.countOne' : 'search.count', { n: fmt(total) })}${total > maxResults ? t('search.first', { m: maxResults }) : ''}${t('search.hint')}</div>`),
 });
 
 UI.applyStaticText(t);

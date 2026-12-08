@@ -295,7 +295,7 @@ def to_html(md: str, gain_fmt: str = "{gain}") -> str:
             p = f"<p>{html.escape(desc)}</p>" if desc else ""
             out.append(
                 f'<section class="rp-sec" id="rp-s{sections}"{sec}>'
-                f'<div class="block-head"><div><h3>{_inline(tok.text)}</h3>{p}</div></div>'
+                f'<div class="block-head"><div><h2>{_inline(tok.text)}</h2>{p}</div></div>'
                 '<div class="rp-body">'
             )
             opened = "section"
@@ -308,7 +308,7 @@ def to_html(md: str, gain_fmt: str = "{gain}") -> str:
             body = _qa(tok.items) if tok.items else ""
             out.append(
                 f'<section class="rp-pick" id="rp-p{picks}">'
-                f"<h4>{_pick_head(tok.text, gain_fmt)}</h4>{body}</section>"
+                f"<h3>{_pick_head(tok.text, gain_fmt)}</h3>{body}</section>"
             )
         elif tok.kind == "table":
             summary, more = _collapsed_rows(toks, k)

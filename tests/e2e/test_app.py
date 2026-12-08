@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from datetime import datetime, timedelta
 from typing import Any
@@ -64,7 +65,7 @@ def _card(page: Page, name: str) -> Locator:
 
 
 def _loaded(page: Page) -> None:
-    expect(page.locator("#view h2").first).to_be_attached()
+    expect(page.locator("#view h1").first).to_be_attached()
     page.wait_for_load_state("networkidle")
 
 
@@ -263,7 +264,7 @@ def test_reports_list(page: Page, base_url: str) -> None:
     page.locator('#tabs a[href="#/reports"]').click()
     page.mouse.move(0, 0)
     expect(badge).to_have_css("background-color", _color(page, "--accent"))
-    expect(page.locator(".rp-year h3")).to_have_text(["2026", "2025"])
+    expect(page.locator(".rp-year h2")).to_have_text(["2026", "2025"])
     # 每年一張區塊卡，報告是卡裡的列，本身沒有邊框
     expect(page.locator(".rp-year.block")).to_have_count(2)
     expect(page.locator(".rp-item").first).to_have_css("border-top-width", "0px")
@@ -285,7 +286,7 @@ def test_report_reader(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/reports/weekly/2026-W47")
     report = page.locator(".report")
     # 每個段落是一張段落卡，認得的段落附上說明
-    expect(report.locator(".rp-sec h3").first).to_have_text("摘要")
+    expect(report.locator(".rp-sec h2").first).to_have_text("摘要")
     expect(report.locator('.rp-sec[data-sec="new"] .block-head p')).to_have_text(ZH_TW.sec_new)
     expect(report.locator(".rp-stat b")).to_have_text("3 個")
     expect(report.locator('a[href="#/repo/hot/rocket"]')).to_have_count(2)
@@ -315,7 +316,7 @@ def test_report_reader(page: Page, base_url: str) -> None:
     expect(nav).to_have_text("上一期 2026-W46")
 
     report.locator('a[href="#/repo/hot/rocket"]').first.click()
-    expect(page.locator("h2")).to_contain_text("hot/rocket")
+    expect(page.locator("h1")).to_contain_text("hot/rocket")
     page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/reports/weekly/2026-W47")
 
@@ -329,7 +330,7 @@ def test_report_not_found(page: Page, base_url: str, failed_requests: list[str])
 
 def test_repo_with_backfill(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/hot/rocket")
-    expect(page.locator("h2")).to_contain_text("hot/rocket")
+    expect(page.locator("h1")).to_contain_text("hot/rocket")
     assert _kpi(page, "總 star") == "1,970"
     assert _kpi(page, "近 7 日新增") == "+960"
     assert _kpi(page, "近 30 日新增") == "+975含回補推算"
@@ -340,7 +341,7 @@ def test_repo_with_backfill(page: Page, base_url: str) -> None:
 
 def test_repo_with_estimated_days(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/o/gappy")
-    expect(page.locator("h2")).to_contain_text("o/gappy")
+    expect(page.locator("h1")).to_contain_text("o/gappy")
     assert _kpi(page, "近 7 日新增") == "+28含推算"
     expect(page.locator(".legend").first).to_contain_text("推算")
 
@@ -356,7 +357,7 @@ def test_repo_with_fewer_stars_shows_negative_gains(
     # o/gappy 的快照是 11-16、11-20、11-24 的 40、56、72，反過來後每天推算 -4。
     patch_json("repos/o/gappy", reverse)
     page.goto(f"{base_url}#/repo/o/gappy")
-    expect(page.locator("h2")).to_contain_text("o/gappy")
+    expect(page.locator("h1")).to_contain_text("o/gappy")
     assert _kpi(page, "近 7 日新增") == "-28含推算"
     assert _kpi(page, "近 30 日新增") == "-32含推算"
     tile = page.locator(".kpi", has=page.locator("dt", has_text="近 7 日新增")).locator("dd")
@@ -395,7 +396,7 @@ def test_repo_with_note_and_translation(page: Page, base_url: str) -> None:
 
 def test_trending_history_shows_ten_rows_until_expanded(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/o/steady")
-    block = page.locator("section.block", has=page.locator("h3", has_text="Trending 上榜紀錄"))
+    block = page.locator("section.block", has=page.locator("h2", has_text="Trending 上榜紀錄"))
     rows = block.locator("tbody tr")
     expect(block.locator("tbody tr:visible")).to_have_count(10)
     total = rows.count()
@@ -410,7 +411,7 @@ def test_trending_history_shows_ten_rows_until_expanded(page: Page, base_url: st
 
 def test_repo_with_single_snapshot(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/late/single")
-    expect(page.locator("h2")).to_contain_text("late/single")
+    expect(page.locator("h1")).to_contain_text("late/single")
     assert _kpi(page, "近 7 日新增") == "尚無資料"
     assert _kpi(page, "近 30 日新增") == "尚無資料"
     expect(page.get_by_text("歷史資料收集中")).to_be_visible()
@@ -683,7 +684,7 @@ def test_tracked_list_from_kpi(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending")
     page.locator('.kpi-link[href="#/tracked"]').click()
     expect(page).to_have_url(f"{base_url}#/tracked")
-    expect(page.locator("#view h2")).to_have_text("追蹤中的 repo")
+    expect(page.locator("#view h1")).to_have_text("追蹤中的 repo")
     expect(page.locator(".head-count")).to_have_text("共 36 個・依今日新增排序")
     assert _cards(page)[:4] == ["hot/rocket", "late/burst", "o/steady", "o/typed"]
     expect(page.locator(".card")).to_have_count(24)
@@ -826,7 +827,7 @@ def test_kpi_links_to_new_and_alerts(
     page.goto(f"{base_url}#/trending")
     page.get_by_role("link", name=name).click()
     expect(page).to_have_url(base_url + route)
-    expect(page.locator("#view h2")).to_have_text(heading)
+    expect(page.locator("#view h1")).to_have_text(heading)
 
 
 def test_kpi_has_no_new_and_hot_links_on_first_day(
@@ -834,7 +835,7 @@ def test_kpi_has_no_new_and_hot_links_on_first_day(
 ) -> None:
     patch_json("meta", lambda meta: meta | {"is_first_day": True})
     page.goto(f"{base_url}#/trending")
-    expect(page.locator(".kpi dd", has_text="首日，明天起計算")).to_have_count(2)
+    expect(page.locator(".kpi dd", has_text="首日，明天起計算")).to_have_count(3)
     expect(page.locator(".kpi-link")).to_have_count(1)
     expect(page.locator(".kpi-link")).to_have_attribute("href", "#/tracked")
 
@@ -867,7 +868,7 @@ def test_tracked_back_restores_sort_and_shown(page: Page, base_url: str) -> None
     link = page.locator(".card .name a").nth(30)
     href = link.get_attribute("href")
     link.click()
-    expect(page.locator("#view h2")).to_be_focused()
+    expect(page.locator("#view h1")).to_be_focused()
     page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/tracked?sort=total")
     expect(page.locator(f'#view .card .name a[href="{href}"]')).to_be_focused()
@@ -884,7 +885,7 @@ def test_tracked_url_is_kept_when_leaving_during_load(page: Page, base_url: str)
     with page.expect_request("**/data/tracked.json"):
         page.goto(f"{base_url}#/tracked?sort=bogus")
     page.goto(f"{base_url}#/new")
-    expect(page.locator("#view h2")).to_have_text("今日新上榜")
+    expect(page.locator("#view h1")).to_have_text("今日新上榜")
     with page.expect_response("**/data/tracked.json"):
         held[0].fallback()
     page.wait_for_load_state("networkidle")
@@ -927,14 +928,14 @@ def test_tracked_matches_multi_word_language(page: Page, base_url: str, patch_js
 def test_back_restores_filter(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending?lang=python")
     page.locator(".card .name a", has_text="o/steady").click()
-    expect(page.locator("h2")).to_contain_text("o/steady")
+    expect(page.locator("h1")).to_contain_text("o/steady")
     page.locator(".back[data-back]").click()
     expect(page).to_have_url(f"{base_url}#/trending?lang=python")
     expect(page.locator('#filters [data-lang="python"]')).to_have_attribute("aria-pressed", "true")
 
 
 def test_back_and_forward_restore_scroll_focus_and_range(page: Page, base_url: str) -> None:
-    page.set_viewport_size({"width": 1440, "height": 500})
+    page.set_viewport_size({"width": 1440, "height": 280})
     page.goto(f"{base_url}#/tracked")
     link = page.locator(".card .name a", has_text="o/typed")
     link.scroll_into_view_if_needed()
@@ -942,7 +943,7 @@ def test_back_and_forward_restore_scroll_focus_and_range(page: Page, base_url: s
     scroll_y = page.evaluate("window.scrollY")
     assert scroll_y > 0
     link.click()
-    expect(page.locator("#view h2")).to_be_focused()
+    expect(page.locator("#view h1")).to_be_focused()
     page.locator('[data-range="30"]').click()
     expect(page.locator('[data-range="30"]')).to_have_attribute("aria-pressed", "true")
 
@@ -1037,7 +1038,7 @@ def test_repo_mini_bar_is_not_shown_on_mobile(page: Page, base_url: str) -> None
     page.evaluate(_TWO_FRAMES)
     expect(page.locator("#view .d-mini")).to_be_hidden()
     # 頁頂的名稱：owner 自成一行
-    expect(page.locator("#view .d-head h2 .own")).to_have_css("display", "block")
+    expect(page.locator("#view .d-head h1 .own")).to_have_css("display", "block")
 
 
 @pytest.mark.parametrize("width", [768, 1024])
@@ -1049,9 +1050,9 @@ def test_long_repo_name_wraps_at_top_and_scrolling_does_not_jump(
     page.set_viewport_size({"width": width, "height": 600})
     page.goto(f"{base_url}#/repo/hot/rocket")
     _loaded(page)
-    h2 = page.locator("#view .d-head h2")
-    assert _box(page, "#view .d-head h2")["height"] > 36
-    assert h2.evaluate("el => el.scrollWidth <= el.clientWidth")
+    h1 = page.locator("#view .d-head h1")
+    assert _box(page, "#view .d-head h1")["height"] > 36
+    assert h1.evaluate("el => el.scrollWidth <= el.clientWidth")
     expect(page.locator("#view .d-badges .btn")).to_be_in_viewport(ratio=1)
     # 精簡列出現與消失時不能改變版面，否則捲動錨定會讓捲動位置跳動。
     jumps = page.evaluate(
@@ -1077,7 +1078,7 @@ def test_long_repo_name_wraps_at_top_and_scrolling_does_not_jump(
 def test_repo_detail_links_starcore_review(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/hot/rocket")
     box = page.locator("#view .core-box")
-    expect(box.locator("h3")).to_have_text("starcore 評測")
+    expect(box.locator("h2")).to_have_text("starcore 評測")
     expect(box.locator("p")).to_contain_text("推薦程度：必備")
     link = box.locator("a")
     expect(link).to_have_attribute("href", f"{STARCORE_URL}#/a/Hot/Rocket")
@@ -1086,7 +1087,7 @@ def test_repo_detail_links_starcore_review(page: Page, base_url: str) -> None:
     core, desc = _box(page, "#view .core-box"), _box(page, "#view .d-desc")
     assert core["x"] + core["width"] == pytest.approx(desc["x"] + desc["width"], abs=1)
     page.goto(f"{base_url}#/repo/late/single")
-    expect(page.locator("#view .d-head h2")).to_contain_text("late/single")
+    expect(page.locator("#view .d-head h1")).to_contain_text("late/single")
     expect(page.locator("#view .core-box")).to_have_count(0)
 
 
@@ -1313,7 +1314,7 @@ def test_hover_rules(page: Page, base_url: str) -> None:
 
 def test_rows_without_links_have_no_hover(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/o/steady")
-    block = page.locator("section.block", has=page.locator("h3", has_text="Trending 上榜紀錄"))
+    block = page.locator("section.block", has=page.locator("h2", has_text="Trending 上榜紀錄"))
     row = block.locator("tbody tr").first
     row.hover()
     expect(row).to_have_css("background-color", "rgba(0, 0, 0, 0)")
@@ -1342,7 +1343,7 @@ def test_report_picks_are_one_column(
     # 每張解讀卡佔滿整列
     assert _box(page, ".rp-pick")["width"] == pytest.approx(_box(page, ".rp-picks")["width"], abs=1)
     expect(page.locator(".rp-pick .rp-gain").first).to_contain_text("本期 +")
-    head, qa = _box(page, ".rp-pick h4"), _box(page, ".rp-pick .rp-qa")
+    head, qa = _box(page, ".rp-pick h3"), _box(page, ".rp-pick .rp-qa")
     # 寬螢幕時名次與 repo 在左欄、解讀在右欄；窄螢幕時上下排列
     if side_by_side:
         pick = _box(page, ".rp-pick")
@@ -1538,7 +1539,7 @@ def test_skip_link_moves_focus_without_changing_route(page: Page, base_url: str)
     page.keyboard.press("Enter")
     expect(page.locator("#main")).to_be_focused()
     expect(page).to_have_url(f"{base_url}#/repo/o/steady")
-    expect(page.locator("#view h2")).to_contain_text("o/steady")
+    expect(page.locator("#view h1")).to_contain_text("o/steady")
     assert page.evaluate("history.length") == history_length
 
 
@@ -1616,3 +1617,32 @@ def test_report_page_has_sticky_mini_bar_on_scroll(page: Page, base_url: str) ->
     expect(mini).to_be_visible()
     expect(page.locator("#subnav")).not_to_be_in_viewport()
     assert _box(page, "#view .d-mini")["y"] == pytest.approx(0, abs=1)
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "#/trending",
+        "#/alerts",
+        "#/new",
+        "#/daily",
+        "#/tracked",
+        "#/reports",
+        "#/reports/weekly/2026-W47",
+        "#/repo/hot/rocket",
+    ],
+)
+def test_every_route_has_single_h1_and_unbroken_headings(
+    page: Page, base_url: str, route: str
+) -> None:
+    page.goto(base_url + route)
+    _loaded(page)
+    levels: list[int] = page.evaluate(
+        "[...document.querySelectorAll('#view h1, #view h2, #view h3, #view h4')]"
+        ".filter(e => e.offsetParent !== null || e.classList.contains('sr'))"
+        ".map(e => Number(e.tagName[1]))"
+    )
+    assert levels.count(1) == 1
+    assert levels[0] == 1
+    for prev, cur in itertools.pairwise(levels):
+        assert cur <= prev + 1, f"{route} skipped heading level: {levels}"
