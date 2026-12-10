@@ -634,6 +634,33 @@ def test_ai_popup_allows_selecting_and_card_foot_whitespace_opens_repo(
     expect(page).to_have_url(f"{base_url}#/repo/o/steady")
 
 
+def test_open_ai_popup_stays_below_sticky_bars(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 600})
+    page.goto(f"{base_url}#/tracked")
+    _loaded(page)
+    steady = _card(page, "o/steady")
+    steady.locator("button.ai").click()
+    pop = steady.locator(".pop")
+    expect(pop).to_be_visible()
+    top_at = "([x, y, sel]) => !!document.elementFromPoint(x, y)?.closest(sel)"
+    box = pop.bounding_box()
+    assert box
+    x = box["x"] + box["width"] / 2
+    assert page.evaluate(top_at, [x, box["y"] + box["height"] / 2, ".pop"])
+    # 先捲到底讓吸頂列固定，再量它們的位置
+    page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.evaluate(_TWO_FRAMES)
+    bars = {bar: _box(page, bar) for bar in ["#subnav", "#filters"]}
+    for bar, bar_box in bars.items():
+        box = pop.bounding_box()
+        assert box
+        bar_mid = bar_box["y"] + bar_box["height"] / 2
+        page.evaluate(f"window.scrollBy(0, {box['y'] + box['height'] / 2 - bar_mid})")
+        page.evaluate(_TWO_FRAMES)
+        expect(pop).to_be_visible()
+        assert page.evaluate(top_at, [x, bar_mid, bar]), bar
+
+
 def test_filter_scrolls_back_to_list_top(page: Page, base_url: str) -> None:
     page.set_viewport_size({"width": 1440, "height": 600})
     page.goto(f"{base_url}#/tracked")
