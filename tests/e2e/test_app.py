@@ -548,6 +548,21 @@ def test_search(page: Page, base_url: str, term: str, name: str, snippet: str | 
     expect(page).to_have_url(f"{base_url}#/repo/{name}")
 
 
+@pytest.mark.parametrize(
+    ("term", "marks"), [("hot/rocket", ["hot/", "rocket"]), ("T/Roc", ["t/", "roc"])]
+)
+def test_search_highlights_term_across_slash(
+    page: Page, base_url: str, term: str, marks: list[str]
+) -> None:
+    page.goto(base_url)
+    _loaded(page)
+    page.locator("#q").fill(term)
+    name = page.locator("#qList .dd-item").first.locator(".dd-name")
+    expect(name).to_have_text("hot/rocket")
+    expect(name.locator("mark")).to_have_text(marks)
+    expect(name.locator(".own mark")).to_have_text(marks[0])
+
+
 def test_search_ranks_name_prefix_before_owner_match(
     page: Page, base_url: str, patch_json: Patch
 ) -> None:

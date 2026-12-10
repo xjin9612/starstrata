@@ -1168,9 +1168,26 @@ function loadFull() {
     searchCtrl?.notifyLoaded();
   }, () => { idx.full.state = 'idle'; });
 }
+// 命中範圍可能跨過 owner 與名稱之間的 /，所以在全名上比對，再依兩段切開標記
 function highlightRepo(full, terms) {
-  const [o, n] = splitName(full);
-  return `<span class="own">${UI.markText(o + '/', terms)}</span>${UI.markText(n, terms)}`;
+  const cut = full.indexOf('/') + 1;
+  const words = terms.filter(Boolean).sort((a, b) => b.length - a.length);
+  const ranges = [];
+  if (words.length) {
+    const re = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'giu');
+    for (let m; (m = re.exec(full)) && m[0];) ranges.push([m.index, m.index + m[0].length]);
+  }
+  const part = (from, to) => {
+    let out = '', at = from;
+    for (const [s, e] of ranges) {
+      const lo = Math.max(s, at), hi = Math.min(e, to);
+      if (lo >= hi) continue;
+      out += esc(full.slice(at, lo)) + '<mark>' + esc(full.slice(lo, hi)) + '</mark>';
+      at = hi;
+    }
+    return out + esc(full.slice(at, to));
+  };
+  return `<span class="own">${part(0, cut)}</span>${part(cut, full.length)}`;
 }
 
 searchCtrl = UI.createSearch({
