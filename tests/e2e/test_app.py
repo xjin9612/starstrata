@@ -541,6 +541,67 @@ def test_search_retry_with_mouse_keeps_focus_in_search_box(page: Page, base_url:
     expect(page.locator("#q")).to_be_focused()
 
 
+def test_search_index_failure_retries_when_search_box_is_focused_again(
+    page: Page, base_url: str
+) -> None:
+    _failing_search_index(page)
+    page.goto(base_url)
+    _loaded(page)
+    q = page.locator("#q")
+    q.fill("rocket")
+    expect(page.locator("#qRetry")).to_be_visible()
+    q.blur()
+    q.focus()
+    expect(page.locator("#qList .dd-item .dd-name").first).to_have_text("hot/rocket")
+
+
+def test_data_requests_revalidate_with_server(page: Page, base_url: str) -> None:
+    page.add_init_script("""
+      window.__fetches = [];
+      const orig = window.fetch;
+      window.fetch = (url, init) => {
+        window.__fetches.push({ url: String(url), cache: init?.cache ?? null });
+        return orig(url, init);
+      };
+    """)
+    page.goto(f"{base_url}#/trending")
+    _loaded(page)
+    fetches: list[dict[str, Any]] = page.evaluate("window.__fetches")
+    data = [f for f in fetches if "data/" in f["url"]]
+    assert data
+    assert all(f["cache"] == "no-cache" for f in data), data
+
+
+def _outline(page: Page, selector: str) -> str:
+    style: str = page.locator(selector).evaluate("e => getComputedStyle(e).outlineStyle")
+    return style
+
+
+def test_focus_moved_by_keyboard_action_shows_outline_except_page_title(
+    page: Page, base_url: str
+) -> None:
+    page.goto(f"{base_url}#/trending")
+    _loaded(page)
+    page.locator('#view a[href="#/repo/o/steady"]').first.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#view h1")).to_be_focused()
+    assert _outline(page, "#view h1") == "none"
+    page.locator("[data-hist-more]").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#view tbody tr").nth(10)).to_be_focused()
+    assert _outline(page, "#view tbody tr:focus") == "solid"
+
+
+def test_report_toc_jump_by_keyboard_shows_outline_on_section(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1440, "height": 500})
+    page.goto(f"{base_url}#/reports/weekly/2026-W47")
+    _loaded(page)
+    page.locator(".rp-toc").get_by_role("button", name="Star 成長最多").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#rp-s2")).to_be_focused()
+    assert _outline(page, "#rp-s2") == "solid"
+
+
 def test_search_without_results(page: Page, base_url: str) -> None:
     page.goto(base_url)
     page.locator("#q").fill("zzz-none")
