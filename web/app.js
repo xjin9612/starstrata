@@ -907,7 +907,8 @@ function drawChart(box, full, kind, subEl, rangeKey) {
   const idxAt = px => kind === 'bar' ? Math.floor((px - m.l) / pw * n) : Math.round((px - m.l) / pw * (n - 1));
   box.onpointermove = e => { const r = box.getBoundingClientRect(); show(idxAt(e.clientX - r.left)); };
   box.onpointerdown = e => { const r = box.getBoundingClientRect(); show(idxAt(e.clientX - r.left)); };
-  box.onpointerleave = hide;
+  // 觸控點按後瀏覽器緊接著送出 pointerleave；觸控的提示留到圖表失去焦點才收起
+  box.onpointerleave = e => { if (e.pointerType !== 'touch') hide(); };
   box.onblur = hide;
   box.onkeydown = e => {
     const step = e.shiftKey ? 10 : 1;

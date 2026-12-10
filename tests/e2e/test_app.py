@@ -339,6 +339,31 @@ def test_repo_with_backfill(page: Page, base_url: str) -> None:
     expect(page.locator("#chartDaily svg")).to_have_count(1)
 
 
+def _touch_tap(page: Page, x: float, y: float) -> None:
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 1})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def test_chart_tip_stays_after_touch_tap_until_tapping_elsewhere(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    _loaded(page)
+    chart = page.locator("#chartDaily")
+    chart.scroll_into_view_if_needed()
+    box = chart.bounding_box()
+    assert box
+    # 繪圖區右緣（右邊界 12px）內側是最後一天的長條
+    _touch_tap(page, box["x"] + box["width"] - 14, box["y"] + box["height"] / 2)
+    page.evaluate(_TWO_FRAMES)
+    tip = chart.locator(".tip")
+    expect(tip).to_be_visible()
+    expect(tip.locator(".t-date")).to_have_text("2026-11-24")
+    head = _box(page, "#view h1")
+    _touch_tap(page, head["x"] + 4, head["y"] + head["height"] / 2)
+    expect(tip).to_be_hidden()
+
+
 def test_repo_with_estimated_days(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/o/gappy")
     expect(page.locator("h1")).to_contain_text("o/gappy")
