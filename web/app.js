@@ -6,8 +6,8 @@ const UI = window.StrataUI;
 const DATA_BASE = 'data/';
 const PAGE_SIZE = 24;          // 新上榜與追蹤清單一開始與每次多顯示的筆數
 const AUTO_LOAD_MAX = PAGE_SIZE * 4; // 捲到底自動載入到這個筆數為止，之後只用按鈕，頁尾才捲得到
-const SKELETON_DELAY = 150;    // 載入超過這個毫秒數才顯示骨架
-const STALE_HOURS = 36;        // collected_at（收集完成時間）距今超過這個時數就提示資料過期
+const SKELETON_DELAY = 150;    // 載入超過這個毫秒數才顯示骨架，避免閃爍
+const STALE_HOURS = 36;        // collected_at（收集完成時間）距今超過這個時數就提示資料過期；門檻要高於 24 小時加上排程延後，理由見 docs/DEVELOPMENT.md
 const SEEN_MAX = 5000;         // 「上次造訪後新出現」最多記住的 repo 數
 
 // 語言由 site_page.py 依 i18n.locale 寫入的 <html lang> 決定
@@ -192,8 +192,10 @@ function renderHeaderAndNotice(meta) {
   const sep = `<span class="upd-sep" aria-hidden="true">${LOCALE === 'en' ? ' · ' : '・'}</span>`;
   $('#hdrUpd').innerHTML = meta.collected_at ? sep + esc(t('hdr.updated', { time: fmtTime(meta.collected_at, tz) })) : '';
   const msgs = [];
+  // 新鮮度看 collected_at；generated_at 只是建置網站的時間，收集失敗時仍會是新的
   if (meta.collected_at && Date.now() - Date.parse(meta.collected_at) > STALE_HOURS * 3600e3)
     msgs.push(t('notice.stale', { time: fmtTime(meta.collected_at, tz, true) }));
+  // meta.run 是當天所有執行合併後的狀態；找不到 run.json 時為 null，不提示
   const run = meta.run;
   if (run?.trending_missing?.length)
     msgs.push(t('notice.missing', { date: meta.data_date, list: run.trending_missing.map(boardName).join(LOCALE === 'en' ? ', ' : '、') }));
@@ -243,7 +245,7 @@ function rankChange(it) {
   if (!prevDate || !('prev_rank' in it)) return '';
   const d = prevDate.slice(5);
   if (it.prev_rank === null) {
-    if (it.is_new) return '';
+    if (it.is_new) return ''; // 已經有「新上榜」標記
     return `<span class="rk-chg in" title="${esc(t('card.inSr', { date: d }))}"><span aria-hidden="true">${t('card.in')}</span><span class="sr">${esc(t('card.inSr', { date: d }))}</span></span>`;
   }
   const diff = it.prev_rank - it.rank;
@@ -257,6 +259,7 @@ function sparkHtml(vals) {
   if (!Array.isArray(vals)) return '';
   const nums = vals.filter(v => v !== null);
   if (!nums.length) return `<span class="sr">${t('card.sparkNone')}</span>`;
+  // star 減少時日增為負，下緣取最小值，走勢線不會超出圖框
   const W = 72, H = 22, P = 3, max = Math.max(...nums, 1), min = Math.min(...nums, 0);
   const sum = nums.reduce((a, b) => a + b, 0);
   const x = i => P + i * (W - 2 * P) / (vals.length - 1), y = v => H - P - (v - min) / (max - min) * (H - 2 * P);
@@ -273,6 +276,7 @@ function sparkHtml(vals) {
 }
 
 const trLang = () => META?.translation_lang || null;
+// 只有顯示譯文時才標「AI 翻譯」，與介面語言無關；meta.translation_lang 為 null 時只顯示原文
 const isTranslated = it => !!(trLang() && !it.tr_native && it.description_tr);
 const descText = it => (isTranslated(it) ? it.description_tr : it.description);
 function trLangName() {
@@ -311,7 +315,7 @@ function cardHtml(it, opts = {}) {
   </article></li>`;
 }
 
-// pageTitle：整頁只有這個空狀態時用 h1，接在頁首卡後面時用 h2
+// kind：day1 | quiet | filter | error。pageTitle：整頁只有這個空狀態時用 h1，接在頁首卡後面時用 h2
 function emptyHtml(kind, title, text, action = '', pageTitle = false) {
   const L = ['#5eead4', '#2dd4bf', '#14b8a6', '#0f766e'];
   let art;
@@ -346,6 +350,7 @@ function skeletonHtml(route) {
   return kpi + headHtml({ title: route.name === 'trending' ? t('route.trending') : t(route.name + '.title') }) + skCards(8);
 }
 
+// topics 是 meta.topics（config 的 topics.featured）；空陣列時不顯示
 function topicChipsHtml(route, topics) {
   if (!topics.length) return '';
   return `<div class="chips" role="group" aria-label="${t('filter.topic')}">${['all', ...topics].map(x =>
@@ -363,6 +368,8 @@ function countWithSeen(text, items) {
   return `<span>${esc(text)}</span>` + (hasUnseen ? `<span class="seen-legend"><span class="seen-dot" aria-hidden="true"></span>${esc(t('card.seen'))}</span>` : '');
 }
 
+// 篩選列與筆數在獨立的 #filters 區塊，和上方畫成同一張卡；
+// 桌面寬度時這一塊吸頂，所以不能包在標題的容器裡。
 function headHtml({ title, desc = '', rule = '', filters = '', count = '', srTitle = false }) {
   const foot = filters || count;
   return `<div class="head${foot ? ' has-foot' : ''}">
@@ -371,6 +378,7 @@ function headHtml({ title, desc = '', rule = '', filters = '', count = '', srTit
     </div>${foot ? `<div class="head-foot${filters ? ' filters' : ''}"${filters ? ' id="filters"' : ''}>${filters}${count ? `<p class="head-count">${count}</p>` : ''}</div>` : ''}`;
 }
 
+// langs、periods、sorts 為 null 時不顯示該組
 function filtersHtml(route, langs, periods, sorts, topics) {
   const chips = langs?.length ? `<div class="chips" role="group" aria-label="${t('filter.lang')}">${langs.map(l =>
     `<button type="button" class="chip" data-lang="${esc(l)}" aria-pressed="${route.lang === l}">${l !== 'all' ? `<i class="dot" style="--c:${UI.langColor(langName(l))}"></i>` : ''}${esc(langName(l))}</button>`).join('')}</div>` : '';
@@ -417,6 +425,7 @@ async function viewTrending(route, meta) {
   }) + body;
 }
 
+// 清單資料放在 route.more，render 完成後由 watchMore 接上後續批次
 function moreListHtml(route, meta, items, key, card, label) {
   const shown = items.slice(0, entry()[key] || PAGE_SIZE);
   recordSeenLater(route, shown, meta);
@@ -428,6 +437,8 @@ const listMoreHtml = (shown, total) => shown < total
   ? `<p class="list-status">${esc(t('list.progress', { shown: fmt(shown), n: fmt(total) }))}</p><button type="button" class="btn" id="moreBtn">${esc(t('list.more', { n: fmt(total - shown) }))}</button>`
   : `<p class="list-status">${esc(t('list.allShown', { n: fmt(total) }))}</p>`;
 
+// 新的卡片接在清單後面，不重繪已顯示的卡片，鍵盤焦點與捲動位置不受影響。
+// 按鈕給螢幕閱讀器與鍵盤使用：瀏覽模式移動閱讀位置時不一定捲動頁面，自動載入不一定會觸發。
 let moreIO = null;
 let loadMore = null;
 function watchMore(more) {
@@ -447,8 +458,10 @@ function watchMore(more) {
   };
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(records => {
+    // 焦點在按鈕上時不自動載入：載完最後一批會移除按鈕，焦點會掉回 body
     if (!records.some(r => r.isIntersecting) || document.activeElement?.id === 'moreBtn') return;
     if (list.children.length >= AUTO_LOAD_MAX || !loadMore()) { io.disconnect(); return; }
+    // 接上後清單下方的區塊仍在範圍內時不會再觸發，重新觀察以取得新的初始判定
     io.unobserve(box);
     io.observe(box);
   }, { rootMargin: '0px 0px 400px 0px' });
@@ -492,6 +505,7 @@ async function viewTracked(route, meta) {
   const langs = listLangsFromTrending(trending);
   if (!langs.includes(route.lang)) route.lang = 'all';
   checkTopic(route, meta);
+  // 載入期間已換到別的網址時不改寫，否則會蓋掉新的網址；新上榜與日增排行同理
   if (location.hash === route.hash && trackedHash(route) !== route.hash) history.replaceState(history.state, '', trackedHash(route));
   const want = route.lang === 'all' ? null : langSlug(langName(route.lang));
   const byLang = all.filter(it => !want || langSlug(it.language || '') === want);
@@ -536,10 +550,11 @@ async function viewDaily(route, meta) {
   return head + `<ol class="grid" aria-label="${t('daily.list')}">${list.map(it => cardHtml(it, { unit: t('unit.gain'), markSeen: true })).join('')}</ol>`;
 }
 
+// 倍數長條用對數刻度：×3 與 ×114 都看得出長度差，又不會讓小倍數縮成一個點
 const multBar = (x, maxX) => (maxX <= 1 ? 4 : Math.max(4, Math.round(Math.log(Math.max(x, 1)) / Math.log(maxX) * 120)));
 
 async function viewAlerts(route, meta) {
-  const rule = meta.alert_rule;
+  const rule = meta.alert_rule; // 後端一定輸出，不在前端寫死預設值
   const d = rule.baseline_days;
   const ruleText = t('alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t(rule.cooldown_days === 1 ? 'alerts.coolOne' : 'alerts.cool', { c: rule.cooldown_days }) : '' });
   const headArgs = { title: t('alerts.title'), desc: t('alerts.desc'), rule: esc(ruleText) };
@@ -555,6 +570,7 @@ async function viewAlerts(route, meta) {
     <thead><tr><th scope="col">${t('alerts.date')}</th><th scope="col">${t('alerts.repo')}</th><th scope="col" class="num">${t('alerts.added')}</th><th scope="col" class="num">${base}</th><th scope="col">${t('alerts.mult')}</th></tr></thead>
     <tbody>${rows.map((a, i) => {
       const x = alertRatio(a);
+      // 同一天只在第一列寫日期；螢幕閱讀器仍念出每一列的日期
       const cont = i > 0 && rows[i - 1].date === a.date;
       const today = a.date === meta.data_date ? ` <span class="flag hot">${t('alerts.today')}</span>` : '';
       return `<tr${cont ? ' class="cont"' : ''}>
@@ -567,6 +583,7 @@ async function viewAlerts(route, meta) {
     }).join('')}</tbody></table></div>`;
 }
 
+// 期間結束日距最新資料日期 REPORT_NEW_DAYS 天內的報告標為新報告，與 meta.reports_new 一致
 const REPORT_NEW_DAYS = 7;
 const isNewReport = (r, meta) => !!meta.data_date && toMs(meta.data_date) - toMs(r.end) <= REPORT_NEW_DAYS * DAY;
 const reportHref = r => `#/reports/${r.kind}/${encodeURIComponent(r.period)}`;
@@ -594,6 +611,8 @@ async function viewReports(route, meta) {
     }).join('')}</ol></section>`).join('');
 }
 
+// 項目取自報告內文，標上內文的語言。html 已由 report_html 跳脫。
+// 回傳的 nav 是寬螢幕的側欄目錄（含重點專案）；mobile 是標題卡裡只列段落的收合目錄
 function tocHtml(html, lang) {
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
@@ -604,6 +623,7 @@ function tocHtml(html, lang) {
       const h3 = el.querySelector('h3');
       h3?.querySelector('.rp-gain')?.remove();
       const full = h3?.textContent || '';
+      // 目錄寬度有限，只列 repo 名稱，完整名稱放在 title
       h3?.querySelector('.own')?.remove();
       sections.at(-1).picks.push({ id: el.id, text: h3?.textContent || '', full });
     }
@@ -650,10 +670,12 @@ async function viewReport(route) {
 }
 
 const RANGES = { '30': 30, '90': 90, '365': 365, all: Infinity };
-const HIST_SHOWN = 10;
+const HIST_SHOWN = 10;         // Trending 上榜紀錄一開始顯示的列數，其餘按「顯示全部」才展開
+// 每日序列的來源標記：b 回補、s 每日實測、i 快照缺日的線性補齊（calc.js）
 const SRC_LABEL = { b: 'chart.backfill', s: 'chart.measured', i: 'chart.estimated' };
 let detailSeries = null;
 
+// cls：頁面上的返回按鈕用 back；精簡列裡的那一份用 d-mini-back，兩者行為相同
 function backHtml(fallbackHref = '#/trending', fallbackLabel = t('repo.toTrending'), cls = 'back') {
   const from = history.state?.from;
   if (from) {
@@ -666,6 +688,7 @@ function backHtml(fallbackHref = '#/trending', fallbackLabel = t('repo.toTrendin
 
 async function viewRepo(route) {
   const notFound = () => backHtml() + emptyHtml('quiet', t('repo.notFound'), t('repo.notFoundText', { name: `<b>${esc(route.full)}</b>` }), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`, true);
+  // 合法的 repo 路徑沒有空段、. 或 ..；瀏覽器會解析請求網址的 . 與 ..，讀到 repos/ 以外的檔案
   if (route.full.split('/').some(s => s === '' || s === '.' || s === '..')) return notFound();
   let det;
   try { det = await getData('repos/' + route.full); }
@@ -676,6 +699,7 @@ async function viewRepo(route) {
   const full = det.full_name;
   const series = buildSeries(det);
   const total = det.stargazers ?? (series ? series[series.length - 1].c : null);
+  // 近 N 日以最新資料日期為準；序列較早結束的 repo（例如 gone）沒有這段期間的資料
   const end = META?.data_date ? toMs(META.data_date) : (series ? series[series.length - 1].t : 0);
   const tileNote = n => ['b', 'i'].filter(k => lastDays(series, n, end).some(p => p.n !== null && p.s === k)).map(k => t(k === 'b' ? 'tile.backfill' : 'tile.estimated')).join(LOCALE === 'en' ? ', ' : '、');
   const none = `<dd class="none">${t('tile.none')}</dd>`;
@@ -768,13 +792,14 @@ function niceTicks(min, max, count = 4) {
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(Math.round(v));
   return { lo, hi, ticks, step };
 }
+// 刻度縮寫用 k / M；間距不夠大時寫完整數字，避免相鄰刻度看起來一樣
 function shortNum(v, step) {
   if (v === 0) return '0';
   if (step >= 1e6) return (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M';
   if (step >= 1000) return (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'k';
   return fmt(v);
 }
-const MOBILE_PLOT_W = 420;
+const MOBILE_PLOT_W = 420;     // 圖表繪圖區窄於這個寬度時，x 軸只留頭、中、尾三個刻度
 function xTicks(data, plotW) {
   const days = data.length, maxN = Math.max(2, Math.floor(plotW / 90));
   let cand;
@@ -798,6 +823,7 @@ function el(tag, attrs, parent) {
   return e;
 }
 
+// kind：'cum'（累計折線）| 'bar'（每日新增長條）
 function drawChart(box, full, kind, subEl, rangeKey) {
   const days = RANGES[rangeKey];
   const data = days === Infinity ? full : full.slice(-days);
@@ -810,6 +836,8 @@ function drawChart(box, full, kind, subEl, rangeKey) {
 
   let items, binDays = 1;
   if (kind === 'bar') {
+    // 點數太多時分組（7 日／30 日合計），從最新一天往回切；只在回補（b）與快照時期（s、i）的分界斷開。
+    // 組內有任何一天是 i 就整組標為推算。
     if (data.length > pw / 3) binDays = data.length / 7 <= pw / 3 ? 7 : 30;
     const era = p => (p.s === 'b' ? 'b' : 'snap');
     items = [];
@@ -849,12 +877,14 @@ function drawChart(box, full, kind, subEl, rangeKey) {
 
   if (kind === 'cum') {
     const firstS = items.findIndex(p => p.s === 's');
+    // 降採樣：每像素最多約 1.5 點，保留來源切換點與末點
     const stride = Math.max(1, Math.floor(n / (pw * 1.5)));
     const pick = (a, b) => { const out = []; for (let i = a; i <= b; i += stride) out.push(i); if (out[out.length - 1] !== b) out.push(b); return out; };
     const path = idx => idx.map((i, k) => `${k ? 'L' : 'M'}${sx(i).toFixed(1)},${sy(items[i].c).toFixed(1)}`).join('');
     const bEnd = firstS === -1 ? n - 1 : Math.max(0, firstS - 1);
     if (firstS !== 0) el('path', { d: path(pick(0, bEnd)), class: 'ln-b' }, svg);
     if (firstS !== -1) {
+      // 第一筆快照之後：相鄰兩點都是實測畫實線，其中有推算點畫點線
       const seg = i => (items[i].s === 'i' || items[i + 1].s === 'i' ? 'i' : 's');
       for (let a = Math.max(0, firstS - 1); a < n - 1;) {
         let b = a + 1;
@@ -933,13 +963,18 @@ function drawCharts() {
 }
 const chartRO = new ResizeObserver(() => drawCharts());
 
+// 頁面函式把要記錄的 repo 與圖表序列放在這次 render 的 route 上，
+// render 確認自己仍是最新的一次後才使用，被取代的 render 不會影響目前的頁面。
 let renderToken = 0;
 function recordSeenLater(route, items, meta) { route.seen = { names: items.map(i => i.full_name), date: meta.data_date || '' }; }
 
+// mode：'new' 新頁面（捲到頂、焦點移到標題）｜'restore' 返回（還原捲動與焦點）｜
+//       'update' 同一頁更新（保留捲動）｜'init' 第一次載入
 async function render(mode = 'update') {
   const token = ++renderToken;
   const route = parseRoute();
   currentRoute = route;
+  // repo 詳細頁與報告閱讀頁的分頁列跟著捲走，捲動後由精簡列貼齊視窗頂端
   $('#subnav').classList.toggle('scrolls', route.name === 'repo' || route.name === 'report');
   detailSeries = null;
   chartRO.disconnect();
@@ -962,13 +997,14 @@ async function render(mode = 'update') {
   try {
     const meta = await getData('meta');
     if (token !== renderToken) return;
-    META = meta;
+    META = meta; // 卡片的名次變化等需要 meta，先存起來再組頁面
     const viewFn = { trending: viewTrending, tracked: viewTracked, new: viewNew, daily: viewDaily, alerts: viewAlerts, reports: viewReports, report: viewReport, repo: viewRepo }[route.name];
     const html = await viewFn(route, meta);
     if (token !== renderToken) return;
     clearTimeout(skTimer);
     renderHeaderAndNotice(meta);
     renderTabs(route, meta);
+    // 分頁列放不下時可橫向捲動：只調整分頁列本身的水平位置，確保目前分頁看得到（不捲動整頁）
     const cur = $('#tabs [aria-current="page"]'), tabs = $('#tabs');
     if (cur && (cur.offsetLeft + cur.offsetWidth > tabs.scrollLeft + tabs.clientWidth || cur.offsetLeft < tabs.scrollLeft)) tabs.scrollLeft = cur.offsetLeft - 16;
     view.innerHTML = html;
@@ -993,6 +1029,7 @@ async function render(mode = 'update') {
   if (route.more) watchMore(route.more);
 }
 
+// restore 模式在骨架階段不捲動、不移焦點，內容到了才還原捲動與焦點。
 function afterPaint(mode, route, isSkeleton) {
   const view = $('#view');
   if (mode === 'restore') {
@@ -1016,6 +1053,7 @@ function measureSticky() {
   const filters = $('#filters');
   const desktop = matchMedia('(min-width: 721px)').matches;
   const root = document.documentElement;
+  // 精簡列是 fixed，不佔版面；捲動定位仍要讓出它的高度
   const miniH = $('#view .d-mini') && desktop ? parseFloat(getComputedStyle(root).getPropertyValue('--mini-h')) : 0;
   root.style.setProperty('--tabs-h', subH + 'px');
   root.style.setProperty('--sticky-h', (subH + (filters && desktop ? filters.offsetHeight : 0) + miniH + 8) + 'px');
@@ -1045,8 +1083,10 @@ function updateToc() {
 }
 window.addEventListener('resize', measureSticky);
 
+// #main 不是路由，改網址會觸發 hashchange 而換頁；只移動焦點
 $('.skip').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
 
+// 點連結前記下這一頁點的是哪個連結，返回時把焦點還給它
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#/"]');
   if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) entry().focusHref = a.getAttribute('href');
@@ -1059,15 +1099,16 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 window.addEventListener('hashchange', e => {
-  if (prevEntryId) (entryStore[prevEntryId] ||= {}).scrollY = lastScrollY;
+  if (prevEntryId) (entryStore[prevEntryId] ||= {}).scrollY = lastScrollY; // 離開的那一頁：保存捲動位置
   const prevRoute = parseRoute(new URL(e.oldURL).hash);
   if (!history.state?.id) {
+    // 新的瀏覽：記錄來源頁，供「返回」使用
     history.replaceState({ id: newId(), from: { hash: prevRoute.hash, label: routeLabel(prevRoute) } }, '');
     prevEntryId = history.state.id;
     saveStore();
     render('new');
   } else {
-    prevEntryId = history.state.id;
+    prevEntryId = history.state.id; // 上一頁／下一頁
     render('restore');
   }
 });
@@ -1088,6 +1129,7 @@ document.addEventListener('click', e => {
     if (r.name === 'tracked') entry().trackedShown = PAGE_SIZE;
     if (r.name === 'new') entry().newShown = PAGE_SIZE;
     UI.scrollToListTop();
+    // 篩選寫進網址但不新增歷史紀錄，返回時直接回到上一個頁面
     history.replaceState(history.state, '', routeHash(r));
     const sel = b.hasAttribute('data-clear-filters') ? '[data-lang="all"]' : b.dataset.lang ? `[data-lang="${CSS.escape(r.lang)}"]` : b.dataset.period ? `[data-period="${r.period}"]` : b.dataset.topic ? `[data-topic="${CSS.escape(r.topic)}"]` : `[data-sort="${r.sort}"]`;
     render('update').then(() => $('#filters ' + sel)?.focus({ preventScroll: true }));
@@ -1114,6 +1156,7 @@ document.addEventListener('click', e => {
       target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   } else if (b.hasAttribute('data-more-rows')) {
+    // 報告表格收合的列在同一張表的隱藏 tbody；展開後焦點移到第一列新顯示的資料
     const rows = b.closest('.rp-foot')?.previousElementSibling?.querySelector('.rp-more-rows');
     if (rows) {
       rows.hidden = false;
@@ -1124,6 +1167,7 @@ document.addEventListener('click', e => {
   } else if (b.hasAttribute('data-hist-more')) {
     const hidden = [...b.closest('.block').querySelectorAll('tbody tr[hidden]')];
     hidden.forEach(r => { r.hidden = false; });
+    // 按鈕會被移除，焦點移到第一列新顯示的紀錄
     hidden[0]?.setAttribute('tabindex', '-1');
     hidden[0]?.focus();
     b.parentElement.remove();
@@ -1146,6 +1190,7 @@ document.addEventListener('keydown', e => {
 
 /* ===== 搜尋 ===== */
 const MAX_RESULTS = 8;
+// 名稱搜尋用 search-index；有 2 個字元以上或含中文字的詞時才載入 search-full（說明與 topics）
 const idx = { basic: { state: 'idle', rows: null }, full: { state: 'idle', map: null } };
 let searchCtrl = null;
 
@@ -1160,6 +1205,7 @@ function loadBasic() {
 function loadFull() {
   if (idx.full.state !== 'idle') return;
   idx.full.state = 'loading';
+  // 每筆 [full_name, description, description_tr, topics]；原文與譯文都可搜尋
   getData('search-full').then(rows => {
     const texts = (...xs) => xs.filter(Boolean).map(x => ({ text: x, key: x.toLowerCase() }));
     idx.full.map = new Map(rows.map(([full, desc, tr, topics]) => {
@@ -1168,7 +1214,7 @@ function loadFull() {
     }));
     idx.full.state = 'ready';
     searchCtrl?.notifyLoaded();
-  }, () => { idx.full.state = 'idle'; });
+  }, () => { idx.full.state = 'idle'; }); // 失敗時只用名稱搜尋，下次輸入再試
 }
 // 命中範圍可能跨過 owner 與名稱之間的 /，所以在全名上比對，再依兩段切開標記
 function highlightRepo(full, terms) {
@@ -1211,6 +1257,8 @@ searchCtrl = UI.createSearch({
     const wantFull = terms.some(w => w.length >= 2 || UI.isCjk(w));
     if (wantFull) loadFull();
     const full = idx.full.map;
+    // 每個詞取符合的最高一級：名稱開頭 > 全名包含 > topic 完全相同 > 說明包含；
+    // 所有詞都要符合，整筆依各詞中最低的一級排序，同級依總 star
     const scored = [];
     for (const r of idx.basic.rows) {
       const f = full && wantFull ? full.get(r.full) : null;
@@ -1223,6 +1271,7 @@ searchCtrl = UI.createSearch({
         else if (f && (term.length >= 2 || UI.isCjk(term))) {
           if (f.topics.includes(term)) { s = 2; if (!snip) snip = '#' + esc(term); }
           else {
+            // 先比對譯文再比對原文，片段顯示命中的那一段；譯文片段標上翻譯語言
             const hit = f.texts.find(x => x.key.includes(term));
             if (hit) {
               s = 3;
