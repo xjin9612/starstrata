@@ -473,7 +473,7 @@ async function viewNew(route, meta) {
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) {
     const lname = langName(route.lang);
-    return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
+    return head + emptyHtml('filter', esc(t('new.filterNone', { lang: lname })), esc(t('new.filterNoneText')), `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
   }
   const card = it => cardHtml(it, { unit: t('unit.daily'), created: true, showNew: false, markSeen: true, nullLabel: it.from_search ? t('card.fromSearch') : '' });
   return head + moreListHtml(route, meta, list, 'newShown', card, t('new.list'));
@@ -527,7 +527,7 @@ async function viewDaily(route, meta) {
   if (!list.length && byLang.length) return head + topicEmptyHtml(route);
   if (!list.length) {
     const lname = langName(route.lang);
-    return head + emptyHtml('filter', esc(t('tracked.none', { lang: lname })), esc(t('tracked.noneText')), `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
+    return head + emptyHtml('filter', esc(t('daily.filterNone', { lang: lname })), esc(t('daily.filterNoneText')), `<button type="button" class="btn" data-lang="all">${t('empty.showAll')}</button>`);
   }
   recordSeenLater(route, list, meta);
   return head + `<ol class="grid" aria-label="${t('daily.list')}">${list.map(it => cardHtml(it, { unit: t('unit.gain'), markSeen: true })).join('')}</ol>`;

@@ -138,6 +138,21 @@ def test_trending_empty_filter(page: Page, base_url: str) -> None:
     expect(page.locator(".head-count")).to_have_text("共 4 筆・依 GitHub Trending 的名次排序")
 
 
+@pytest.mark.parametrize(
+    ("route", "title"),
+    [("#/new", "今天沒有 Rust 的新上榜 repo"), ("#/daily", "日增排行沒有 Rust 的 repo")],
+    ids=["new", "daily"],
+)
+def test_new_and_daily_language_filter_empty_state(
+    page: Page, base_url: str, route: str, title: str
+) -> None:
+    page.goto(f"{base_url}{route}?lang=rust")
+    _loaded(page)
+    expect(page.locator("#view .empty h2")).to_have_text(title)
+    page.get_by_role("button", name="顯示全部語言").click()
+    expect(page.locator("#view .card").first).to_be_visible()
+
+
 def test_trending_missing_board(page: Page, base_url: str, patch_json: Patch) -> None:
     patch_json("meta", _with_run(trending_missing=[{"period": "daily", "language": "rust"}]))
     page.goto(f"{base_url}#/trending?lang=rust")
