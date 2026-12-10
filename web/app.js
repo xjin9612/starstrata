@@ -228,8 +228,8 @@ function kpisHtml(meta) {
 function renderTabs(route, meta) {
   const items = [
     ['trending', ''],
-    ['alerts', meta && meta.hot_count ? `<span class="badge hot">${fmt(meta.hot_count)}<span class="sr">${t('badge.alerts')}</span></span>` : ''],
-    ['new', meta && !meta.is_first_day && meta.new_count ? `<span class="badge">${fmt(meta.new_count)}<span class="sr">${t('badge.items')}</span></span>` : ''],
+    ['alerts', meta && meta.hot_count ? `<span class="badge hot">${fmt(meta.hot_count)}<span class="sr">${t(meta.hot_count === 1 ? 'badge.alertsOne' : 'badge.alerts')}</span></span>` : ''],
+    ['new', meta && !meta.is_first_day && meta.new_count ? `<span class="badge">${fmt(meta.new_count)}<span class="sr">${t(meta.new_count === 1 ? 'badge.itemsOne' : 'badge.items')}</span></span>` : ''],
     ['daily', ''],
     ['tracked', ''],
     ['reports', meta && meta.reports_new ? `<span class="badge new">${t('reports.newBadge')}<span class="sr">${esc(t('reports.newSr', { n: meta.reports_new }))}</span></span>` : '']
@@ -258,6 +258,7 @@ function sparkHtml(vals) {
   const nums = vals.filter(v => v !== null);
   if (!nums.length) return `<span class="sr">${t('card.sparkNone')}</span>`;
   const W = 72, H = 22, P = 3, max = Math.max(...nums, 1), min = Math.min(...nums, 0);
+  const sum = nums.reduce((a, b) => a + b, 0);
   const x = i => P + i * (W - 2 * P) / (vals.length - 1), y = v => H - P - (v - min) / (max - min) * (H - 2 * P);
   let d = '', pen = false, lastI = -1;
   vals.forEach((v, i) => {
@@ -268,7 +269,7 @@ function sparkHtml(vals) {
     const isolated = v !== null && (i === 0 || vals[i - 1] === null) && (i === vals.length - 1 || vals[i + 1] === null);
     return (isolated || i === lastI) && v !== null ? `<circle class="sp-d" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${i === lastI ? 2.5 : 1.5}"/>` : '';
   }).join('');
-  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="sp-b" x1="${P}" x2="${W - P}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/><path class="sp-l" d="${d}"/>${dots}</svg><span class="sr">${esc(t('card.spark', { n: fmt(nums.reduce((a, b) => a + b, 0)) }))}</span>`;
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="sp-b" x1="${P}" x2="${W - P}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/><path class="sp-l" d="${d}"/>${dots}</svg><span class="sr">${esc(t(sum === 1 ? 'card.sparkOne' : 'card.spark', { n: fmt(sum) }))}</span>`;
 }
 
 const trLang = () => META?.translation_lang || null;
@@ -540,7 +541,7 @@ const multBar = (x, maxX) => (maxX <= 1 ? 4 : Math.max(4, Math.round(Math.log(Ma
 async function viewAlerts(route, meta) {
   const rule = meta.alert_rule;
   const d = rule.baseline_days;
-  const ruleText = t('alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t('alerts.cool', { c: rule.cooldown_days }) : '' });
+  const ruleText = t('alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t(rule.cooldown_days === 1 ? 'alerts.coolOne' : 'alerts.cool', { c: rule.cooldown_days }) : '' });
   const headArgs = { title: t('alerts.title'), desc: t('alerts.desc'), rule: esc(ruleText) };
   const head = headHtml(headArgs);
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), esc(t('alerts.day1', { d })));
