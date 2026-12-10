@@ -1,7 +1,7 @@
 """把 reports.render() 產生的週報、月報 Markdown 轉成 dashboard 顯示用的 HTML。
 
 報告格式由 render() 固定產生，只轉換它會用到的語法，不引入 Markdown 套件：
-- 標題 `#`（不輸出，由頁面顯示）、`##`、`###`，層級各下移一級。
+- 標題：`##` 轉成 h2，`###` 轉成 h3；`#` 不輸出，由頁面的 h1 顯示。
 - 段落、`- ` 清單、`> ` 引言、表格（對齊列的 `---:` 靠右）。
 - 整行的 `<details><summary>文字</summary>` 與 `</details>`，摘要文字照樣跳脫。
 - 行內：反斜線跳脫、`**粗體**`、行內 code、`[owner/name](https://github.com/owner/name)` 連結。
