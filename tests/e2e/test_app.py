@@ -1119,7 +1119,51 @@ def test_tabs_fit_on_mobile_without_scrolling(page: Page, base_url: str) -> None
     tabs = page.locator("#tabs")
     assert tabs.evaluate("e => e.scrollWidth - e.clientWidth") <= 0
     rows = {round(b["y"]) for b in (t.bounding_box() for t in tabs.locator("a.tab").all()) if b}
-    assert len(rows) == 2
+    assert len(rows) == 3
+
+
+# 每個分頁的內容寬度、超出分頁或視窗的部分，以及分頁列本身是否需要捲動。
+_TABS_JS = """() => {
+  const tabs = document.getElementById('tabs');
+  const outer = tabs.getBoundingClientRect();
+  return {
+    scroll: tabs.scrollWidth - tabs.clientWidth,
+    clipped: [...tabs.querySelectorAll('a.tab')].filter(a => {
+      const r = a.getBoundingClientRect();
+      return a.scrollWidth > a.clientWidth || r.left < outer.left - 0.5
+        || r.right > outer.right + 0.5 || r.right > window.innerWidth;
+    }).map(a => a.textContent),
+  };
+}"""
+
+
+@pytest.mark.parametrize("width", [320, 360, 390])
+@pytest.mark.parametrize("lang", ["zh", "en"])
+def test_all_tabs_are_fully_visible_on_mobile(
+    page: Page, base_url: str, base_url_en: str, lang: str, width: int
+) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto((base_url if lang == "zh" else base_url_en) + "#/trending")
+    _loaded(page)
+    expect(page.locator("#tabs .badge")).to_have_count(3)
+    result = page.evaluate(_TABS_JS)
+    assert result["scroll"] <= 0
+    assert result["clipped"] == []
+    _assert_no_horizontal_scroll(page)
+
+
+def test_tab_with_long_badge_fits_on_narrow_mobile(
+    page: Page, base_url_en: str, patch_json: Patch
+) -> None:
+    patch_json("meta", lambda meta: meta | {"hot_count": 12345, "new_count": 12345})
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(base_url_en + "#/trending")
+    _loaded(page)
+    expect(page.locator("#tabs .badge.hot")).to_contain_text("12,345")
+    result = page.evaluate(_TABS_JS)
+    assert result["scroll"] <= 0
+    assert result["clipped"] == []
+    _assert_no_horizontal_scroll(page)
 
 
 @pytest.mark.parametrize("route", ["#/trending", "#/repo/hot/rocket"])
@@ -1534,7 +1578,7 @@ def _assert_no_horizontal_scroll(page: Page) -> None:
     assert result["over"] <= 0, result["wide"]
 
 
-@pytest.mark.parametrize("width", [360, 768, 1440, 2560])
+@pytest.mark.parametrize("width", [320, 360, 768, 1440, 2560])
 @pytest.mark.parametrize("route", ROUTES)
 def test_no_horizontal_scroll(page: Page, base_url: str, width: int, route: str) -> None:
     page.set_viewport_size({"width": width, "height": 900})
@@ -1543,7 +1587,7 @@ def test_no_horizontal_scroll(page: Page, base_url: str, width: int, route: str)
     _assert_no_horizontal_scroll(page)
 
 
-@pytest.mark.parametrize("width", [360, 1440])
+@pytest.mark.parametrize("width", [320, 360, 1440])
 @pytest.mark.parametrize("route", ROUTES)
 def test_english_no_horizontal_scroll(page: Page, base_url_en: str, width: int, route: str) -> None:
     page.set_viewport_size({"width": width, "height": 900})
@@ -1560,6 +1604,16 @@ def test_report_new_mark_boundary(
     page.goto(f"{base_url}#/reports")
     # 2026-W47 結束於 11-22：距 11-29 是 7 天，距 11-30 是 8 天。
     expect(page.locator(".rp-item").first.locator(".flag.new")).to_have_count(fresh)
+
+
+def test_long_back_label_wraps_on_mobile(page: Page, base_url_en: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(base_url_en + "#/trending?period=weekly&sort=stars")
+    _loaded(page)
+    page.locator('#view a[href="#/repo/o/steady"]').first.click()
+    expect(page.locator(".btn.back")).to_contain_text("Stars gained")
+    _loaded(page)
+    _assert_no_horizontal_scroll(page)
 
 
 def test_seen_store_keeps_newest_entries(page: Page, base_url: str) -> None:

@@ -375,7 +375,7 @@ function filtersHtml(route, langs, periods, sorts, topics) {
   const sort = sorts ? `<div class="seg" role="group" aria-label="${t('filter.sort')}">${sorts.map(k => `<button type="button" data-sort="${k}" aria-pressed="${route.sort === k}">${t('sort.' + k)}</button>`).join('')}</div>` : '';
   const hasActive = route.lang !== 'all' || route.topic !== 'all';
   const clear = hasActive ? `<button type="button" class="btn btn-sm" data-clear-filters>${esc(t('filter.clear'))}</button>` : '';
-  const right = per || sort || clear ? `<div class="f-right">${per}${sort}${clear}</div>` : '';
+  const right = per || sort || clear ? `<div class="f-right f-group">${per}${sort}${clear}</div>` : '';
   return `<div class="f-row">
       <div class="f-left">${chips}${topicChipsHtml(route, topics)}</div>
       ${right}
