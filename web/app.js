@@ -1062,7 +1062,7 @@ function measureSticky() {
 function updateStuck() {
   updateToc();
   const mini = $('#view .d-mini');
-  const anchor = $('#view .d-head h1, #view .d-head h2, #view .rp-head h1, #view .rp-head h2');
+  const anchor = $('#view .d-head h1, #view .rp-head h1');
   if (mini && anchor) mini.hidden = anchor.getBoundingClientRect().bottom > 0;
   const f = $('#filters');
   if (!f) return;

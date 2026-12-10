@@ -429,6 +429,18 @@ def test_repo_with_fewer_stars_shows_negative_gains(
     expect(chart.locator(".t-val")).to_have_text("-4")
 
 
+@pytest.mark.parametrize(("width", "title"), [(390, "24px"), (1280, "28px")])
+def test_note_and_review_headings_keep_their_size_under_repo_title(
+    page: Page, base_url: str, width: int, title: str
+) -> None:
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(f"{base_url}#/repo/hot/rocket")
+    expect(page.locator(".d-head h1")).to_have_css("font-size", title)
+    expect(page.locator("#view .core-box h2")).to_have_css("font-size", "14px")
+    page.goto(f"{base_url}#/repo/o/steady")
+    expect(page.locator(".note-box h2")).to_have_css("font-size", "14px")
+
+
 def test_repo_with_note_and_translation(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/repo/o/steady")
     note = page.locator(".note-box")

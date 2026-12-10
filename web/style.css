@@ -122,7 +122,7 @@
 .rp-tops span { overflow-wrap: anywhere; }
 .rp-titlecard { margin-top: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
 .rp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 24px; flex-wrap: wrap; padding: 20px 24px; }
-.rp-head h1, .rp-head h2 { margin: 0; font-size: 28px; line-height: 36px; }
+.rp-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
 .rp-meta { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .rp-toc-m { border-top: 1px solid var(--border); }
 .rp-toc-m summary { padding: 12px 24px; font-weight: 600; cursor: pointer; }
@@ -238,8 +238,8 @@ table.data { width: 100%; border-collapse: collapse; }
 .empty-inset span { color: var(--muted); font-size: 14px; }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .charts > .panel + .panel { border-left: 1px solid var(--border); }
-.d-head h1, .d-head h2 { margin: 0; font-size: 28px; line-height: 36px; overflow-wrap: anywhere; }
-.d-head h1 .own, .d-head h2 .own, .d-mini-title .own { font-weight: 400; color: var(--muted); }
+.d-head h1 { margin: 0; font-size: 28px; line-height: 36px; overflow-wrap: anywhere; }
+.d-head h1 .own, .d-mini-title .own { font-weight: 400; color: var(--muted); }
 .d-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .d-mini { display: none; }
 .d-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: start; }
@@ -333,7 +333,7 @@ table.data { width: 100%; border-collapse: collapse; }
   .f-right { margin-left: 0; flex-wrap: wrap; }
   .grid { grid-template-columns: 1fr; gap: 12px; }
   .d-head { grid-template-columns: 1fr; }
-  .d-head h1, .d-head h2 { font-size: 24px; line-height: 32px; }
+  .d-head h1 { font-size: 24px; line-height: 32px; }
   .panel { padding: 14px 12px 8px; }
   .charts { grid-template-columns: 1fr; }
   .charts > .panel + .panel { border-left: 0; border-top: 1px solid var(--border); }
@@ -360,7 +360,7 @@ table.data { width: 100%; border-collapse: collapse; }
   .data td.repo, .data td.wide { grid-column: 1 / -1; }
   .data td.repo::before { display: none; }
   /* owner 自成一行，repo 名稱不和 owner 擠在同一行而從中間斷開 */
-  .data .repo .own, .d-head h1 .own, .d-head h2 .own { display: block; }
+  .data .repo .own, .d-head h1 .own { display: block; }
   .mult-bar { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
