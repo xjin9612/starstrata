@@ -310,7 +310,8 @@ function cardHtml(it, opts = {}) {
   </article></li>`;
 }
 
-function emptyHtml(kind, title, text, action = '') {
+// pageTitle：整頁只有這個空狀態時用 h1，接在頁首卡後面時用 h2
+function emptyHtml(kind, title, text, action = '', pageTitle = false) {
   const L = ['#5eead4', '#2dd4bf', '#14b8a6', '#0f766e'];
   let art;
   if (kind === 'error') {
@@ -328,9 +329,9 @@ function emptyHtml(kind, title, text, action = '') {
   }
   return `<div class="empty" role="status">
     <svg width="120" height="80" viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="10" fill="#0f172a"/>${art}</svg>
-    <h2>${title}</h2><p>${text}</p>${action}</div>`;
+    ${pageTitle ? `<h1 tabindex="-1">${title}</h1>` : `<h2>${title}</h2>`}<p>${text}</p>${action}</div>`;
 }
-const errorHtml = () => emptyHtml('error', t('error.title'), t('error.text'), `<button type="button" class="btn" data-retry>${t('error.retry')}</button>`);
+const errorHtml = () => emptyHtml('error', t('error.title'), t('error.text'), `<button type="button" class="btn" data-retry>${t('error.retry')}</button>`, true);
 
 const skCards = n => `<ol class="grid" aria-hidden="true">${Array.from({ length: n }, () => `<li><div class="card sk-card">
   <span class="sk w30"></span><span class="sk h24 w70"></span><span class="sk h28 w50"></span><span class="sk w90"></span><span class="sk w70"></span></div></li>`).join('')}</ol>`;
@@ -621,7 +622,7 @@ async function viewReport(route) {
   let rp;
   try { rp = await getData(key); }
   catch (e) {
-    if (e instanceof NotFound) return backHtml('#/reports', t('reports.toList')) + emptyHtml('quiet', t('reports.notFound'), esc(t('reports.notFoundText', { period: route.period })), `<a class="btn" href="#/reports">${t('reports.toList')}</a>`);
+    if (e instanceof NotFound) return backHtml('#/reports', t('reports.toList')) + emptyHtml('quiet', t('reports.notFound'), esc(t('reports.notFoundText', { period: route.period })), `<a class="btn" href="#/reports">${t('reports.toList')}</a>`, true);
     throw e;
   }
   const idx = (await getData('reports/index')).items.filter(r => r.kind === rp.kind);
@@ -663,7 +664,7 @@ function backHtml(fallbackHref = '#/trending', fallbackLabel = t('repo.toTrendin
 }
 
 async function viewRepo(route) {
-  const notFound = () => backHtml() + emptyHtml('quiet', t('repo.notFound'), t('repo.notFoundText', { name: `<b>${esc(route.full)}</b>` }), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`);
+  const notFound = () => backHtml() + emptyHtml('quiet', t('repo.notFound'), t('repo.notFoundText', { name: `<b>${esc(route.full)}</b>` }), `<a class="btn" href="#/trending">${t('empty.viewTrending')}</a>`, true);
   if (route.full.split('/').some(s => s === '' || s === '.' || s === '..')) return notFound();
   let det;
   try { det = await getData('repos/' + route.full); }

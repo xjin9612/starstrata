@@ -480,6 +480,38 @@ def test_repo_not_found(page: Page, base_url: str, failed_requests: list[str]) -
     failed_requests.clear()
 
 
+def _assert_page_title(page: Page, text: str) -> None:
+    h1 = page.locator("#view h1")
+    expect(h1).to_have_text(text)
+    expect(h1).to_have_count(1)
+    assert h1.evaluate("e => getComputedStyle(e).fontSize") == "20px"
+
+
+def test_error_page_has_single_h1(page: Page, base_url: str) -> None:
+    page.add_init_script(
+        "window.__logged = []; console.error = e => window.__logged.push(String(e));"
+    )
+    page.route("**/data/meta.json", lambda route: route.abort())
+    page.goto(f"{base_url}#/trending")
+    _assert_page_title(page, "資料讀取失敗")
+    assert page.evaluate("window.__logged.length") == 1
+
+
+@pytest.mark.parametrize(
+    ("route", "title"),
+    [("#/repo/nobody/nothing", "找不到這個 repo"), ("#/reports/weekly/2099-W01", "找不到這份報告")],
+    ids=["repo", "report"],
+)
+def test_not_found_page_has_single_h1(
+    page: Page, base_url: str, failed_requests: list[str], route: str, title: str
+) -> None:
+    page.goto(base_url + route)
+    _assert_page_title(page, title)
+    page.wait_for_load_state("networkidle")
+    assert len(failed_requests) == 1
+    failed_requests.clear()
+
+
 def test_spark_with_star_loss_stays_inside_its_box(
     page: Page, base_url: str, patch_json: Patch
 ) -> None:
