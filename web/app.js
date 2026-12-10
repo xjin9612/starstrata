@@ -189,7 +189,8 @@ function renderHeaderAndNotice(meta) {
   const tz = meta.timezone || 'Asia/Taipei';
   $('#hdrDate').textContent = meta.data_date || '—';
   if (meta.data_date) $('#hdrDate').setAttribute('datetime', meta.data_date);
-  $('#hdrUpd').textContent = meta.collected_at ? t('hdr.updated', { time: fmtTime(meta.collected_at, tz) }) : '';
+  const sep = `<span class="upd-sep" aria-hidden="true">${LOCALE === 'en' ? ' · ' : '・'}</span>`;
+  $('#hdrUpd').innerHTML = meta.collected_at ? sep + esc(t('hdr.updated', { time: fmtTime(meta.collected_at, tz) })) : '';
   const msgs = [];
   if (meta.collected_at && Date.now() - Date.parse(meta.collected_at) > STALE_HOURS * 3600e3)
     msgs.push(t('notice.stale', { time: fmtTime(meta.collected_at, tz, true) }));

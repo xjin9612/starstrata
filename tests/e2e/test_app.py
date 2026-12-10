@@ -168,6 +168,21 @@ def test_data_exactly_36_hours_old_has_no_notice(page: Page, base_url: str) -> N
     expect(page.locator("#notice")).to_be_hidden()
 
 
+@pytest.mark.parametrize(
+    ("lang", "text"), [("zh", "07:38 更新"), ("en", "Updated 07:38")], ids=["zh", "en"]
+)
+def test_update_time_is_visible_on_mobile(
+    page: Page, base_url: str, base_url_en: str, lang: str, text: str
+) -> None:
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.goto((base_url if lang == "zh" else base_url_en) + "#/trending")
+    _loaded(page)
+    upd = page.locator("#hdrUpd")
+    expect(upd).to_be_visible()
+    assert upd.inner_text() == text
+    expect(page.locator("#hdrDate")).to_be_visible()
+
+
 def test_stale_and_partial_notice(page: Page, base_url: str, patch_json: Patch) -> None:
     patch_json("meta", _with_run(search_ok=False, repos_missing=3))
     page.clock.set_fixed_time(COLLECTED + timedelta(hours=36, minutes=1))

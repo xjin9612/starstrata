@@ -314,7 +314,8 @@ table.data { width: 100%; border-collapse: collapse; }
   .kpi dd.none { font-size: 16px; }
 }
 @media (max-width: 720px) {
-  .hdr-date .lbl, .hdr-date .upd { display: none; }
+  .hdr-date { display: flex; flex-direction: column; align-items: flex-end; line-height: 18px; }
+  .hdr-date .lbl, .hdr-date .upd-sep { display: none; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi dd.mono { font-size: 18px; }
   .kpi dd.none { font-size: 16px; }
