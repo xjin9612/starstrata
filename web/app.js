@@ -556,7 +556,7 @@ const multBar = (x, maxX) => (maxX <= 1 ? 4 : Math.max(4, Math.round(Math.log(Ma
 async function viewAlerts(route, meta) {
   const rule = meta.alert_rule; // 後端一定輸出，不在前端寫死預設值
   const d = rule.baseline_days;
-  const ruleText = t('alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t(rule.cooldown_days === 1 ? 'alerts.coolOne' : 'alerts.cool', { c: rule.cooldown_days }) : '' });
+  const ruleText = t(d === 1 ? 'alerts.ruleOne' : 'alerts.rule', { d, m: rule.multiplier, min: fmt(rule.min_daily_stars), cool: rule.cooldown_days ? t(rule.cooldown_days === 1 ? 'alerts.coolOne' : 'alerts.cool', { c: rule.cooldown_days }) : '' });
   const headArgs = { title: t('alerts.title'), desc: t('alerts.desc'), rule: esc(ruleText) };
   const head = headHtml(headArgs);
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), esc(t('alerts.day1', { d })));

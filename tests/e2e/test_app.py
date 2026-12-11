@@ -1717,7 +1717,7 @@ def test_seen_store_keeps_newest_entries(page: Page, base_url: str) -> None:
 
 def test_english_uses_singular_for_one(page: Page, base_url_en: str, patch_json: Patch) -> None:
     def one(meta: Any) -> Any:
-        rule = meta["alert_rule"] | {"cooldown_days": 1}
+        rule = meta["alert_rule"] | {"baseline_days": 1, "cooldown_days": 1}
         return meta | {"hot_count": 1, "new_count": 1, "alert_rule": rule}
 
     def spark(body: Any) -> Any:
@@ -1735,6 +1735,7 @@ def test_english_uses_singular_for_one(page: Page, base_url_en: str, patch_json:
     expect(page.locator('#tabs a[href="#/new"] .badge .sr')).to_have_text(" item")
     page.locator('#tabs a[href="#/alerts"]').click()
     expect(page.locator(".rule")).to_contain_text("Each repo alerts at most once a day.")
+    expect(page.locator(".rule")).to_contain_text("With less than 1 day of history,")
 
 
 def test_english_missing_board_name(page: Page, base_url_en: str, patch_json: Patch) -> None:
