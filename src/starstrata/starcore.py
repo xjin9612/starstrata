@@ -83,7 +83,7 @@ def _reviews(articles: Any, labels: dict[str, str], base: str) -> dict[str, Revi
         rating = item.get("rating") if isinstance(item, dict) else None
         if not isinstance(repo, str) or not _REPO.fullmatch(repo):
             raise _Invalid(f"articles.json 有不合格式的 repo：{repo!r}")
-        if rating not in labels:
+        if not isinstance(rating, str) or rating not in labels:
             raise _Invalid(f"articles.json 的 {repo} 推薦程度 {rating!r} 不在 tags.json")
         # _REPO 只允許網址路徑可直接使用的字元，不需要再編碼
         reviews[repo.lower()] = Review(url=f"{base}#/a/{repo}", rating=labels[rating])

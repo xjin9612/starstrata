@@ -129,6 +129,8 @@ def test_client_error_is_not_retried(cfg: Config, caplog: pytest.LogCaptureFixtu
         ([], TAGS),
         ({"items": [{"repo": "no-slash", "rating": "must"}]}, TAGS),
         ({"items": [{"repo": "o/r", "rating": "great"}]}, TAGS),
+        ({"items": [{"repo": "o/r", "rating": ["must"]}]}, TAGS),
+        ({"items": [{"repo": "o/r", "rating": {}}]}, TAGS),
         ({"items": ["o/r"]}, TAGS),
         (ARTICLES, {"ratings": [{"key": "must"}]}),
         (ARTICLES, {}),
