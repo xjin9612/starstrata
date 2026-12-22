@@ -20,7 +20,7 @@ class NotFound extends Error {}
 const dataCache = UI.createDataCache({
   base: DATA_BASE,
   NotFound,
-  onInvalidate: () => { META = null; },
+  onInvalidate: () => { META = null; resetIndex(); },
 });
 function getData(path) {
   return dataCache.get(path.split('/').map(encodeURIComponent).join('/'));
@@ -1207,30 +1207,35 @@ document.addEventListener('keydown', e => {
 /* ===== 搜尋 ===== */
 const MAX_RESULTS = 8;
 // 名稱搜尋用 search-index；有 2 個字元以上或含中文字的詞時才載入 search-full（說明與 topics）
-const idx = { basic: { state: 'idle', rows: null }, full: { state: 'idle', map: null } };
+const newIndex = () => ({ basic: { state: 'idle', rows: null }, full: { state: 'idle', map: null } });
+let idx = newIndex();
 let searchCtrl = null;
+// 換成新物件：重設前送出的請求回來時只寫進舊物件
+function resetIndex() { idx = newIndex(); }
 
 function loadBasic() {
-  if (idx.basic.state === 'loading' || idx.basic.state === 'ready') return;
-  idx.basic.state = 'loading';
+  const { basic } = idx;
+  if (basic.state === 'loading' || basic.state === 'ready') return;
+  basic.state = 'loading';
   getData('search-index').then(rows => {
-    idx.basic.rows = rows.map(([full, lang, stars]) => ({ full, lang, stars, key: full.toLowerCase(), nameKey: (full.split('/')[1] || '').toLowerCase() }));
-    idx.basic.state = 'ready';
-  }, () => { idx.basic.state = 'error'; }).then(() => searchCtrl?.notifyLoaded());
+    basic.rows = rows.map(([full, lang, stars]) => ({ full, lang, stars, key: full.toLowerCase(), nameKey: (full.split('/')[1] || '').toLowerCase() }));
+    basic.state = 'ready';
+  }, () => { basic.state = 'error'; }).then(() => searchCtrl?.notifyLoaded());
 }
 function loadFull() {
-  if (idx.full.state !== 'idle') return;
-  idx.full.state = 'loading';
+  const { full: index } = idx;
+  if (index.state !== 'idle') return;
+  index.state = 'loading';
   // 每筆 [full_name, description, description_tr, topics]；原文與譯文都可搜尋
   getData('search-full').then(rows => {
     const texts = (...xs) => xs.filter(Boolean).map(x => ({ text: x, key: x.toLowerCase() }));
-    idx.full.map = new Map(rows.map(([full, desc, tr, topics]) => {
+    index.map = new Map(rows.map(([full, desc, tr, topics]) => {
       const all = texts(tr, desc);
       return [full, { tr: tr ? all[0] : null, texts: all, topics: (topics || []).map(x => x.toLowerCase()) }];
     }));
-    idx.full.state = 'ready';
+    index.state = 'ready';
     searchCtrl?.notifyLoaded();
-  }, () => { idx.full.state = 'idle'; }); // 失敗時只用名稱搜尋，下次輸入再試
+  }, () => { index.state = 'idle'; }); // 失敗時只用名稱搜尋，下次輸入再試
 }
 // 命中範圍可能跨過 owner 與名稱之間的 /，所以在全名上比對，再依兩段切開標記
 function highlightRepo(full, terms) {
@@ -1264,7 +1269,7 @@ searchCtrl = UI.createSearch({
   kbdEl: $('.search .kbd'),
   loadIndex: loadBasic,
   getState: () => idx.basic.state,
-  resetIndex: () => { idx.basic.state = 'idle'; },
+  resetIndex,
   maxResults: MAX_RESULTS,
   openHref: href => { location.hash = href; },
   t,

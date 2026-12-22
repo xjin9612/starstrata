@@ -703,6 +703,59 @@ def test_search_index_failure_retries_when_search_box_is_focused_again(
     expect(page.locator("#qList .dd-item .dd-name").first).to_have_text("hot/rocket")
 
 
+def _next_day(page: Page) -> None:
+    """瀏覽器時鐘跨過 UTC 日期後，分頁回到前景。"""
+    page.clock.set_fixed_time(COLLECTED + timedelta(days=1, hours=2))
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+
+
+def _add_repo(route: Route) -> None:
+    """在兩份搜尋索引加入一個新 repo。"""
+    rows = route.fetch().json()
+    full = route.request.url.endswith("search-full.json")
+    rows.append(["new/arrival", "freshly baked", None, []] if full else ["new/arrival", "Go", 7])
+    route.fulfill(json=rows)
+
+
+def test_search_finds_new_repos_after_the_day_changes(page: Page, base_url: str) -> None:
+    page.goto(base_url)
+    _loaded(page)
+    q, names = page.locator("#q"), page.locator("#qList .dd-item .dd-name")
+    q.fill("rocketry")
+    expect(names.first).to_have_text("hot/rocket")
+    page.route("**/data/search-*.json", _add_repo)
+    _next_day(page)
+    q.fill("arrival")
+    expect(names).to_have_text(["new/arrival"])
+    q.fill("freshly")
+    expect(names).to_have_text(["new/arrival"])
+
+
+def test_index_requested_before_the_day_changes_does_not_replace_the_new_one(
+    page: Page, base_url: str
+) -> None:
+    held: list[Route] = []
+    page.route("**/data/search-index.json", held.append)
+    page.goto(base_url)
+    _loaded(page)
+    q, names = page.locator("#q"), page.locator("#qList .dd-item .dd-name")
+    q.fill("arrival")
+    expect(page.locator("#qFoot")).to_contain_text("載入")
+    _next_day(page)
+    q.fill("arriva")
+    for _ in range(50):
+        if len(held) == 2:
+            break
+        page.wait_for_timeout(20)
+    old, new = held
+    _add_repo(new)
+    expect(names).to_have_text(["new/arrival"])
+    old.continue_()
+    page.wait_for_load_state("networkidle")
+    q.fill("arrival")
+    expect(names).to_have_text(["new/arrival"])
+
+
 def test_data_requests_revalidate_with_server(page: Page, base_url: str) -> None:
     page.add_init_script("""
       window.__fetches = [];
