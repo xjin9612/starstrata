@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from starstrata.cli import EXIT_USAGE, UsageError, main, thread_id
+from starstrata.site_dir import MARKER
 from starstrata.telegram import TelegramError
 from tests.snapshot_builder import repo, search, write_day
 
@@ -181,12 +182,14 @@ def test_site_with_invalid_notes_keeps_existing_output(tmp_path: Path) -> None:
     write_day(tmp_path / "data", date(2026, 11, 1), repos=[repo("R_a", 1)])
     out = tmp_path / "_site"
     out.mkdir()
+    (out / MARKER).touch()
     (out / "keep.txt").write_text("old", encoding="utf-8")
     notes = tmp_path / "notes.toml"
     notes.write_text('["o/a"]\nnote = ""\nupdated = 2026-11-24\n', encoding="utf-8")
     args = _args(tmp_path, "site", "--out", str(out), "--notes", str(notes))
     assert main([*args, "--reports", str(tmp_path / "reports")]) == EXIT_USAGE
-    assert [p.name for p in out.iterdir()] == ["keep.txt"]
+    assert sorted(p.name for p in tmp_path.iterdir() if "site" in p.name) == ["_site"]
+    assert sorted(p.name for p in out.iterdir()) == [MARKER, "keep.txt"]
     assert (out / "keep.txt").read_text(encoding="utf-8") == "old"
 
 

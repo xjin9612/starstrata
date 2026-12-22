@@ -22,6 +22,7 @@ from starstrata.ingest import SyncResult, sync
 from starstrata.messages import MESSAGES
 from starstrata.notes import load_notes
 from starstrata.site import build_site
+from starstrata.site_dir import SiteDirError, replacing
 from starstrata.site_page import SOCIAL_PREVIEW, detect_repo
 from starstrata.snapshots import RepoMeta, write_text_atomic
 from starstrata.starcore import load_reviews
@@ -185,7 +186,7 @@ def cmd_backfill(args: argparse.Namespace, cfg: Config) -> int:
 
 
 def _check_site_out(args: argparse.Namespace) -> None:
-    """--out 會被清空：不可等於或包含工作目錄與任何輸入路徑，也不可位於輸入路徑底下。"""
+    """--out 會整個換掉：不可等於或包含工作目錄與任何輸入路徑，也不可位於輸入路徑底下。"""
     out = args.out.resolve()
     sources = [
         args.data,
@@ -210,29 +211,30 @@ def cmd_site(args: argparse.Namespace, cfg: Config) -> int:
     if (args.starcore_articles is None) != (args.starcore_tags is None):
         raise UsageError("--starcore-articles 與 --starcore-tags 要一起給")
     _check_site_out(args)
-    _report_sync(sync(args.db, cfg, args.data))
-    conn = db.connect(args.db)
-    try:
-        stats = build_site(
-            conn,
-            cfg,
-            args.out,
-            args.web,
-            datetime.now(UTC),
-            _translations(args.data, cfg),
-            data_root=args.data,
-            github_repo=detect_repo(os.environ, Path.cwd()),
-            notes=load_notes(args.notes),
-            reports_root=args.reports,
-            reviews=load_reviews(
-                cfg, articles_file=args.starcore_articles, tags_file=args.starcore_tags
-            ),
-        )
-    finally:
-        conn.close()
-    for source, name in ((args.icon, "icon.svg"), (args.social_preview, SOCIAL_PREVIEW)):
-        if source.is_file():
-            shutil.copyfile(source, args.out / name)
+    with replacing(args.out) as out:
+        _report_sync(sync(args.db, cfg, args.data))
+        conn = db.connect(args.db)
+        try:
+            stats = build_site(
+                conn,
+                cfg,
+                out,
+                args.web,
+                datetime.now(UTC),
+                _translations(args.data, cfg),
+                data_root=args.data,
+                github_repo=detect_repo(os.environ, Path.cwd()),
+                notes=load_notes(args.notes),
+                reports_root=args.reports,
+                reviews=load_reviews(
+                    cfg, articles_file=args.starcore_articles, tags_file=args.starcore_tags
+                ),
+            )
+        finally:
+            conn.close()
+        for source, name in ((args.icon, "icon.svg"), (args.social_preview, SOCIAL_PREVIEW)):
+            if source.is_file():
+                shutil.copyfile(source, out / name)
     log.info(
         "dashboard 已產生到 %s：資料日期 %s，%d 個 repo",
         args.out,
@@ -449,7 +451,7 @@ def build_parser() -> argparse.ArgumentParser:
     when.add_argument("--period", help="直接指定 weekly 或 monthly 的期間，例如 2026-W48、2026-11")
     p_report.add_argument("--reports", type=Path, default=Path("reports"), help="報告根目錄")
     p_site = sub.add_parser("site", help="產生 dashboard 靜態網站")
-    p_site.add_argument("--out", type=Path, default=Path("_site"), help="輸出目錄，會先清空")
+    p_site.add_argument("--out", type=Path, default=Path("_site"), help="輸出目錄，整個換掉")
     p_site.add_argument("--web", type=Path, default=Path("web"), help="前端靜態檔目錄")
     p_site.add_argument("--icon", type=Path, default=Path("assets/icon.svg"))
     p_site.add_argument("--notes", type=Path, default=Path("notes.toml"), help="作者短評")
@@ -499,6 +501,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         cfg = load_config(args.config)
         return _COMMANDS[args.command](args, cfg)
-    except (ConfigError, UsageError) as e:
+    except (ConfigError, SiteDirError, UsageError) as e:
         log.error("%s", e)
         return EXIT_USAGE

@@ -13,6 +13,7 @@ __pycache__/
 *.sqlite.rebuild
 *.tmp
 _site/
+._site-*/
 
 # 機敏設定
 .env

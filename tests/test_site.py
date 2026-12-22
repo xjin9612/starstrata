@@ -102,13 +102,9 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
         search_rows=[search("R_b", "o/b")],
     )
     write_jsonl(backfill_path(data, "R_a"), [{"week": "2026-10-25", "days": [1, 0, 0, 0, 0, 0, 2]}])
-    (tmp_path / "_site").mkdir()
-    (tmp_path / "_site" / "stale.txt").write_text("old", encoding="utf-8")
-
     out, stats = _build(cfg, tmp_path, data)
 
     assert stats.latest == date(2026, 11, 2) and stats.repos == 3
-    assert not (out / "stale.txt").exists()
     assert (out / "index.html").is_file()
     assert _read(out / "data" / "meta.json") == {
         "data_date": "2026-11-02",
@@ -438,6 +434,15 @@ def test_cli_site_refuses_out_over_sources(
     assert main([*args, "--out", str(tmp_path / out)]) == 2
     assert {p: p.read_bytes() for p in kept} == before
     assert not (tmp_path / out / "data" / "meta.json").exists()
+
+
+def test_cli_site_refuses_unknown_directories(tmp_path: Path) -> None:
+    args, _ = _site_sources(tmp_path)
+    out = tmp_path / "other"
+    out.mkdir()
+    (out / "keep.txt").write_text("x", encoding="utf-8")
+    assert main([*args, "--out", str(out)]) == 2
+    assert [p.name for p in out.iterdir()] == ["keep.txt"]
 
 
 def test_cli_site_accepts_out_inside_cwd(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

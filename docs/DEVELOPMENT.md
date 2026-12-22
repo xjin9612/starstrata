@@ -97,6 +97,7 @@ uv run python scripts/serve.py --site _site
 | `report_html` | 把報告 Markdown 轉成 dashboard 用的 HTML |
 | `notes` | 讀取並驗證作者短評 `notes.toml` |
 | `starcore` | 讀取 starcore 已發布的文章清單，讓 repo 詳細頁連回評測 |
+| `site_dir` | 檢查輸出目錄，建好網站後整個換掉 |
 | `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結、GitHub 連結與 css、js 的版本參數 |
 | `cli` | 命令列入口 |
 
@@ -352,13 +353,18 @@ Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 
 
 ## Dashboard
 
-`starstrata site` 清空輸出目錄，複製 `web/`、`assets/icon.svg` 與 `assets/social-preview.png`，填入 `index.html`，再從 SQLite 產生 JSON。
+`starstrata site` 在輸出目錄旁的暫存目錄建好網站，再整個換掉輸出目錄：複製 `web/`，填入 `index.html`，從 SQLite 產生 JSON，複製 `assets/icon.svg` 與 `assets/social-preview.png`，最後放一個空的標記檔 `.starstrata-site`。
+
+- 建置失敗時，輸出目錄維持原樣，暫存目錄刪除。
+- 舊網站先改名成備份目錄，新網站換上後才刪除；刪不掉時留下 `.<輸出目錄名稱>-*-old`。
 
 輸出目錄由 `--out` 指定，預設 `_site`。比對前先解析成絕對路徑並展開符號連結。下列情況結束碼 `2`，不刪除也不產生任何檔案：
 
 - 輸出目錄等於或包含工作目錄。
 - 輸出目錄等於或包含 `--data`、`--web`、`--reports`、`--notes`、`--db`、`--icon`、`--social-preview`、`--starcore-articles`、`--starcore-tags` 任一路徑。
 - 輸出目錄位於上述任一路徑底下，例如 `--out data/x`。
+- 輸出目錄有檔案，但沒有 `.starstrata-site`。
+- 輸出位置是檔案或 symlink。
 
 `index.html` 用 HTML 註解標出填入位置，未經處理時仍是合法的頁面：
 

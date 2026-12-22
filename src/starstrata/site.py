@@ -519,7 +519,7 @@ def build_site(
     reports_root: Path | None = None,
     reviews: Mapping[str, Review] | None = None,
 ) -> SiteStats:
-    """清空 out_dir 後重新產生整個網站。
+    """把整個網站寫進空目錄 out_dir。
 
     translations 是 translation.target 的說明譯文，見 translate.load；沒有設定翻譯時為空。
     data_root 是快照根目錄，用來讀最新資料日期的 run.json；為 None 時 collected_at 與 run 為 null。
@@ -528,9 +528,7 @@ def build_site(
     reports_root 是週報與月報的根目錄；為 None 時報告清單是空的。
     reviews 是 starcore 的評測，key 是小寫的 full_name，見 starcore.load_reviews。
     """
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    shutil.copytree(web_dir, out_dir)
+    shutil.copytree(web_dir, out_dir, dirs_exist_ok=True)
     index = out_dir / "index.html"
     if index.is_file():
         index.write_text(
