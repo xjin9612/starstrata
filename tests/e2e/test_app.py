@@ -1309,8 +1309,10 @@ def test_tabs_fit_on_mobile_without_scrolling(page: Page, base_url: str) -> None
     _loaded(page)
     tabs = page.locator("#tabs")
     assert tabs.evaluate("e => e.scrollWidth - e.clientWidth") <= 0
-    rows = {round(b["y"]) for b in (t.bounding_box() for t in tabs.locator("a.tab").all()) if b}
-    assert len(rows) == 4
+    for expected in (2, 4):
+        boxes = [t.bounding_box() for t in tabs.locator(".tab").filter(visible=True).all()]
+        assert len({round(b["y"]) for b in boxes if b}) == expected
+        page.click("[data-tabs-more]")
 
 
 # 每個分頁的內容寬度、超出分頁或視窗的部分，以及分頁列本身是否需要捲動。
@@ -1319,13 +1321,20 @@ _TABS_JS = """() => {
   const outer = tabs.getBoundingClientRect();
   return {
     scroll: tabs.scrollWidth - tabs.clientWidth,
-    clipped: [...tabs.querySelectorAll('a.tab')].filter(a => {
+    clipped: [...tabs.querySelectorAll('.tab')].filter(a => a.offsetParent).filter(a => {
       const r = a.getBoundingClientRect();
       return a.scrollWidth > a.clientWidth || r.left < outer.left - 0.5
         || r.right > outer.right + 0.5 || r.right > window.innerWidth;
     }).map(a => a.textContent),
   };
 }"""
+
+
+def _assert_tabs_fit(page: Page) -> None:
+    result = page.evaluate(_TABS_JS)
+    assert result["scroll"] <= 0
+    assert result["clipped"] == []
+    _assert_no_horizontal_scroll(page)
 
 
 @pytest.mark.parametrize("width", [320, 360, 390])
@@ -1336,11 +1345,13 @@ def test_all_tabs_are_fully_visible_on_mobile(
     page.set_viewport_size({"width": width, "height": 800})
     page.goto((base_url if lang == "zh" else base_url_en) + "#/trending")
     _loaded(page)
-    expect(page.locator("#tabs .badge")).to_have_count(3)
-    result = page.evaluate(_TABS_JS)
-    assert result["scroll"] <= 0
-    assert result["clipped"] == []
-    _assert_no_horizontal_scroll(page)
+    # 收合時爆紅警示與「更多」有徽章；展開後再加上新上榜與報告。
+    badges = page.locator("#tabs .badge").filter(visible=True)
+    expect(badges).to_have_count(2)
+    _assert_tabs_fit(page)
+    page.click("[data-tabs-more]")
+    expect(badges).to_have_count(4)
+    _assert_tabs_fit(page)
 
 
 def test_tab_with_long_badge_fits_on_narrow_mobile(
@@ -1351,10 +1362,8 @@ def test_tab_with_long_badge_fits_on_narrow_mobile(
     page.goto(base_url_en + "#/trending")
     _loaded(page)
     expect(page.locator("#tabs .badge.hot")).to_contain_text("12,345")
-    result = page.evaluate(_TABS_JS)
-    assert result["scroll"] <= 0
-    assert result["clipped"] == []
-    _assert_no_horizontal_scroll(page)
+    page.click("[data-tabs-more]")
+    _assert_tabs_fit(page)
 
 
 @pytest.mark.parametrize("route", ["#/trending", "#/repo/hot/rocket"])
@@ -2028,3 +2037,60 @@ def test_every_route_has_single_h1_and_unbroken_headings(
     assert levels[0] == 1
     for prev, cur in itertools.pairwise(levels):
         assert cur <= prev + 1, f"{route} skipped heading level: {levels}"
+
+
+def test_mobile_tabs_show_the_rest_under_more(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base_url)
+    _loaded(page)
+    more, tabs = page.locator("[data-tabs-more]"), page.locator("#tabs a.tab")
+    expect(tabs.filter(visible=True)).to_have_count(3)
+    expect(more).to_have_attribute("aria-expanded", "false")
+    more.click()
+    expect(more).to_have_attribute("aria-expanded", "true")
+    expect(more).to_be_focused()
+    expect(tabs.filter(visible=True)).to_have_count(7)
+    page.click('#tabs a[href="#/daily"]')
+    # 換頁後收合，按鈕標出目前頁。
+    expect(more).to_have_text(re.compile("目前是日增排行"))
+    expect(more).to_have_attribute("aria-expanded", "false")
+    expect(tabs.filter(visible=True)).to_have_count(3)
+    page.set_viewport_size({"width": 1440, "height": 844})
+    expect(more).to_be_hidden()
+    expect(tabs.filter(visible=True)).to_have_count(7)
+
+
+def test_mobile_filters_are_collapsed_until_opened(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(base_url)
+    _loaded(page)
+    name = page.locator("#view .grid .name").first.bounding_box()
+    assert name and name["y"] + name["height"] <= 844, "第一筆的名稱在首屏內"
+    toggle, chips = page.locator("[data-filters-toggle]"), page.locator("#filters .chips")
+    expect(page.locator('[data-period="weekly"]')).to_be_visible()
+    expect(chips.filter(visible=True)).to_have_count(0)
+    expect(page.locator('[data-sort="stars"]')).to_be_hidden()
+    toggle.click()
+    page.click('[data-lang="python"]')
+    # 套用條件後維持展開，按鈕標出條件數。
+    expect(page.locator('[data-lang="python"]')).to_be_focused()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(toggle.locator(".badge")).to_have_text("1 個條件")
+    toggle.click()
+    expect(chips.filter(visible=True)).to_have_count(0)
+    expect(page.locator("[data-clear-filters]")).to_be_hidden()
+    page.set_viewport_size({"width": 1440, "height": 844})
+    expect(toggle).to_be_hidden()
+    expect(chips.filter(visible=True)).to_have_count(2)
+
+
+def test_topics_use_the_full_width_on_desktop(page: Page, base_url: str) -> None:
+    page.set_viewport_size({"width": 1250, "height": 880})
+    page.goto(base_url)
+    _loaded(page)
+    row, langs, topics, right = (
+        page.locator(s).bounding_box()
+        for s in ("#filters .f-row", ".chips >> nth=0", ".chips >> nth=1", ".f-right")
+    )
+    assert row and langs and topics and right
+    assert topics["width"] == row["width"] and right["y"] == langs["y"]

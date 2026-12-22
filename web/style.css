@@ -49,14 +49,18 @@
 .seen-legend .seen-dot { margin-top: 0; }
 
 /* 篩選 */
-.f-row { display: flex; align-items: center; gap: 8px 12px; padding: 12px 0 14px; }
+/* 桌面：語言與右側控制項同一列，主題列用完整寬度 */
+.f-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 0 14px; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.f-toggle, .tabs-more { display: none; }
+[aria-expanded="true"] > .caret { transform: rotate(180deg); }
 .chip { height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--control-border); display: inline-flex; align-items: center; gap: 6px; background: transparent; cursor: pointer; white-space: nowrap; }
 .chip:hover { background: var(--accent-soft); }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .chip .dot { width: 8px; height: 8px; }
-.f-left { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.f-right { margin-left: auto; display: flex; gap: 10px; flex: none; align-self: flex-start; align-items: center; }
+.f-left { display: contents; }
+.f-left .chips + .chips { grid-column: 1 / -1; }
+.f-right { grid-area: 1 / 2; display: flex; gap: 10px; align-self: start; align-items: center; }
 
 /* 卡片：最寬 4 欄，窄時每張至少 300px、欄數自動減少 */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(300px, calc((100% - 3 * 16px) / 4)), 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
@@ -320,18 +324,27 @@ table.data { width: 100%; border-collapse: collapse; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi dd.mono { font-size: 18px; }
   .kpi dd.none { font-size: 16px; }
-  /* 7 個分頁排成 2 欄 × 4 列，第一個佔整列：英文標籤加徽章在 320px 寬時放不進 3 欄。徽章放不下時換到標籤下一行 */
+  /* 2 欄：英文標籤加徽章在 320px 寬時放不進 3 欄。徽章放不下時換到標籤下一行 */
   .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tab { justify-content: center; flex-wrap: wrap; gap: 0 6px; height: auto; min-height: 38px; padding: 4px; }
-  .tab:first-child { grid-column: 1 / -1; }
-  .f-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .tabs-more { display: flex; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+  .tabs-more.is-on { background: var(--accent-soft); font-weight: 700; }
+  .tabs:not(.open) .tab-extra { display: none; }
+  /* 按鈕與期間同一列，放不下時換行；展開的篩選在下面 */
+  .f-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .f-row .f-right { display: contents; }
+  .f-toggle { display: inline-flex; }
+  .f-period { order: 1; }
+  .f-left { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; order: 2; width: 100%; }
+  .f-sort { order: 3; width: 100%; }
+  .f-clear { order: 4; }
+  .f-row:not(.open) :is(.f-left, .f-sort, .f-clear) { display: none; }
   /* 標籤可能很長的按鈕換行，不撐出橫向捲軸 */
   .btn.back, .rp-src { height: auto; padding-block: 6px; white-space: normal; text-align: left; }
   .btn.back { min-height: 36px; }
   .rp-src { min-height: 40px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .f-right { margin-left: 0; flex-wrap: wrap; }
   .grid { grid-template-columns: 1fr; gap: 12px; }
   .d-head { grid-template-columns: 1fr; }
   .d-head h1 { font-size: 24px; line-height: 32px; }

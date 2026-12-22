@@ -227,6 +227,10 @@ function kpisHtml(meta) {
   </dl>`;
 }
 
+// 手機版收合時顯示的分頁數，其餘按「更多」展開；換頁後收合
+const TABS_SHOWN = 3;
+const CARET = '<span class="caret" aria-hidden="true">▾</span>';
+let tabsOpen = false, tabsRoute = null;
 function renderTabs(route, meta) {
   const items = [
     ['trending', ''],
@@ -237,8 +241,16 @@ function renderTabs(route, meta) {
     ['tracked', ''],
     ['reports', meta && meta.reports_new ? `<span class="badge new">${t('reports.newBadge')}<span class="sr">${esc(t('reports.newSr', { n: meta.reports_new }))}</span></span>` : '']
   ];
-  $('#tabs').innerHTML = items.map(([k, extra]) =>
-    `<a class="tab" href="#/${k}"${route.name === k || (k === 'reports' && route.name === 'report') ? ' aria-current="page"' : ''}>${t('route.' + k)}${extra}</a>`).join('');
+  const isCur = k => route.name === k || (k === 'reports' && route.name === 'report');
+  const tab = ([k, extra], i) =>
+    `<a class="tab${i < TABS_SHOWN ? '' : ' tab-extra'}" href="#/${k}"${isCur(k) ? ' aria-current="page"' : ''}>${t('route.' + k)}${extra}</a>`;
+  if (route.name !== tabsRoute) { tabsRoute = route.name; tabsOpen = false; }
+  const rest = items.slice(TABS_SHOWN), cur = rest.find(([k]) => isCur(k));
+  // 收合時看不到目前頁與報告的「新」徽章，寫在按鈕上
+  const more = `<button type="button" class="tab tabs-more${cur ? ' is-on' : ''}" data-tabs-more aria-expanded="${tabsOpen}" aria-controls="tabs">${cur ? `<span class="sr">${t('tabs.moreSr')}</span>${t('route.' + cur[0])}` : t('tabs.more') + rest.find(([k]) => k === 'reports')[1]}${CARET}</button>`;
+  const nav = $('#tabs');
+  nav.classList.toggle('open', tabsOpen);
+  nav.innerHTML = items.slice(0, TABS_SHOWN).map(tab).join('') + more + rest.map((x, i) => tab(x, i + TABS_SHOWN)).join('');
 }
 
 function rankChange(it) {
@@ -379,16 +391,20 @@ function headHtml({ title, desc = '', rule = '', filters = '', count = '', srTit
     </div>${foot ? `<div class="head-foot${filters ? ' filters' : ''}"${filters ? ' id="filters"' : ''}>${filters}${count ? `<p class="head-count">${count}</p>` : ''}</div>` : ''}`;
 }
 
+// 手機版的語言、主題與排序是否展開
+let filtersOpen = false;
 // langs、periods、sorts 為 null 時不顯示該組
 function filtersHtml(route, langs, periods, sorts, topics) {
   const chips = langs?.length ? `<div class="chips" role="group" aria-label="${t('filter.lang')}">${langs.map(l =>
     `<button type="button" class="chip" data-lang="${esc(l)}" aria-pressed="${route.lang === l}">${l !== 'all' ? `<i class="dot" style="--c:${UI.langColor(langName(l))}"></i>` : ''}${esc(langName(l))}</button>`).join('')}</div>` : '';
-  const per = periods ? `<div class="seg" role="group" aria-label="${t('filter.period')}">${periods.map(k => `<button type="button" data-period="${k}" aria-pressed="${route.period === k}">${t('period.' + k)}</button>`).join('')}</div>` : '';
-  const sort = sorts ? `<div class="seg" role="group" aria-label="${t('filter.sort')}">${sorts.map(k => `<button type="button" data-sort="${k}" aria-pressed="${route.sort === k}">${t('sort.' + k)}</button>`).join('')}</div>` : '';
+  const per = periods ? `<div class="seg f-period" role="group" aria-label="${t('filter.period')}">${periods.map(k => `<button type="button" data-period="${k}" aria-pressed="${route.period === k}">${t('period.' + k)}</button>`).join('')}</div>` : '';
+  const sort = sorts ? `<div class="seg f-sort" role="group" aria-label="${t('filter.sort')}">${sorts.map(k => `<button type="button" data-sort="${k}" aria-pressed="${route.sort === k}">${t('sort.' + k)}</button>`).join('')}</div>` : '';
   const hasActive = route.lang !== 'all' || route.topic !== 'all';
-  const clear = hasActive ? `<button type="button" class="btn btn-sm" data-clear-filters>${esc(t('filter.clear'))}</button>` : '';
+  const clear = hasActive ? `<button type="button" class="btn btn-sm f-clear" data-clear-filters>${esc(t('filter.clear'))}</button>` : '';
   const right = per || sort || clear ? `<div class="f-right f-group">${per}${sort}${clear}</div>` : '';
-  return `<div class="f-row">
+  const active = [route.lang !== 'all', route.topic !== 'all', sorts && route.sort !== sorts[0]].filter(Boolean).length;
+  const toggle = `<button type="button" class="btn f-toggle" data-filters-toggle aria-expanded="${filtersOpen}" aria-controls="filters">${t('filter.toggle')}${active ? `<span class="badge">${active}<span class="sr">${t('filter.active')}</span></span>` : ''}${CARET}</button>`;
+  return `<div class="f-row${filtersOpen ? ' open' : ''}">${toggle}
       <div class="f-left">${chips}${topicChipsHtml(route, topics)}</div>
       ${right}
     </div>`;
@@ -1149,6 +1165,14 @@ document.addEventListener('click', e => {
     history.replaceState(history.state, '', routeHash(r));
     const sel = b.hasAttribute('data-clear-filters') ? '[data-lang="all"]' : b.dataset.lang ? `[data-lang="${CSS.escape(r.lang)}"]` : b.dataset.period ? `[data-period="${r.period}"]` : b.dataset.topic ? `[data-topic="${CSS.escape(r.topic)}"]` : `[data-sort="${r.sort}"]`;
     render('update').then(() => $('#filters ' + sel)?.focus({ preventScroll: true }));
+  } else if (b.hasAttribute('data-tabs-more')) {
+    tabsOpen = !tabsOpen;
+    b.setAttribute('aria-expanded', String(tabsOpen));
+    $('#tabs').classList.toggle('open', tabsOpen);
+  } else if (b.hasAttribute('data-filters-toggle')) {
+    filtersOpen = !filtersOpen;
+    b.setAttribute('aria-expanded', String(filtersOpen));
+    b.closest('.f-row').classList.toggle('open', filtersOpen);
   } else if (b.dataset.rkind) {
     const kind = b.dataset.rkind;
     UI.scrollToListTop();
