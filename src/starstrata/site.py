@@ -193,7 +193,7 @@ class _Context:
 
 def _tracked(ctx: _Context) -> list[dict[str, Any]]:
     """period_stars 是最新資料日的日增 star；rank 是輸出順序的名次，前端換排序時重新編號。"""
-    items = []
+    items: list[dict[str, Any]] = []
     for r in ctx.repos.values():
         if r.state != ACTIVE:
             continue
