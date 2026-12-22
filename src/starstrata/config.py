@@ -80,6 +80,8 @@ class BackfillConfig:
 class NotifyConfig:
     trending_top: int
     top_gainers: int
+    # 連霸達這麼多天起發通知，也是 dashboard 連霸紀錄的門檻。
+    streak_min_days: int
     # 空字串表示摘要不附 dashboard 連結。
     site_url: str
 
@@ -311,6 +313,7 @@ def _notify(root: dict[str, Any]) -> NotifyConfig:
     cfg = NotifyConfig(
         trending_top=s.get_int("trending_top", minimum=1, maximum=25),
         top_gainers=s.get_int("top_gainers", minimum=1, maximum=50),
+        streak_min_days=s.get_int("streak_min_days", minimum=2, maximum=365),
         site_url=site_url,
     )
     s.finish()

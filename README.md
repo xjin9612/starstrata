@@ -16,8 +16,8 @@ starstrata collects GitHub trends every day and keeps them as a long-term histor
 **Live dashboard: <https://xjin9612.github.io/starstrata/>** (interface in Traditional Chinese)
 
 - Daily snapshots of GitHub Trending (overall plus six languages; daily, weekly and monthly), newly created repos from the Search API, and star counts of every tracked repo.
-- A dashboard with trending cards (rank changes, 7-day sparklines, sort by stars gained, filters by language and topic), new entries, daily gainers, breakout alerts, the list of tracked repos, weekly and monthly reports, and per-repo star history with optional author notes and starcore review links. New entries, daily gainers and tracked repos can also be filtered by language and topic, and the header search covers repo names, descriptions and topics. The interface, Telegram messages and reports are available in Traditional Chinese or English.
-- A Telegram daily summary and breakout alerts; weekly and monthly reports with AI summaries.
+- A dashboard with trending cards (rank changes, 7-day sparklines, sort by stars gained, filters by language and topic), new entries, daily gainers, breakout alerts, streak history, the list of tracked repos, weekly and monthly reports, and per-repo star history with optional author notes and starcore review links. New entries, daily gainers and tracked repos can also be filtered by language and topic, and the header search covers repo names, descriptions and topics. The interface, Telegram messages and reports are available in Traditional Chinese or English.
+- A Telegram daily summary, breakout alerts and notices for repos that stay at #1 for days in a row; weekly and monthly reports with AI summaries.
 - Repo descriptions translated into the language set in `translation.target` (Traditional Chinese here). Runs entirely on GitHub Actions: no server and no database host.
 
 ![Trending page](docs/screenshots/trending.png)
@@ -82,7 +82,7 @@ To send messages to one topic of a group with Topics enabled:
 
 Without `TELEGRAM_THREAD_ID`, messages go to General. Any value that is not a positive integer makes `notify` exit with code `2` without sending anything.
 
-The daily summary is sent silently. Breakout alerts notify with sound and include GitHub and dashboard buttons. If the group is later upgraded to a supergroup, its chat ID changes ([`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)); update `TELEGRAM_CHAT_ID`.
+The daily summary is sent silently. Breakout alerts and streak notices (the same repo gained the most stars on overall Trending for `streak_min_days` or more days) notify with sound and include GitHub and dashboard buttons. If the group is later upgraded to a supergroup, its chat ID changes ([`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)); update `TELEGRAM_CHAT_ID`.
 
 ## Configuration
 
@@ -96,7 +96,7 @@ All settings live in `config.toml`, with a comment on every key. Unknown keys an
 | `[tracking]` | When a repo becomes dormant or active again |
 | `[alerts]` | Breakout threshold and cooldown |
 | `[backfill]` | API requests per run for star history backfill |
-| `[notify]` | Telegram summary length and dashboard URL |
+| `[notify]` | Telegram summary length, streak threshold and dashboard URL |
 | `[reports]` | AI provider, model, fallback models and how many repos to summarize |
 | `[i18n]` | Language of the dashboard, Telegram messages and reports: `zh-TW` or `en` |
 | `[translation]` | Target language for descriptions (`target`, empty to disable), batch size, per-run limit and request interval |

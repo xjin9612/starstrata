@@ -28,7 +28,7 @@ function getData(path) {
 
 const LANG_NAMES = { python: 'Python', typescript: 'TypeScript', javascript: 'JavaScript', java: 'Java', go: 'Go', rust: 'Rust' };
 const PERIOD_ORDER = ['daily', 'weekly', 'monthly'];
-const ROUTES = ['trending', 'new', 'daily', 'alerts', 'reports'];
+const ROUTES = ['trending', 'new', 'daily', 'alerts', 'streaks', 'reports'];
 const REPORT_KINDS = ['weekly', 'monthly'];
 const TRACKED_SORTS = ['gain', 'total', 'recent'];
 const THEMES = ['auto', 'light', 'dark'];
@@ -231,6 +231,7 @@ function renderTabs(route, meta) {
   const items = [
     ['trending', ''],
     ['alerts', meta && meta.hot_count ? `<span class="badge hot">${fmt(meta.hot_count)}<span class="sr">${t(meta.hot_count === 1 ? 'badge.alertsOne' : 'badge.alerts')}</span></span>` : ''],
+    ['streaks', ''],
     ['new', meta && !meta.is_first_day && meta.new_count ? `<span class="badge">${fmt(meta.new_count)}<span class="sr">${t(meta.new_count === 1 ? 'badge.itemsOne' : 'badge.items')}</span></span>` : ''],
     ['daily', ''],
     ['tracked', ''],
@@ -345,7 +346,7 @@ function skeletonHtml(route) {
   if (route.name === 'repo') return `<div aria-hidden="true" style="margin-top:56px"><div class="d-card" style="padding:20px 24px"><span class="sk h28 w50"></span><div style="height:14px"></div><span class="sk w70"></span></div>
     <div class="tiles">${'<div class="kpi"><span class="sk w50"></span><span class="sk h28 w70"></span></div>'.repeat(4)}</div>
     <div class="block" style="padding:20px"><span class="sk h200"></span></div></div>`;
-  if (route.name === 'alerts') return headHtml({ title: t('alerts.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(4)}</div>`;
+  if (route.name === 'alerts' || route.name === 'streaks') return headHtml({ title: route.name === 'alerts' ? t('alerts.title') : t('streaks.title') }) + `<div class="table-wrap" aria-hidden="true" style="padding:18px;display:grid;gap:18px">${'<span class="sk w90"></span>'.repeat(4)}</div>`;
   const kpi = route.name === 'trending' ? kpisHtml(META || undefined) : '';
   return kpi + headHtml({ title: route.name === 'trending' ? t('route.trending') : t(route.name + '.title') }) + skCards(8);
 }
@@ -552,6 +553,21 @@ async function viewDaily(route, meta) {
 
 // 倍數長條用對數刻度：×3 與 ×114 都看得出長度差，又不會讓小倍數縮成一個點
 const multBar = (x, maxX) => (maxX <= 1 ? 4 : Math.max(4, Math.round(Math.log(Math.max(x, 1)) / Math.log(maxX) * 120)));
+
+async function viewStreaks(route, meta) {
+  const headArgs = { title: t('streaks.title'), desc: esc(t('streaks.desc', { n: meta.streak_min_days })) };
+  const items = (await getData('streaks')).items; // 後端排好，新的在前
+  if (!items.length) return headHtml(headArgs) + emptyHtml('quiet', t('streaks.none'), esc(t('streaks.noneText', { n: meta.streak_min_days })), `<a class="btn" href="#/trending">${t('streaks.viewTrending')}</a>`);
+  return headHtml({ ...headArgs, count: esc(t(items.length === 1 ? 'streaks.countOne' : 'streaks.count', { n: fmt(items.length) })) }) + `<div class="table-wrap"><table class="data">
+    <caption class="sr">${t('streaks.title')}</caption>
+    <thead><tr><th scope="col">${t('streaks.period')}</th><th scope="col">${t('streaks.repo')}</th><th scope="col" class="num">${t('streaks.days')}</th><th scope="col" class="num">${t('streaks.peak')}</th></tr></thead>
+    <tbody>${items.map(s => `<tr>
+        <td data-label="${t('streaks.period')}" class="mono date">${esc(s.start)} – ${esc(s.end)}${s.ongoing ? ` <span class="flag hot">${t('streaks.ongoing')}</span>` : ''}</td>
+        <td class="repo"><a href="${repoHref(s.full_name)}">${nameHtml(s.full_name)}</a></td>
+        <td data-label="${t('streaks.days')}" class="num">${fmt(s.days)}</td>
+        <td data-label="${t('streaks.peak')}" class="num added">${s.peak == null ? '—' : `+${fmt(s.peak)}`}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+}
 
 async function viewAlerts(route, meta) {
   const rule = meta.alert_rule; // 後端一定輸出，不在前端寫死預設值
@@ -998,7 +1014,7 @@ async function render(mode = 'update') {
     const meta = await getData('meta');
     if (token !== renderToken) return;
     META = meta; // 卡片的名次變化等需要 meta，先存起來再組頁面
-    const viewFn = { trending: viewTrending, tracked: viewTracked, new: viewNew, daily: viewDaily, alerts: viewAlerts, reports: viewReports, report: viewReport, repo: viewRepo }[route.name];
+    const viewFn = { trending: viewTrending, tracked: viewTracked, new: viewNew, daily: viewDaily, alerts: viewAlerts, streaks: viewStreaks, reports: viewReports, report: viewReport, repo: viewRepo }[route.name];
     const html = await viewFn(route, meta);
     if (token !== renderToken) return;
     clearTimeout(skTimer);

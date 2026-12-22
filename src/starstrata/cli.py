@@ -154,10 +154,11 @@ def cmd_notify(args: argparse.Namespace, cfg: Config) -> int:
     finally:
         conn.close()
     log.info(
-        "%s：摘要%s，警示 %d 則",
+        "%s：摘要%s，警示 %d 則，連霸通知 %d 則",
         day.isoformat(),
         "已發送" if result.summary_sent else "先前已發送",
         len(result.alerts_sent),
+        result.streak_sent,
     )
     return 0
 

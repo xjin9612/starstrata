@@ -30,6 +30,11 @@ class Messages:
     alert_no_baseline: str
     alert_total: str
     repo_page: str
+    # 連霸通知
+    streak_mark: str
+    streak_title: str
+    streak_since: str
+    streak_gain: str
     # 報告
     weekly: str
     monthly: str
@@ -103,6 +108,10 @@ ZH_TW = Messages(
     alert_no_baseline="近期資料不足，以門檻判定",
     alert_total="總計 {n} ★",
     repo_page="看走勢",
+    streak_mark="連霸 {n} 天",
+    streak_title="連霸第 {n} 天",
+    streak_since="{start} 起，Trending 今日新增 star 連續 {n} 天第一",
+    streak_gain="今日 +{n} ★",
     weekly="週報",
     monthly="月報",
     report_title="starstrata {name} {label}（{start} – {end}）",
@@ -179,6 +188,10 @@ EN = Messages(
     alert_no_baseline="not enough history for a baseline",
     alert_total="★{n} total",
     repo_page="Details",
+    streak_mark="{n} days at #1",
+    streak_title="{n} days at #1",
+    streak_since="Most stars gained on Trending for {n} days in a row, since {start}",
+    streak_gain="★+{n} today",
     weekly="weekly report",
     monthly="monthly report",
     report_title="starstrata {name} {label} ({start} to {end})",

@@ -44,6 +44,9 @@ daily_request_budget = 1000
 trending_top = 10
 # 每日摘要列出追蹤中 repo 日增 star 前幾名，上限 50。
 top_gainers = 10
+# 總榜今日 Trending 新增 star 連續第一達這麼多天起，每天另發一則連霸通知，範圍 2 到 365。
+# dashboard 的連霸紀錄用同一個門檻。
+streak_min_days = 3
 # 摘要附上的 dashboard 網址；空字串表示不附。
 site_url = "https://xjin9612.github.io/starstrata/"
 

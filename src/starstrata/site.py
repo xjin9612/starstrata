@@ -21,7 +21,7 @@ from starstrata.config import Config
 from starstrata.db import ACTIVE, OVERALL
 from starstrata.messages import HTML_LANG, MESSAGES
 from starstrata.notes import Note
-from starstrata.queries import active_count, is_first_day, top_gainers
+from starstrata.queries import active_count, is_first_day, streaks, top_gainers
 from starstrata.report_html import title, to_html, top_repos
 from starstrata.reports import MONTHLY, WEEKLY, Period, parse_period, report_locale
 from starstrata.site_page import fill_index, version_assets
@@ -255,6 +255,7 @@ def _meta(
             "min_daily_stars": alerts.min_daily_stars,
             "cooldown_days": alerts.cooldown_days,
         },
+        "streak_min_days": cfg.notify.streak_min_days,
         **_run_status(data_root, latest),
     }
 
@@ -361,6 +362,29 @@ def _alerts(conn: sqlite3.Connection, ctx: _Context, day: date) -> list[dict[str
         for r in rows
         if r["node_id"] in ctx.repos
     ]
+
+
+def _streaks(
+    conn: sqlite3.Connection, ctx: _Context, day: date, min_days: int
+) -> list[dict[str, Any]]:
+    """達到 min_days 天的所有連霸，新的在前；ongoing 表示到最近一個有總榜資料的日子仍是第一。"""
+    found = streaks(conn, day)
+    items = []
+    for s in reversed(found):
+        if s.days < min_days:
+            continue
+        repo = ctx.repos.get(s.node_id) if s.node_id else None
+        items.append(
+            {
+                "full_name": repo.full_name if repo else s.full_name,
+                "start": s.start.isoformat(),
+                "end": s.end.isoformat(),
+                "days": s.days,
+                "peak": s.peak,
+                "ongoing": s is found[-1],
+            }
+        )
+    return items
 
 
 def _search_order(ctx: _Context) -> list[_Repo]:
@@ -532,6 +556,7 @@ def build_site(
     daily: list[dict[str, Any]] = []
     tracked: list[dict[str, Any]] = []
     alerts: list[dict[str, Any]] = []
+    streak_items: list[dict[str, Any]] = []
     prev_date = _trending_prev_date(conn, latest) if latest else None
     meta["trending_prev_date"] = prev_date
     if latest:
@@ -542,6 +567,7 @@ def build_site(
             for i, r in enumerate(top_gainers(conn, latest, GAINERS_LIMIT), start=1)
         ]
         alerts = _alerts(conn, ctx, latest)
+        streak_items = _streaks(conn, ctx, latest, cfg.notify.streak_min_days)
         tracked = _tracked(ctx)
     reports = _reports(reports_root, data, github_repo, cfg.i18n.locale) if reports_root else []
     _write(data / "reports" / "index.json", {"items": [item for _, item in reports]})
@@ -558,6 +584,7 @@ def build_site(
     _write(data / "new.json", {"items": new})
     _write(data / "daily.json", {"items": daily})
     _write(data / "alerts.json", {"items": alerts})
+    _write(data / "streaks.json", {"items": streak_items})
     _write(data / "tracked.json", {"items": tracked})
     _write(data / "search-index.json", _search_index(ctx))
     _write(data / "search-full.json", _search_full(ctx))

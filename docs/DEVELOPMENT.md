@@ -89,7 +89,7 @@ uv run python scripts/serve.py --site _site
 | `backfill` | 在每日預算內回補歷史 star 曲線 |
 | `queries` | dashboard 與通知共用的查詢 |
 | `telegram` | 發送 Telegram 訊息 |
-| `notify` | 每日摘要與爆紅警示 |
+| `notify` | 每日摘要、爆紅警示與連霸通知 |
 | `reports` | 週報、月報與 AI 解讀 |
 | `gemini` | 呼叫 Gemini API 取得 JSON 回應 |
 | `translate` | 把 repo 說明翻成 `translation.target` 的語言 |
@@ -135,7 +135,7 @@ flowchart TD
 | `starstrata collect` | 抓取所有資料來源，寫入當天快照 |
 | `starstrata ingest` | 把尚未匯入的快照寫進 SQLite，並更新追蹤狀態 |
 | `starstrata rebuild` | 刪除 SQLite，從全部快照重建 |
-| `starstrata notify` | 發送當天的 Telegram 摘要與警示 |
+| `starstrata notify` | 發送當天的 Telegram 摘要、警示與連霸通知 |
 | `starstrata backfill` | 在每日預算內回補歷史 star 曲線，再匯入 SQLite |
 | `starstrata report due\|weekly\|monthly` | 產生週報或月報 |
 | `starstrata site` | 產生 dashboard JSON 到 `_site/` |
@@ -164,7 +164,7 @@ flowchart TD
 | `search.jsonl` | `rank`、`node_id`、`full_name` |
 | `repos.jsonl` | `node_id`、`full_name`、`stars`、`forks`、`watchers`、`open_issues`、選用的 `meta`；依 `node_id` 排序 |
 | `run.json` | 執行時間、各資料來源的狀態與錯誤、查不到的 Trending repo、停止查詢與暫時查不到的 repo、API 剩餘額度、追蹤池是否由最新的 DB 算出（`tracking_fresh`）、當天合併後的狀態（`merged`）。`ingest` 不讀這個檔案 |
-| `notified.json` | 已發送的每日摘要與警示，由 `notify` 寫入 |
+| `notified.json` | 已發送的每日摘要、警示與連霸通知（`streak`），由 `notify` 寫入 |
 | `alerts.jsonl` | 凍結後的當天警示：`node_id`、`daily_stars`、`baseline`；依 `node_id` 排序，沒有警示時是空檔案。見「爆紅判定」 |
 
 `repos.jsonl` 的規則：
@@ -321,6 +321,14 @@ Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 
 - `alerts.jsonl` 計入當天快照的雜湊，修改它會觸發重建。
 - `alerts.jsonl` 格式不符（不是 JSON 物件、缺欄位、型別不對、`node_id` 重複）時同步失敗，結束碼 `2`，訊息指出檔名與行號。不在 repos 表的 repo 記警告後略過。
 
+## 連霸判定
+
+- 第一名是總榜今日 Trending 今日新增 star 最多的 repo，與每日摘要的 🥇 相同，不是 GitHub 頁面上的第 1 名。
+- 同一個 repo 連續幾個資料日都是第一就是連霸。依 `node_id` 比對，任一天查不到 `node_id` 時改用不分大小寫的 `full_name`。
+- 沒有收集到總榜的日子不計入天數，也不中斷連霸；當天不發連霸通知。
+- 達到 `notify.streak_min_days` 天起，每天發一則通知。
+- `queries.streaks` 每次從 `trending_entries` 算出，不另存資料表。
+
 ## API 使用
 
 | 用途 | 端點 | token |
@@ -370,6 +378,7 @@ JSON 檔：
 | `data/daily.json` | 與前一天快照相比的日增前 50 名 |
 | `data/tracked.json` | 所有 `active` 的 repo，筆數等於 `meta.tracked_count`。依今日新增 star 排序，沒有今日新增的排最後。`period_stars` 是最新資料日的日增 star；`Item` 另有 `first_seen`（首次出現日期） |
 | `data/alerts.json` | 最近 30 天的警示：`{ items: [{ date, full_name, added, baseline }] }`。`baseline` 是近 `alerts.baseline_days` 日平均，四捨五入到小數一位，資料不足時為 `null`。前端用它計算倍數，所以不取整數 |
+| `data/streaks.json` | 所有達到 `notify.streak_min_days` 天的連霸，新的在前：`{ items: [{ full_name, start, end, days, peak, ongoing }] }`。`peak` 是期間內最高的今日新增 star，沒有資料時為 `null`；`ongoing` 表示到最近一個有總榜資料的日子仍是第一。定義見「連霸判定」 |
 | `data/search-index.json` | 所有 repo 的 `[full_name, language, stars]`，依 star 數排序，供搜尋使用 |
 | `data/search-full.json` | 所有 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |
 | `data/reports/index.json` | 所有報告，新的在前：`{ items: [{ kind, period, start, end, title, lang, url, top }] }`。`top` 是「Star 成長最多」表格的前 3 個 repo；`lang` 是報告內文的 HTML 語言代碼，認不出時為 `null`；`url` 是 GitHub 上的原始檔，取不到 repo 時為 `null` |
@@ -389,6 +398,7 @@ JSON 檔：
 | `translation_lang` | `translation.target`；沒有設定翻譯時為 `null` |
 | `topics` | `topics.featured`，篩選列依序列出的主題；空陣列時不顯示主題篩選 |
 | `alert_rule` | `{ baseline_days, multiplier, min_daily_stars, cooldown_days }`，取自 `[alerts]` |
+| `streak_min_days` | 取自 `[notify]` |
 | `trending_prev_date` | 最新資料日期之前，最近一個有 Trending 資料的日期；沒有時為 `null` |
 | `collected_at` | 最新資料日期 `run.json` 的 `finished_at`，代表資料收集完成的時間；找不到 `run.json` 時為 `null` |
 | `run` | 最新資料日期 `run.json` 的 `merged`：`{ trending_missing, search_ok, repos_missing }`，`repos_missing` 是個數；`run.json` 沒有 `merged` 或找不到時為 `null` |
@@ -434,7 +444,7 @@ JSON 檔：
 | 網址 | 頁面 |
 |---|---|
 | `#/trending?lang=<key>&period=<period>&sort=stars&topic=<topic>` | Trending，篩選與排序寫在網址，預設值不寫 |
-| `#/new?lang=<key>&topic=<topic>`、`#/daily?lang=<key>&topic=<topic>`、`#/alerts` | 新上榜、日增排行、爆紅警示。Trending 總覽的數字組卡連到 `#/alerts`、`#/new`、`#/daily`、`#/tracked` |
+| `#/new?lang=<key>&topic=<topic>`、`#/daily?lang=<key>&topic=<topic>`、`#/alerts`、`#/streaks` | 新上榜、日增排行、爆紅警示、連霸紀錄。Trending 總覽的數字組卡連到 `#/alerts`、`#/new`、`#/daily`、`#/tracked` |
 | `#/tracked?lang=<key>&sort=total\|recent&topic=<topic>` | 追蹤中的 repo，排序預設依今日新增，預設值不寫 |
 | `#/reports?kind=weekly\|monthly` | 報告列表 |
 | `#/reports/<kind>/<period>` | 報告閱讀 |
@@ -443,15 +453,15 @@ JSON 檔：
 規則：
 
 - 數字列（僅顯示於 Trending 總覽）與 repo 詳細頁的 4 格數字是數字組卡：一張卡用 1 px 的分隔線分格，整格可點擊，720 px 以下排成 2 × 2。
-- 分頁放在一張卡裡，目前頁用 `accent-soft` 底。720 px 以下排成 2 欄 × 3 列且不吸頂，不橫向捲動。徽章放不下時換到標籤下一行。
-- 分頁列依序是 Trending、爆紅警示、新上榜、日增排行、追蹤中、報告：先放今天的變化，再放全部 repo，最後是報告。數字列依序是今日爆紅、今日新上榜、今日最高日增、追蹤中 repo，與分頁同序；四格皆連到對應的分頁，首日只有「追蹤中 repo」是連結。「今日最高日增」寫出 `meta.top_gainer` 的日增與 repo 名稱。
+- 分頁放在一張卡裡，目前頁用 `accent-soft` 底。720 px 以下排成 2 欄 × 4 列（Trending 佔整列）且不吸頂，不橫向捲動。徽章放不下時換到標籤下一行。
+- 分頁列依序是 Trending、爆紅警示、連霸紀錄、新上榜、日增排行、追蹤中、報告：先放今天的變化，再放全部 repo，最後是報告。數字列依序是今日爆紅、今日新上榜、今日最高日增、追蹤中 repo，順序與分頁一致，連霸紀錄沒有對應的格子；四格皆連到對應的分頁，首日只有「追蹤中 repo」是連結。「今日最高日增」寫出 `meta.top_gainer` 的日增與 repo 名稱。
 - 介面文字只寫在 `i18n.js`，程式用 `t(key, vars)` 取用。兩種語言的 key 與變數必須相同，新增文字時兩種語言一起補。英文數量為 1 時用單數，另設 `One` 結尾的 key（例如 `card.sparkOne`），繁中也要有同名的 key。`tests/test_i18n.py` 檢查 key 一致、`app.js` 用到的 key 都存在；以「字面前綴 + 變數」組成的 key，要在測試的 `_dynamic_keys` 列出變數的所有值。e2e 測試檢查英文介面沒有中文。
 - 介面語言取自 `site_page` 寫入的 `<html lang>`。千分位一律用 `en-US`；圖表刻度縮寫用 k、M；日期寫 `YYYY-MM-DD`，時間依 `meta.timezone` 換算。
 - 插入 HTML 的資料一律先經過 `esc()` 跳脫，作者短評也一樣。報告的 `html` 已由 `report_html` 跳脫，直接插入。
 - 語言與期間的選項取自 `trending.json` 的 key。
 - 主題篩選：Trending、新上榜、日增排行、追蹤中列出 `meta.topics` 的主題，可和語言一起篩選。只比對 repo 自己設定的 GitHub topics，沒設定的 repo 篩不到。網址的 topic 不在名單裡時改回全部主題。換主題時新上榜與追蹤中回到第一批。repo 詳細頁上屬於名單的 topic 連到追蹤中的同一主題。
 - 篩選選了語言或主題時，篩選列右側出現「清除全部條件」按鈕，回到全部語言與全部主題。篩選後沒有項目時，空狀態寫出該頁沒有符合的 repo，附回到全部語言或全部主題的按鈕。
-- 列表頁、爆紅警示頁、報告列表的開頭是頁首卡：標題、一句說明、規則（內嵌底）、篩選列、筆數。篩選列與筆數是頁首卡的下半，在獨立的 `#filters` 區塊，桌面寬度時吸頂。
+- 列表頁、爆紅警示頁、連霸紀錄頁、報告列表的開頭是頁首卡：標題、一句說明、規則（內嵌底）、篩選列、筆數。篩選列與筆數是頁首卡的下半，在獨立的 `#filters` 區塊，桌面寬度時吸頂。
 - 筆數那一行只寫筆數與排序方式；語言、期間、主題看篩選列上被選取的按鈕。
 - 每日序列由 `calc.js` 的 `buildSeries()` 組成，`n` 為 `null` 表示新增未知：
   - 回補期間沒有資料的日子，以及回補結束到第一筆快照之間：新增為 0，累計沿用前一點，來源 `b`。
@@ -466,6 +476,7 @@ JSON 檔：
 - 圖表提示：滑鼠移出圖表時收起；觸控點按後保留，圖表失去焦點時收起。鍵盤用方向鍵、Home、End 移動，Esc 收起。
 - 圖表 x 軸：期間 14 天以內每天一個刻度，100 天以內每 7 天，更長時每月或每年；繪圖區窄於 420 px 時只留頭、中、尾三個刻度。
 - 爆紅警示依日期由新到舊排列，同一天只在第一列寫日期（其他列的日期只給螢幕閱讀器），同一天的列之間不畫分隔線。最新資料日的日期旁標「今日」。
+- 連霸紀錄頁列出 `data/streaks.json` 的所有連霸，仍在進行的標「進行中」。
 - 名次旁顯示和 `trending_prev_date` 相比的變化；依新增 star 排序時不顯示。
 - 名次是 GitHub Trending 頁面上的原始順序，GitHub 沒有公開排序方式。列表上方註明目前依名次還是依新增 star 排序。
 - 提示條：`collected_at` 距今超過 36 小時（`STALE_HOURS`），或 `meta.run` 有缺漏時顯示，每個原因一行。GitHub 排程常延後數小時，實測最多約 9.5 小時；24 小時加上延後約 34 小時，所以門檻設 36 小時，提示條只表示流程停擺。
@@ -664,12 +675,13 @@ updated = 2026-11-24
 - 警示寫出日增 star 與基準。基準大於 0 時加上倍數（日增 ÷ 基準，取一位小數）；基準為 0 或負數時只寫基準；沒有基準時寫基準資料不足。
 - 第一次匯入的日期之前沒有比較基準：摘要註明首日建立基準，不標 🆕，不列新上榜數量。
 - 當天沒有匯入任何快照時，摘要改為提醒檢查 workflow。
-- 摘要以 `disable_notification` 靜音發送；警示照常發出通知音。
-- 摘要附「打開 dashboard 看完整榜單」按鈕；警示附「GitHub」與「看走勢」（repo 詳細頁）按鈕。按鈕是 inline keyboard 的網址按鈕，訊息分段時只附在最後一段。
+- 達到連霸門檻時，摘要第一名的名稱後標記 👑 與天數，並在警示之後另發一則連霸通知。
+- 摘要以 `disable_notification` 靜音發送；警示與連霸通知照常發出通知音。
+- 摘要附「打開 dashboard 看完整榜單」按鈕；警示與連霸通知附「GitHub」與「看走勢」（repo 詳細頁）按鈕。按鈕是 inline keyboard 的網址按鈕，訊息分段時只附在最後一段。
 - 詳細頁網址為 `<site_url>#/repo/<owner>/<name>`，各段 URL 編碼，與 `web/app.js` 的 `repoHref` 一致；改路由時兩邊一起改。
 - `notify.site_url` 為空字串時不附 dashboard 相關按鈕。
 
-已發送的項目記在當天快照目錄的 `notified.json`。同一天重跑時，已發送的摘要與警示不再發送。
+已發送的項目記在當天快照目錄的 `notified.json`。同一天重跑時，已發送的摘要、警示與連霸通知不再發送。
 當天尚未匯入快照時發出的提醒不記錄，補上快照後重跑會發送正式摘要。
 未設定 `TELEGRAM_BOT_TOKEN` 或 `TELEGRAM_CHAT_ID` 時，`notify` 略過發送並回傳 `0`。
 

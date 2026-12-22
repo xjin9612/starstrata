@@ -42,6 +42,7 @@ ROUTES = [
     "#/new",
     "#/daily",
     "#/alerts",
+    "#/streaks",
     "#/reports",
     "#/reports/weekly/2026-W47",
     "#/repo/hot/rocket",
@@ -229,7 +230,7 @@ def test_alerts_rule_and_rows(page: Page, base_url: str) -> None:
     expect(page.locator(".head-count")).to_have_text(
         "共 2 則・依日期由新到舊，同一天只在第一列寫日期"
     )
-    rows = page.locator("table tbody tr")
+    rows = page.locator(".data tbody tr")
     expect(rows).to_have_count(2)
     # 兩則都是最新資料日：日期只寫在第一列並標「今日」，第二列的日期只給螢幕閱讀器
     expect(rows.nth(0).locator("td.date .flag.hot")).to_have_text("今日")
@@ -273,6 +274,39 @@ def test_alert_rows_on_mobile_put_numbers_in_three_columns(page: Page, base_url:
     expect(rows.nth(1).locator("td.date")).to_be_hidden()
     # owner 自成一行，repo 名稱從下一行開始
     expect(rows.first.locator(".repo .own")).to_have_css("display", "block")
+
+
+def test_streaks_page(page: Page, base_url: str) -> None:
+    page.goto(f"{base_url}#/trending")
+    page.locator('#tabs a[href="#/streaks"]').click()
+    expect(page.locator("#view h1")).to_have_text("連霸紀錄")
+    expect(page.locator(".head-count")).to_have_text("共 1 段・依日期由新到舊")
+    rows = page.locator(".data tbody tr")
+    # hot/rocket 只有最後一天第一，沒有達到 3 天
+    expect(rows).to_have_count(1)
+    expect(rows.locator("td.date")).to_have_text("2026-11-16 – 2026-11-23")
+    expect(rows.locator('td[data-label="連霸天數"]')).to_have_text("8")
+    expect(rows.locator('td[data-label="單日最高 ★"]')).to_have_text("+50")
+    rows.locator(".repo a").click()
+    expect(page).to_have_url(f"{base_url}#/repo/o/steady")
+
+
+def test_ongoing_streak_without_gain(page: Page, base_url: str, patch_json: Patch) -> None:
+    def ongoing(body: Any) -> Any:
+        return {"items": [it | {"ongoing": True, "peak": None} for it in body["items"]]}
+
+    patch_json("streaks", ongoing)
+    page.goto(f"{base_url}#/streaks")
+    row = page.locator(".data tbody tr")
+    expect(row.locator(".flag.hot")).to_have_text("進行中")
+    expect(row.locator('td[data-label="單日最高 ★"]')).to_have_text("—")
+
+
+def test_no_streaks_shows_empty_state(page: Page, base_url: str, patch_json: Patch) -> None:
+    patch_json("streaks", lambda body: {"items": []})
+    page.goto(f"{base_url}#/streaks")
+    expect(page.locator(".empty h2")).to_have_text("還沒有連霸紀錄")
+    expect(page.locator(".empty p")).to_contain_text("連續 3 天")
 
 
 def test_chart_x_axis_has_three_labels_on_mobile(page: Page, base_url: str) -> None:
@@ -813,10 +847,11 @@ def test_dense_cumulative_chart_omits_overlapping_dots(
 def test_tabs_and_kpis_share_the_same_order(page: Page, base_url: str) -> None:
     page.goto(f"{base_url}#/trending")
     tabs = page.locator("#tabs a.tab")
-    expect(tabs).to_have_count(6)
+    expect(tabs).to_have_count(7)
     assert [a.get_attribute("href") for a in tabs.all()] == [
         "#/trending",
         "#/alerts",
+        "#/streaks",
         "#/new",
         "#/daily",
         "#/tracked",
@@ -1208,7 +1243,7 @@ def test_tabs_fit_on_mobile_without_scrolling(page: Page, base_url: str) -> None
     tabs = page.locator("#tabs")
     assert tabs.evaluate("e => e.scrollWidth - e.clientWidth") <= 0
     rows = {round(b["y"]) for b in (t.bounding_box() for t in tabs.locator("a.tab").all()) if b}
-    assert len(rows) == 3
+    assert len(rows) == 4
 
 
 # 每個分頁的內容寬度、超出分頁或視窗的部分，以及分頁列本身是否需要捲動。
@@ -1903,6 +1938,7 @@ def test_report_page_has_sticky_mini_bar_on_scroll(page: Page, base_url: str) ->
     [
         "#/trending",
         "#/alerts",
+        "#/streaks",
         "#/new",
         "#/daily",
         "#/tracked",

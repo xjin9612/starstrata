@@ -126,6 +126,7 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
             "min_daily_stars": cfg.alerts.min_daily_stars,
             "cooldown_days": 7,
         },
+        "streak_min_days": cfg.notify.streak_min_days,
         "collected_at": None,
         "run": None,
         "generated_at": "2026-11-23T01:00:00+00:00",
@@ -792,6 +793,43 @@ def test_reports_new_boundary(cfg: Config, tmp_path: Path, latest: date, expecte
     (root / "2026-W47.md").write_text(_report("W47", "o/a"), encoding="utf-8")
     out, _ = _build(cfg, tmp_path, data, reports_root=tmp_path / "reports")
     assert _read(out / "data" / "meta.json")["reports_new"] == expected
+
+
+def test_streaks_keep_all_history_with_current_names(cfg: Config, tmp_path: Path) -> None:
+    cfg = replace(cfg, notify=replace(cfg.notify, streak_min_days=2))
+    data = tmp_path / "data"
+    # R_a 連兩天第一；R_b 一天；R_c 兩天，期間改名
+    tops = [("R_a", "o/a"), ("R_a", "o/a"), ("R_b", "o/b"), ("R_c", "o/c"), ("R_c", "o/c2")]
+    for n, (node, name) in enumerate(tops, start=1):
+        write_day(
+            data,
+            date(2026, 9, n),
+            repos=[repo(node, 100 + n, full_name=name, meta=meta())],
+            trending_rows=[trending(name, stars=10 * n)],
+        )
+    # 最新一天沒有 Trending，R_c 的連霸仍算進行中
+    write_day(data, date(2026, 11, 2), repos=[repo("R_c", 200, full_name="o/c3")])
+    out, _ = _build(cfg, tmp_path, data)
+    assert _read(out / "data" / "streaks.json") == {
+        "items": [
+            {
+                "full_name": "o/c3",
+                "start": "2026-09-04",
+                "end": "2026-09-05",
+                "days": 2,
+                "peak": 50,
+                "ongoing": True,
+            },
+            {
+                "full_name": "o/a",
+                "start": "2026-09-01",
+                "end": "2026-09-02",
+                "days": 2,
+                "peak": 20,
+                "ongoing": False,
+            },
+        ]
+    }
 
 
 def test_alerts_cover_last_thirty_days(cfg: Config, tmp_path: Path) -> None:

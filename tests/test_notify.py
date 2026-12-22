@@ -26,7 +26,7 @@ from starstrata.notify import (
     short_count,
     summary_message,
 )
-from starstrata.queries import AlertLine, RepoLine, TrendingLine, top_gainers
+from starstrata.queries import AlertLine, RepoLine, TrendingLine, day_streak, streaks, top_gainers
 from starstrata.snapshots import RUN_FILE, day_dir, write_json
 from starstrata.telegram import Button
 from starstrata.translate import text_key
@@ -34,7 +34,9 @@ from tests.snapshot_builder import meta, repo, search, trending, write_day
 
 D1 = date(2026, 11, 1)
 REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
-NOTIFY = NotifyConfig(trending_top=4, top_gainers=2, site_url="https://example.com/s/")
+NOTIFY = NotifyConfig(
+    trending_top=4, top_gainers=2, streak_min_days=3, site_url="https://example.com/s/"
+)
 
 
 def day(n: int) -> date:
@@ -133,7 +135,7 @@ def test_summary_and_alert_are_sent_once(world: tuple[Any, Path]) -> None:
     assert "A &lt;tool&gt; &amp; more" in alert
 
     log = json.loads((data / "2026/11/04/notified.json").read_text(encoding="utf-8"))
-    assert log == {"summary": True, "alerts": ["R_a"]}
+    assert log == {"summary": True, "alerts": ["R_a"], "streak": False}
     frozen = (data / "2026/11/04/alerts.jsonl").read_text(encoding="utf-8")
     assert frozen == '{"baseline":10.0,"daily_stars":400,"node_id":"R_a"}\n'
     again: Sent = []
@@ -455,3 +457,93 @@ def test_alert_description_limit(length: int, expected: str) -> None:
     line = RepoLine("R", "o/a", "a" * length, None, 1)
     text = format_alert(D1, AlertLine(line, 100, None), ZH_TW)
     assert text.split("\n")[-1] == expected
+
+
+def _tops(cfg: Config, tmp_path: Path, tops: list[str | None]) -> tuple[Any, Path]:
+    """第 n 天的第一名是 tops[n - 1]，GitHub 名次排第 2；None 表示當天沒有 Trending。"""
+    data = tmp_path / "data"
+    for n, name in enumerate(tops, start=1):
+        rows = [trending("x/first", 1, stars=1), trending(name, 2, stars=1000 + n)] if name else []
+        repos = [repo("R_x", 10, full_name="x/first", meta=meta())]
+        if name and name != "o/unknown":
+            repos.append(repo(f"R_{name[2:]}", 5000 + n, full_name=name, meta=meta()))
+        write_day(data, day(n), repos=repos, trending_rows=rows)
+    sync(tmp_path / "db.sqlite", cfg, data)
+    return db.connect(tmp_path / "db.sqlite"), data
+
+
+def test_streak_notice_starts_at_threshold_and_is_sent_once(cfg: Config, tmp_path: Path) -> None:
+    conn, data = _tops(cfg, tmp_path, ["o/a"] * 4)
+    try:
+        below: Sent = []
+        assert not notify(conn, NOTIFY, day(2), data, below.append, messages=ZH_TW).streak_sent
+        assert "連霸" not in "".join(m.text for m in below)
+
+        sent: Sent = []
+        assert notify(conn, NOTIFY, day(3), data, sent.append, messages=ZH_TW).streak_sent
+        again: Sent = []
+        assert not notify(conn, NOTIFY, day(3), data, again.append, messages=ZH_TW).streak_sent
+        following: Sent = []
+        notify(conn, NOTIFY, day(4), data, following.append, messages=EN)
+    finally:
+        conn.close()
+    summary, streak = sent[0], sent[-1]
+    link = '<a href="https://github.com/o/a">o/a</a>'
+    assert f"🥇 {link} 👑 連霸 3 天" in summary.text.split("\n")
+    assert summary.text.count("👑") == 1
+    assert streak.text.split("\n") == [
+        "👑 <b>連霸第 3 天</b> 2026-11-03",
+        link,
+        "2026-11-01 起，Trending 今日新增 star 連續 3 天第一",
+        "今日 +1,003 ★",
+        "總計 5,003 ★ · Python",
+        "desc",
+    ]
+    assert not streak.silent and [b.text for b in streak.buttons] == ["GitHub", "看走勢"]
+    assert again == []
+    assert "👑 <b>4 days at #1</b> 2026-11-04" in following[-1].text
+
+
+def test_failed_streak_notice_is_retried(cfg: Config, tmp_path: Path) -> None:
+    conn, data = _tops(cfg, tmp_path, ["o/a"] * 3)
+
+    def flaky(message: Message) -> None:
+        if message.text.startswith("👑"):
+            raise RuntimeError("network")
+
+    try:
+        with pytest.raises(RuntimeError):
+            notify(conn, NOTIFY, day(3), data, flaky, messages=ZH_TW)
+        retry: Sent = []
+        notify(conn, NOTIFY, day(3), data, retry.append, messages=ZH_TW)
+    finally:
+        conn.close()
+    assert [m.text[:1] for m in retry] == ["👑"]
+
+
+@pytest.mark.parametrize(
+    ("tops", "expected"),
+    [
+        (["o/a", "o/b", "o/a", "o/a"], [("o/a", 1), ("o/b", 1), ("o/a", 2)]),
+        (["o/a", None, "o/a"], [("o/a", 2)]),
+        (["o/unknown", "O/Unknown"], [("O/Unknown", 2)]),
+    ],
+    ids=["interrupted", "missing-day", "no-node-id"],
+)
+def test_streak_boundaries(
+    cfg: Config, tmp_path: Path, tops: list[str | None], expected: list[tuple[str, int]]
+) -> None:
+    conn, _ = _tops(cfg, tmp_path, tops)
+    try:
+        assert [(s.full_name, s.days) for s in streaks(conn, day(len(tops)))] == expected
+    finally:
+        conn.close()
+
+
+def test_streak_is_not_reported_on_day_without_trending(cfg: Config, tmp_path: Path) -> None:
+    conn, _ = _tops(cfg, tmp_path, ["o/a", "o/a", "o/a", None])
+    try:
+        assert day_streak(conn, day(3), 3) is not None
+        assert day_streak(conn, day(4), 3) is None
+    finally:
+        conn.close()

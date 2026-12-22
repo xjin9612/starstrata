@@ -1,4 +1,4 @@
-"""產生並發送每日摘要與爆紅警示。"""
+"""產生並發送每日摘要、爆紅警示與連霸通知。"""
 
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ from starstrata.messages import Messages
 from starstrata.queries import (
     AlertLine,
     RepoLine,
+    Streak,
     TrendingLine,
     active_count,
     day_alerts,
+    day_streak,
     is_first_day,
     is_ingested,
     new_repos,
@@ -42,6 +44,7 @@ INDENT = "      "
 class NotifyResult:
     summary_sent: bool = False
     alerts_sent: list[str] = field(default_factory=list)
+    streak_sent: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,8 @@ class SummaryData:
     alert_ids: frozenset[str]
     # 說明的鍵 → translation.target 的譯文，見 translate.text_key。
     translations: Mapping[str, str] = field(default_factory=dict)
+    # 達到門檻的連霸，一定是 trending 的第一名。
+    streak: Streak | None = None
 
 
 def _link(full_name: str) -> str:
@@ -111,7 +116,10 @@ def _trending_lines(data: SummaryData, m: Messages) -> list[str]:
         gain = f"<b>+{t.gain:,}</b>" if t.gain is not None else ""
         facts = _facts(t.language, t.stars)
         if i < len(MEDALS):
-            lines.append(f"{MEDALS[i]} {_link(t.full_name)}{_marks(t.node_id, data)}")
+            streak = ""
+            if i == 0 and data.streak:
+                streak = f" 👑 {m.streak_mark.format(n=data.streak.days)}"
+            lines.append(f"{MEDALS[i]} {_link(t.full_name)}{_marks(t.node_id, data)}{streak}")
             detail = [m.gain_today.format(gain=gain)] if gain else []
             lines.append(INDENT + " · ".join(detail + facts))
             description = lookup(data.translations, t.description) or t.description
@@ -161,6 +169,13 @@ def repo_page_url(site_url: str, full_name: str) -> str:
     return f"{site_url}#/repo/" + "/".join(quote(part, safe="") for part in full_name.split("/"))
 
 
+def _repo_buttons(cfg: NotifyConfig, full_name: str, m: Messages) -> tuple[Button, ...]:
+    buttons = [Button("GitHub", f"https://github.com/{quote(full_name)}")]
+    if cfg.site_url:
+        buttons.append(Button(m.repo_page, repo_page_url(cfg.site_url, full_name)))
+    return tuple(buttons)
+
+
 def alert_message(
     cfg: NotifyConfig,
     day: date,
@@ -168,10 +183,47 @@ def alert_message(
     m: Messages,
     translations: Mapping[str, str] | None = None,
 ) -> Message:
-    buttons = [Button("GitHub", f"https://github.com/{quote(alert.repo.full_name)}")]
-    if cfg.site_url:
-        buttons.append(Button(m.repo_page, repo_page_url(cfg.site_url, alert.repo.full_name)))
-    return Message(format_alert(day, alert, m, translations), silent=False, buttons=tuple(buttons))
+    return Message(
+        format_alert(day, alert, m, translations),
+        silent=False,
+        buttons=_repo_buttons(cfg, alert.repo.full_name, m),
+    )
+
+
+def _repo_details(
+    repo: RepoLine | TrendingLine, m: Messages, translations: Mapping[str, str] | None
+) -> list[str]:
+    """總 star 與語言一行、說明一行；沒有資料的部分省略。"""
+    detail = []
+    if repo.stars is not None:
+        detail.append(m.alert_total.format(n=f"{repo.stars:,}"))
+    if repo.language:
+        detail.append(html.escape(repo.language))
+    lines = [" · ".join(detail)] if detail else []
+    description = lookup(translations or {}, repo.description) or repo.description
+    if description:
+        lines.append(_description(description))
+    return lines
+
+
+def streak_message(
+    cfg: NotifyConfig,
+    day: date,
+    streak: Streak,
+    top: TrendingLine,
+    m: Messages,
+    translations: Mapping[str, str] | None = None,
+) -> Message:
+    """top 是 day 當天的第一名，也就是連霸中的 repo。"""
+    lines = [
+        f"👑 <b>{m.streak_title.format(n=streak.days)}</b> {day.isoformat()}",
+        _link(top.full_name),
+        m.streak_since.format(n=streak.days, start=streak.start.isoformat()),
+    ]
+    if top.gain is not None:
+        lines.append(m.streak_gain.format(n=f"{top.gain:,}"))
+    lines += _repo_details(top, m, translations)
+    return Message("\n".join(lines), silent=False, buttons=_repo_buttons(cfg, top.full_name, m))
 
 
 def format_alert(
@@ -191,17 +243,7 @@ def format_alert(
         _link(repo.full_name),
         m.alert_daily.format(n=f"{alert.daily_stars:,}", baseline=baseline),
     ]
-    detail = []
-    if repo.stars is not None:
-        detail.append(m.alert_total.format(n=f"{repo.stars:,}"))
-    if repo.language:
-        detail.append(html.escape(repo.language))
-    if detail:
-        lines.append(" · ".join(detail))
-    description = lookup(translations or {}, repo.description) or repo.description
-    if description:
-        lines.append(_description(description))
-    return "\n".join(lines)
+    return "\n".join(lines + _repo_details(repo, m, translations))
 
 
 def _repos_complete(data_root: Path, day: date) -> bool:
@@ -213,12 +255,13 @@ def _repos_complete(data_root: Path, day: date) -> bool:
     return isinstance(merged, dict) and merged.get("repos_missing") == []
 
 
-def _load_log(path: Path) -> tuple[bool, list[str]]:
-    """回傳 (摘要是否已發送, 已發送警示的 node_id)。"""
+def _load_log(path: Path) -> tuple[bool, list[str], bool]:
+    """回傳 (摘要是否已發送, 已發送警示的 node_id, 連霸通知是否已發送)。"""
     if not path.is_file():
-        return False, []
+        return False, [], False
     loaded = json.loads(path.read_text(encoding="utf-8"))
-    return bool(loaded.get("summary")), [str(a) for a in loaded.get("alerts", [])]
+    alerts = [str(a) for a in loaded.get("alerts", [])]
+    return bool(loaded.get("summary")), alerts, bool(loaded.get("streak"))
 
 
 def notify(
@@ -231,21 +274,23 @@ def notify(
     messages: Messages,
     translations: Mapping[str, str] | None = None,
 ) -> NotifyResult:
-    """發送 day 的摘要與每則警示；repos 收集完整時發送前先凍結當天警示，不完整時不凍結。
+    """發送 day 的摘要、每則警示與連霸通知；repos 收集完整時發送前先凍結當天警示，不完整時不凍結。
 
     已發送項目記在當天的 notified.json，每成功一則就寫入，重跑不重送；未匯入快照時發的提醒不記錄。
     """
     log_path = day_dir(data_root, day) / NOTIFIED_FILE
-    summary_sent, sent_alerts = _load_log(log_path)
+    summary_sent, sent_alerts, streak_sent = _load_log(log_path)
     result = NotifyResult()
 
     def save() -> None:
-        write_json(log_path, {"summary": summary_sent, "alerts": sent_alerts})
+        log = {"summary": summary_sent, "alerts": sent_alerts, "streak": streak_sent}
+        write_json(log_path, log)
 
     if _repos_complete(data_root, day):
         with conn:
             freeze_alerts(conn, data_root, day)
     alerts = day_alerts(conn, day)
+    streak = day_streak(conn, day, cfg.streak_min_days)
     if not summary_sent:
         ingested = is_ingested(conn, day)
         data = (
@@ -257,6 +302,7 @@ def notify(
                 new_ids=frozenset(r.node_id for r in new_repos(conn, day)),
                 alert_ids=frozenset(a.repo.node_id for a in alerts),
                 translations=translations or {},
+                streak=streak,
             )
             if ingested
             else None
@@ -272,5 +318,10 @@ def notify(
         send(alert_message(cfg, day, alert, messages, translations))
         sent_alerts.append(alert.repo.node_id)
         result.alerts_sent.append(alert.repo.node_id)
+        save()
+    if streak and not streak_sent:
+        top = trending_top(conn, day, 1)[0]
+        send(streak_message(cfg, day, streak, top, messages, translations))
+        streak_sent = result.streak_sent = True
         save()
     return result

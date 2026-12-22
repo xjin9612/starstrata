@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from starstrata.db import OVERALL
@@ -94,6 +94,66 @@ def trending_top(conn: sqlite3.Connection, day: date, limit: int) -> list[Trendi
         )
         for r in rows
     ]
+
+
+@dataclass(frozen=True)
+class Streak:
+    """同一個 repo 連續幾個資料日都是總榜今日新增 star 第一。"""
+
+    # 期間內都查不到 repo 時為 None。
+    node_id: str | None
+    # 最後一天的名稱。
+    full_name: str
+    start: date
+    end: date
+    # 有 Trending 資料的天數；沒有收集到總榜的日子不計入，也不中斷。
+    days: int
+    # 期間內最高的今日新增 star；都沒有新增數時為 None。
+    peak: int | None
+
+
+def _same_repo(streak: Streak, row: sqlite3.Row) -> bool:
+    """依 node_id 比對；任一邊沒有 node_id 時改用不分大小寫的 full_name。"""
+    if streak.node_id is not None and row["node_id"] is not None:
+        return bool(streak.node_id == row["node_id"])
+    return streak.full_name.lower() == str(row["full_name"]).lower()
+
+
+def streaks(conn: sqlite3.Connection, through: date) -> list[Streak]:
+    """through（含）以前每一段第一名，由舊到新，包含只有 1 天的；第一名的定義同 trending_top。"""
+    rows = conn.execute(
+        "SELECT date, full_name, node_id, stars_in_period FROM ("
+        "SELECT *, row_number() OVER (PARTITION BY date "
+        "ORDER BY stars_in_period IS NULL, stars_in_period DESC, rank) AS place "
+        "FROM trending_entries WHERE period = 'daily' AND language = ? AND date <= ?) "
+        "WHERE place = 1 ORDER BY date",
+        (OVERALL, through.isoformat()),
+    )
+    out: list[Streak] = []
+    for r in rows:
+        day, gain = date.fromisoformat(r["date"]), r["stars_in_period"]
+        if out and _same_repo(out[-1], r):
+            last = out[-1]
+            gains = [g for g in (last.peak, gain) if g is not None]
+            out[-1] = replace(
+                last,
+                node_id=r["node_id"] or last.node_id,
+                full_name=r["full_name"],
+                end=day,
+                days=last.days + 1,
+                peak=max(gains, default=None),
+            )
+        else:
+            out.append(Streak(r["node_id"], r["full_name"], day, day, 1, gain))
+    return out
+
+
+def day_streak(conn: sqlite3.Connection, day: date, min_days: int) -> Streak | None:
+    """到 day 為止仍在進行、且達到 min_days 天的連霸；day 沒有總榜資料時為 None。"""
+    found = streaks(conn, day)
+    if not found or found[-1].end != day or found[-1].days < min_days:
+        return None
+    return found[-1]
 
 
 def active_count(conn: sqlite3.Connection) -> int:

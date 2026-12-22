@@ -57,6 +57,8 @@ def test_empty_language_list_means_overall_only() -> None:
         ("languages", '["c/c++"]', "trending.languages: 無效的語言代碼"),
         ("languages", '[""]', "trending.languages: 必須是非空字串組成的陣列"),
         ("top_gainers", "51", "notify.top_gainers: 必須是 1 到 50"),
+        ("streak_min_days", "1", "notify.streak_min_days: 必須是 2 到 365"),
+        ("streak_min_days", "366", "notify.streak_min_days: 必須是 2 到 365"),
         ("site_url", '"http://example.com"', "notify.site_url: 必須是空字串或 https:// 開頭"),
         ("site_url", "1", "notify.site_url: 必須是字串"),
         ("llm_top_n", "21", "reports.llm_top_n: 必須是 0 到 20"),

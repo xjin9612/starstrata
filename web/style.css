@@ -320,9 +320,10 @@ table.data { width: 100%; border-collapse: collapse; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi dd.mono { font-size: 18px; }
   .kpi dd.none { font-size: 16px; }
-  /* 6 個分頁排成 2 欄 × 3 列：英文標籤加徽章在 320px 寬時放不進 3 欄。徽章放不下時換到標籤下一行 */
+  /* 7 個分頁排成 2 欄 × 4 列，第一個佔整列：英文標籤加徽章在 320px 寬時放不進 3 欄。徽章放不下時換到標籤下一行 */
   .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tab { justify-content: center; flex-wrap: wrap; gap: 0 6px; height: auto; min-height: 38px; padding: 4px; }
+  .tab:first-child { grid-column: 1 / -1; }
   .f-row { flex-direction: column; align-items: stretch; gap: 10px; }
   /* 標籤可能很長的按鈕換行，不撐出橫向捲軸 */
   .btn.back, .rp-src { height: auto; padding-block: 6px; white-space: normal; text-align: left; }

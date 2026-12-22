@@ -16,8 +16,8 @@ starstrata 每天收集 GitHub 趨勢，累積成長期歷史，讓你看出什�
 **線上 dashboard：<https://xjin9612.github.io/starstrata/>**
 
 - 每日快照：GitHub Trending（總榜加六種語言；今日、本週、本月）、Search API 找到的新建 repo，以及所有追蹤中 repo 的 star 數。
-- dashboard：Trending 卡片（名次變化、7 日走勢線、依新增 star 排序、依語言與主題篩選）、新上榜、日增排行、爆紅警示、追蹤中的 repo 清單、週報與月報，以及每個 repo 的 star 歷史、作者短評與 starcore 評測連結。新上榜、日增排行與追蹤中也能依語言與主題篩選；頁首可搜尋 repo 名稱、說明與 topics。介面、Telegram 訊息與報告可選繁體中文或英文。
-- Telegram 每日摘要與爆紅警示；週報、月報附 AI 解讀。
+- dashboard：Trending 卡片（名次變化、7 日走勢線、依新增 star 排序、依語言與主題篩選）、新上榜、日增排行、爆紅警示、連霸紀錄、追蹤中的 repo 清單、週報與月報，以及每個 repo 的 star 歷史、作者短評與 starcore 評測連結。新上榜、日增排行與追蹤中也能依語言與主題篩選；頁首可搜尋 repo 名稱、說明與 topics。介面、Telegram 訊息與報告可選繁體中文或英文。
+- Telegram 每日摘要、爆紅警示與連霸通知；週報、月報附 AI 解讀。
 - repo 說明翻成 `translation.target` 設定的語言（本 repo 為繁體中文）。全部在 GitHub Actions 上執行，不需要伺服器或資料庫主機。
 
 ![Trending 頁面](docs/screenshots/trending.png)
@@ -82,7 +82,7 @@ push 到 `main` 不會重新部署 dashboard。只想上線 `web/` 的改動、�
 
 沒有設定 `TELEGRAM_THREAD_ID` 時，訊息發到 General。值不是正整數時，`notify` 不發送任何訊息，結束碼為 `2`。
 
-每日摘要靜音發送；爆紅警示會發出通知音，並附 GitHub 與 dashboard 按鈕。群組之後升級為超級群組時 chat ID 會改變（[`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)），要更新 `TELEGRAM_CHAT_ID`。
+每日摘要靜音發送；爆紅警示與連霸通知（同一個 repo 連續 `streak_min_days` 天以上是總榜今日新增 star 第一）會發出通知音，並附 GitHub 與 dashboard 按鈕。群組之後升級為超級群組時 chat ID 會改變（[`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)），要更新 `TELEGRAM_CHAT_ID`。
 
 ## 設定
 
@@ -96,7 +96,7 @@ push 到 `main` 不會重新部署 dashboard。只想上線 `web/` 的改動、�
 | `[tracking]` | repo 何時轉為休眠或恢復追蹤 |
 | `[alerts]` | 爆紅門檻與冷卻期 |
 | `[backfill]` | 每次執行用於回補 star 歷史的 API 請求數 |
-| `[notify]` | Telegram 摘要的長度與 dashboard 網址 |
+| `[notify]` | Telegram 摘要的長度、連霸門檻與 dashboard 網址 |
 | `[reports]` | AI 供應商、模型、備用模型與解讀的專案數 |
 | `[i18n]` | dashboard、Telegram 訊息與報告的語言：`zh-TW` 或 `en` |
 | `[translation]` | 說明翻譯的目標語言（`target`，空字串表示不翻譯）、每批則數、每次上限與請求間隔 |
