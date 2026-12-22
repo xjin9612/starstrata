@@ -750,6 +750,20 @@ def test_report_toc_jump_by_keyboard_shows_outline_on_section(page: Page, base_u
     assert _outline(page, "#rp-s2") == "solid"
 
 
+def test_search_ignores_keys_while_composing(page: Page, base_url: str) -> None:
+    page.goto(base_url)
+    _loaded(page)
+    page.locator("#q").fill("rocket")
+    expect(page.locator("#qList .dd-item").first).to_be_visible()
+    # 結束組字的按鍵可能只帶 keyCode 229，isComposing 是 false。
+    for init in ({"isComposing": True}, {"keyCode": 229}):
+        for key in ("Enter", "Escape"):
+            page.locator("#q").dispatch_event("keydown", {"key": key} | init)
+    expect(page.locator("#q")).to_have_value("rocket")
+    expect(page.locator("#qPanel")).to_be_visible()
+    expect(page).to_have_url(base_url)
+
+
 def test_search_without_results(page: Page, base_url: str) -> None:
     page.goto(base_url)
     page.locator("#q").fill("zzz-none")
