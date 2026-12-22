@@ -271,16 +271,19 @@ def _trending_prev_date(conn: sqlite3.Connection, day: date) -> str | None:
 def _trending(
     conn: sqlite3.Connection, cfg: Config, ctx: _Context, day: date, prev_date: str | None
 ) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """prev_date 不是 None 時，Item 加上 prev_rank：那天同期間、同語言的名次，沒上榜為 None。
+    """prev_date 那天有同期間、同語言的榜時，Item 加上 prev_rank：那天的名次，沒上榜為 None。
 
     依 node_id 比對；查不到 node_id 的列改用不分大小寫的 full_name。
     """
     by_node: dict[tuple[str, str, str], int] = {}
     by_name: dict[tuple[str, str, str], int] = {}
+    # prev_date 收集到的榜。沒收集到的榜無法判斷名次變化。
+    compared: set[tuple[str, str]] = set()
     for r in conn.execute(
         "SELECT period, language, node_id, full_name, rank FROM trending_entries WHERE date = ?",
         (prev_date,),
     ):
+        compared.add((r["period"], r["language"]))
         if r["node_id"] is not None:
             by_node[(r["period"], r["language"], r["node_id"])] = r["rank"]
         by_name[(r["period"], r["language"], r["full_name"].lower())] = r["rank"]
@@ -305,7 +308,7 @@ def _trending(
         if page is None:
             continue
         item = ctx.item(r["rank"], r["full_name"], r["node_id"], r["stars_in_period"])
-        if prev_date is not None:
+        if (r["period"], r["language"]) in compared:
             item["prev_rank"] = prev_rank(r)
         page.append(item)
     return out

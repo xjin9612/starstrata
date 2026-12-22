@@ -415,7 +415,7 @@ JSON 檔：
 `Item` 的欄位：`rank`、`full_name`、`language`、`period_stars`（期間新增，沒有資料時為 `null`）、`stargazers`、`description`、`description_tr`、`tr_native`、`created_at`、`is_new`、`is_hot`、`spark`、`has_note`、`topics`（只含 `topics.featured` 裡的 topic）。
 
 - `spark` 是最近 7 個資料日（含最新一天）的日增 star，由舊到新。某天沒有快照、或前一天沒有快照可比時為 `null`；不在 `repos` 表的 repo 整個欄位為 `null`。
-- `trending.json` 的 `Item` 另有 `prev_rank`：`trending_prev_date` 當天同期間、同語言的名次，那天沒上榜為 `null`。依 `node_id` 比對，查不到 `node_id` 的列改用不分大小寫的 `full_name`。`trending_prev_date` 為 `null` 時不輸出這個欄位。
+- `trending.json` 的 `Item` 另有 `prev_rank`：`trending_prev_date` 當天同期間、同語言的名次，那天沒上榜為 `null`。依 `node_id` 比對，查不到 `node_id` 的列改用不分大小寫的 `full_name`。`trending_prev_date` 為 `null`，或那天沒有這個榜的資料時，不輸出這個欄位，頁面不顯示名次變化。
 - `description_tr` 是 `translation.target` 的譯文，沒有設定翻譯或還沒翻到時為 `null`。`tr_native` 為 `true` 表示原文就是目標語言，前端不標示「AI 翻譯」。
 - 前端只在 `translation_lang` 不是 `null`、`tr_native` 為 `false` 且有譯文時顯示譯文，譯文加上 `lang` 屬性；其他情況顯示原文。原文不標語言。
   - 卡片的「AI 翻譯・原文」按鈕打開原文浮層，按鈕的 `title` 寫出「由 AI 翻譯成」目標語言。浮層只能點按鈕開關，點浮層內文不關閉，點其他地方或按 Esc 關閉。展開的浮層蓋過相鄰卡片，不蓋過吸頂列。

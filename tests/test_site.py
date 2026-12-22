@@ -558,6 +558,26 @@ def test_prev_rank_compares_with_previous_trending_date(cfg: Config, tmp_path: P
     assert trending_json["daily"]["python"][0]["prev_rank"] == 3
 
 
+def test_no_prev_rank_when_the_board_was_not_collected(cfg: Config, tmp_path: Path) -> None:
+    """11-02 沒收集到 Python 榜：不和 11-01 比，也不當成那天沒上榜。"""
+    python = trending("o/a", 1, language="python")
+    weekly = trending("o/a", 1) | {"period": "weekly"}
+    meta_json, trending_json = _trending_build(
+        cfg,
+        tmp_path,
+        {
+            date(2026, 11, 1): [trending("o/a", 1), python, weekly],
+            date(2026, 11, 2): [trending("o/a", 1)],
+            date(2026, 11, 3): [trending("o/a", 2), trending("o/b", 1), python, weekly],
+        },
+    )
+    assert meta_json["trending_prev_date"] == "2026-11-02"
+    daily = trending_json["daily"]
+    assert [i["prev_rank"] for i in daily["all"]] == [None, 1]
+    assert "prev_rank" not in daily["python"][0]
+    assert "prev_rank" not in trending_json["weekly"]["all"][0]
+
+
 def test_no_prev_rank_without_previous_trending_date(cfg: Config, tmp_path: Path) -> None:
     meta_json, trending_json = _trending_build(
         cfg, tmp_path, {date(2026, 11, 1): [trending("o/a", 1)]}
