@@ -15,7 +15,7 @@ def _items(n: int, start: int = 0) -> list[dict[str, str]]:
 
 def test_query_uses_creation_window_and_min_stars() -> None:
     cfg = SearchConfig(created_within_days=30, min_stars=100, limit=10)
-    assert build_query(cfg, date(2026, 11, 22)) == "created:>=2026-10-23 stars:>=100"
+    assert build_query(cfg, date(2026, 11, 22)) == "is:public created:>=2026-10-23 stars:>=100"
 
 
 def test_results_are_ranked_in_order(fake_github: FakeGitHub) -> None:

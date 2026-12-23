@@ -22,7 +22,7 @@ class SearchResult:
 
 def build_query(cfg: SearchConfig, today: date) -> str:
     since = today - timedelta(days=cfg.created_within_days)
-    return f"created:>={since.isoformat()} stars:>={cfg.min_stars}"
+    return f"is:public created:>={since.isoformat()} stars:>={cfg.min_stars}"
 
 
 def search_new_repos(client: GitHubClient, cfg: SearchConfig, today: date) -> SearchResult:
