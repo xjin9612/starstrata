@@ -1731,11 +1731,11 @@ def test_report_toc_jumps_and_tracks_position(page: Page, base_url: str) -> None
     toc.get_by_role("button", name="Star 成長最多").click()
     expect(toc.locator('[aria-current="location"]')).to_have_text("Star 成長最多")
     expect(page.locator("#rp-s2")).to_be_focused()
-    top = page.evaluate("document.getElementById('rp-s2').getBoundingClientRect().top")
-    padding = page.evaluate(
-        "parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)"
+    # 平滑捲動結束前目錄就會標示段落，所以等段落停在吸頂列下方。
+    page.wait_for_function(
+        "Math.abs(document.getElementById('rp-s2').getBoundingClientRect().top"
+        " - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) <= 2"
     )
-    assert top == pytest.approx(padding, abs=2)
     # 目錄固定在視窗內
     assert _box(page, ".rp-toc")["y"] >= 0
 
