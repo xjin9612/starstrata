@@ -733,6 +733,7 @@ updated = 2026-11-24
 
 - push 步驟以 `always()` 執行，任何步驟失敗或 job 被取消後都會嘗試保住當天已收集的快照。
 - `collect`、`backfill`、`report` 設有步驟逾時。官方文件沒有說明步驟逾時是否套用 `continue-on-error`，尚未查證。
+- 步驟逾時後，它的程式有時在 commit 之後才寫完檔案。commit 步驟用 `git pull --rebase --autostash`，這些變動不進這次的 commit，也不擋住 push。
 - job 失敗、逾時或被取消時，發送 Telegram 失敗通知。通知依 `i18n.locale` 選用繁中或英文；讀不到設定時用繁中。
 - `deploy` job 在 `daily` 或 `site` 產生並上傳 dashboard 後執行，`daily` job 標為失敗也照常部署。
 
