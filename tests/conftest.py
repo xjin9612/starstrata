@@ -68,6 +68,8 @@ class FakeGitHub:
     trending_status: dict[str, int] = field(default_factory=dict)
     search_items: list[dict[str, Any]] = field(default_factory=list)
     search_status: int | None = None
+    # 這些頁碼的 Search 回應標示 incomplete_results。
+    search_incomplete_pages: set[int] = field(default_factory=set)
     repos: list[dict[str, Any]] = field(default_factory=list)
     # 第幾次（從 1 起算）GraphQL 呼叫開始回傳額度用盡。
     graphql_rate_limited_from: int | None = None
@@ -110,7 +112,14 @@ class FakeGitHub:
             if (page - 1) * per_page >= 1000:
                 return httpx.Response(422, json={"message": "Only the first 1000 results"})
             items = self.search_items[(page - 1) * per_page : page * per_page]
-            return httpx.Response(200, json={"total_count": len(self.search_items), "items": items})
+            return httpx.Response(
+                200,
+                json={
+                    "total_count": len(self.search_items),
+                    "incomplete_results": page in self.search_incomplete_pages,
+                    "items": items,
+                },
+            )
         if url.host == "api.github.com" and url.path.endswith("/stargazers/history"):
             full_name = url.path.removeprefix("/repos/").removesuffix("/stargazers/history")
             if full_name in self.history_status:

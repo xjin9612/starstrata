@@ -181,6 +181,61 @@ def test_zero_search_results_is_success(
     assert read_jsonl(_day(tmp_path) / "search.jsonl") == []
 
 
+def test_incomplete_search_is_written_but_not_ok(
+    fake_github: FakeGitHub, cfg: Config, tmp_path: Path
+) -> None:
+    _setup_basic(fake_github)
+    fake_github.search_incomplete_pages = {1}
+    run = _run(fake_github, cfg, tmp_path)
+    assert run["sources"]["search"]["status"] == "partial"  # type: ignore[index]
+    assert _merged(tmp_path)["search_ok"] is False
+    assert [r["node_id"] for r in read_jsonl(_day(tmp_path) / "search.jsonl")] == ["R_new"]
+
+
+def test_incomplete_search_without_items_is_a_failure(
+    fake_github: FakeGitHub, cfg: Config, tmp_path: Path
+) -> None:
+    _setup_basic(fake_github)
+    fake_github.search_items = []
+    fake_github.search_incomplete_pages = {1}
+    run = _run(fake_github, cfg, tmp_path)
+    assert run["sources"]["search"]["status"] == "failed"  # type: ignore[index]
+    assert _merged(tmp_path)["search_ok"] is False
+    assert not (_day(tmp_path) / "search.jsonl").exists()
+
+
+@pytest.mark.parametrize("items", [[], [{"node_id": "R_old", "full_name": "y/old"}]])
+def test_incomplete_search_does_not_replace_a_complete_one(
+    fake_github: FakeGitHub, cfg: Config, tmp_path: Path, items: list[dict[str, str]]
+) -> None:
+    _setup_basic(fake_github)
+    _run(fake_github, cfg, tmp_path)
+    before = read_jsonl(_day(tmp_path) / "search.jsonl")
+
+    rerun = FakeGitHub()
+    _setup_basic(rerun)
+    rerun.search_items = items
+    rerun.search_incomplete_pages = {1}
+    run = _run(rerun, cfg, tmp_path)
+    assert run["sources"]["search"]["status"] != "ok"  # type: ignore[index]
+    assert read_jsonl(_day(tmp_path) / "search.jsonl") == before
+
+
+def test_complete_search_replaces_an_incomplete_one(
+    fake_github: FakeGitHub, cfg: Config, tmp_path: Path
+) -> None:
+    _setup_basic(fake_github)
+    fake_github.search_incomplete_pages = {1}
+    _run(fake_github, cfg, tmp_path)
+
+    rerun = FakeGitHub()
+    _setup_basic(rerun)
+    rerun.search_items = [{"node_id": "R_old", "full_name": "y/old"}]
+    _run(rerun, cfg, tmp_path)
+    assert [r["node_id"] for r in read_jsonl(_day(tmp_path) / "search.jsonl")] == ["R_old"]
+    assert _merged(tmp_path)["search_ok"] is True
+
+
 def test_rate_limit_during_id_lookup_keeps_name_results(
     fake_github: FakeGitHub, cfg: Config, tmp_path: Path
 ) -> None:

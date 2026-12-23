@@ -184,19 +184,20 @@ Trending 頁面只有 `full_name`。`collect` 在同一次執行中用 GraphQL �
 | 狀態 | 意義 | 檔案 |
 |---|---|---|
 | `ok` | 全部成功 | 寫入 |
-| `partial` | 部分頁面或批次失敗 | 寫入取得的部分 |
+| `partial` | 部分頁面或批次失敗，或 Search 結果不完整 | 寫入取得的部分 |
 | `failed` | 沒有取得任何資料 | 不寫，當天既有的檔案保持不變 |
 
 Trending 頁面解析結果為 0 筆時，該頁視為失敗。Search 結果為 0 筆是正常結果。
+Search 任一頁的 `incomplete_results` 為 `true` 時，結果不完整（[官方說明](https://docs.github.com/en/rest/search/search#timeouts-and-incomplete-results)）：有資料時狀態為 `partial`，0 筆時為 `failed`。
 
 同一天重跑時，新結果與當天既有的檔案合併：
 
 - `trending.jsonl`：成功抓取的頁面取代該頁的舊資料，失敗的頁面保留舊資料。
 - `repos.jsonl`：以 `node_id` 合併，這次沒查到的 repo 保留舊資料。既有的列帶有 `meta` 時，新列也帶 `meta`。
-- `search.jsonl`：成功時整個取代，失敗時保留。
+- `search.jsonl`：成功時整個取代，失敗時保留。結果不完整時，當天已有完整結果就保留，否則整個取代。
 - `run.json`：`sources` 只記這次執行。`merged` 記當天所有執行合併後的狀態：
   - `trending_missing`：設定的期間 × 語言中，合併後仍沒有資料的組合，`{period, language}`，總榜的 `language` 為 `null`。
-  - `search_ok`：當天至少有一次 Search 成功。回傳 0 筆也算成功。
+  - `search_ok`：當天至少有一次 Search 狀態為 `ok`。回傳 0 筆也算。
   - `repos_missing`：當天查詢過、合併後仍沒有資料的 `node_id`。
   - 先前的 `run.json` 沒有 `merged` 時，`search_ok` 改看它的 `sources.search.status`，`repos_missing` 視為空。
   - 先前的 `run.json` 不是合法的 JSON 物件時記錄警告，視為沒有先前的執行。

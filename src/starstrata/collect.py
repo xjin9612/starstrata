@@ -118,13 +118,16 @@ def _collect_search(
 ) -> tuple[list[SearchHit] | None, SourceStatus]:
     status = SourceStatus()
     try:
-        hits = search_new_repos(client, cfg.search, day)
+        result = search_new_repos(client, cfg.search, day)
     except Exception as e:  # 任何例外都只讓 Search 失敗。
         status.errors.append(_describe(e))
         status.settle()
         return None, status
-    status.count = len(hits)
-    return hits, status
+    status.count = len(result.hits)
+    if result.incomplete:
+        status.errors.append("GitHub 查詢逾時，結果不完整")
+    status.settle()
+    return (None if status.status == FAILED else result.hits), status
 
 
 @dataclass
@@ -295,7 +298,11 @@ def collect(
 
     # 查 repo 前先寫一次 Trending，查 repo 時被中斷也保留當天的 Trending。
     write_trending({})
+    previous = _previous_run(out / RUN_FILE)
     hits, search_status = _collect_search(client, cfg, day)
+    if search_status.status == PARTIAL and _search_ok(previous):
+        # 當天已有完整的結果，不用不完整的取代。
+        hits = None
     if hits is not None:
         write_jsonl(out / SEARCH_FILE, (search_row(h) for h in hits))
 
@@ -314,7 +321,6 @@ def collect(
     if repo_rows:
         write_jsonl(out / REPOS_FILE, (repo_rows[k] for k in sorted(repo_rows)))
 
-    previous = _previous_run(out / RUN_FILE)
     run: dict[str, Any] = {
         "date": day.isoformat(),
         "started_at": started_at.isoformat(),

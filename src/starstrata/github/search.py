@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 from starstrata.config import SEARCH_MAX_RESULTS, SearchConfig
@@ -11,17 +12,26 @@ from starstrata.snapshots import SearchHit
 _PER_PAGE_MAX = 100
 
 
+@dataclass(frozen=True)
+class SearchResult:
+    hits: list[SearchHit]
+    # 任一頁的查詢逾時，GitHub 只回傳逾時前找到的部分，hits 可能缺漏。
+    # https://docs.github.com/en/rest/search/search#timeouts-and-incomplete-results
+    incomplete: bool = False
+
+
 def build_query(cfg: SearchConfig, today: date) -> str:
     since = today - timedelta(days=cfg.created_within_days)
     return f"created:>={since.isoformat()} stars:>={cfg.min_stars}"
 
 
-def search_new_repos(client: GitHubClient, cfg: SearchConfig, today: date) -> list[SearchHit]:
+def search_new_repos(client: GitHubClient, cfg: SearchConfig, today: date) -> SearchResult:
     """依 star 數由高到低取前 cfg.limit 個。翻頁期間排序變動造成的重複 repo 只保留第一次出現。"""
     query = build_query(cfg, today)
     per_page = min(_PER_PAGE_MAX, cfg.limit)
     hits: list[SearchHit] = []
     seen: set[str] = set()
+    incomplete = False
     page = 1
     while len(hits) < cfg.limit:
         body = client.rest_get(
@@ -31,6 +41,7 @@ def search_new_repos(client: GitHubClient, cfg: SearchConfig, today: date) -> li
         items = body.get("items") if isinstance(body, dict) else None
         if not isinstance(items, list):
             raise GitHubError("Search 回應格式不符")
+        incomplete = incomplete or body.get("incomplete_results") is True
         for item in items:
             node_id = item["node_id"]
             if node_id in seen:
@@ -43,4 +54,4 @@ def search_new_repos(client: GitHubClient, cfg: SearchConfig, today: date) -> li
         if len(items) < per_page or page * per_page >= SEARCH_MAX_RESULTS:
             break
         page += 1
-    return hits
+    return SearchResult(hits, incomplete)
