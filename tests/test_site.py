@@ -267,6 +267,12 @@ def test_repo_path(full_name: str, expected: Path | None) -> None:
     assert repo_path(full_name) == expected
 
 
+def _search_names(out: Path) -> tuple[list[str], list[str]]:
+    index = _read(out / "data" / "search-index.json")
+    full = _read(out / "data" / "search-full.json")
+    return [row[0] for row in index], [row[0] for row in full]
+
+
 def test_case_collision_prefers_live_repo(cfg: Config, tmp_path: Path) -> None:
     data = tmp_path / "data"
     write_day(
@@ -285,6 +291,7 @@ def test_case_collision_prefers_live_repo(cfg: Config, tmp_path: Path) -> None:
     files = list((out / "data" / "repos").rglob("*.json"))
     assert len(files) == 1 and stats.repos == 1
     assert _read(files[0])["description"] == "new"
+    assert _search_names(out) == (["o/x"], ["o/x"])
 
 
 def test_same_path_prefers_most_recent_snapshot(cfg: Config, tmp_path: Path) -> None:
@@ -303,6 +310,7 @@ def test_same_path_prefers_most_recent_snapshot(cfg: Config, tmp_path: Path) -> 
     files = list((out / "data" / "repos").rglob("*.json"))
     assert len(files) == 1 and stats.repos == 1
     assert _read(files[0])["description"] == "new"
+    assert _search_names(out) == (["O/X"], ["O/X"])
 
 
 def test_same_path_prefers_live_repo_over_newer_gone(cfg: Config, tmp_path: Path) -> None:
@@ -322,6 +330,7 @@ def test_same_path_prefers_live_repo_over_newer_gone(cfg: Config, tmp_path: Path
     files = list((out / "data" / "repos").rglob("*.json"))
     assert len(files) == 1 and stats.repos == 1
     assert _read(files[0])["description"] == "live"
+    assert _search_names(out) == (["o/x"], ["o/x"])
 
 
 def test_cli_site_copies_web_and_icon(tmp_path: Path) -> None:

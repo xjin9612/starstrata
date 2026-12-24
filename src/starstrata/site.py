@@ -391,7 +391,9 @@ def _streaks(
 
 
 def _search_order(ctx: _Context) -> list[_Repo]:
-    return sorted(ctx.repos.values(), key=lambda r: (-(r.stars or 0), r.full_name))
+    owners = set(_page_owners(ctx).values())
+    repos = (r for r in ctx.repos.values() if r.node_id in owners)
+    return sorted(repos, key=lambda r: (-(r.stars or 0), r.full_name))
 
 
 def _search_index(ctx: _Context) -> list[list[Any]]:

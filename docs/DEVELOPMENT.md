@@ -386,8 +386,8 @@ JSON 檔：
 | `data/tracked.json` | 所有 `active` 的 repo，筆數等於 `meta.tracked_count`。依今日新增 star 排序，沒有今日新增的排最後。`period_stars` 是最新資料日的日增 star；`Item` 另有 `first_seen`（首次出現日期） |
 | `data/alerts.json` | 最近 30 天的警示：`{ items: [{ date, full_name, added, baseline }] }`。`baseline` 是近 `alerts.baseline_days` 日平均，四捨五入到小數一位，資料不足時為 `null`。前端用它計算倍數，所以不取整數 |
 | `data/streaks.json` | 所有達到 `notify.streak_min_days` 天的連霸，新的在前：`{ items: [{ full_name, start, end, days, peak, ongoing }] }`。`peak` 是期間內最高的今日新增 star，沒有資料時為 `null`；`ongoing` 表示到最近一個有總榜資料的日子仍是第一。定義見「連霸判定」 |
-| `data/search-index.json` | 所有 repo 的 `[full_name, language, stars]`，依 star 數排序，供搜尋使用 |
-| `data/search-full.json` | 所有 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |
+| `data/search-index.json` | 有詳細檔的 repo 的 `[full_name, language, stars]`，依 star 數排序，供搜尋使用 |
+| `data/search-full.json` | 有詳細檔的 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |
 | `data/reports/index.json` | 所有報告，新的在前：`{ items: [{ kind, period, start, end, title, lang, url, top }] }`。`top` 是「Star 成長最多」表格的前 3 個 repo；`lang` 是報告內文的 HTML 語言代碼，認不出時為 `null`；`url` 是 GitHub 上的原始檔，取不到 repo 時為 `null` |
 | `data/reports/<kind>/<period>.json` | 單份報告：`{ kind, period, start, end, title, lang, url, html }` |
 | `data/repos/<owner>/<name>.json` | 單一 repo 的 meta、譯文、目前 star 數、star 累計點、每日新增 star、Trending 上榜紀錄、作者短評（`note`：`{ text, article_url, updated }`，沒有時為 `null`）、starcore 評測（`starcore`：`{ url, rating }`，沒有時為 `null`） |
@@ -425,7 +425,7 @@ JSON 檔：
 - Trending 頁面查不到的 repo 仍列出，`language` 與 `stargazers` 為 `null`。
 - repo 詳細檔以 `full_name` 為路徑，對應 dashboard 網址 `#/repo/<owner>/<name>`。名稱只接受英數、`_`、`.`、`-`，其他名稱不產生詳細檔。
 - repo 名稱可以用 `.` 開頭。`actions/upload-pages-artifact` 預設排除 `.` 開頭的檔案（見它的 [action.yml](https://github.com/actions/upload-pages-artifact/blob/main/action.yml)），所以 `daily.yml` 設定 `include-hidden-files: true`。
-- 同一路徑（不分大小寫）有多個 repo 時，例如改名後別人建立同名 repo，只產生不是 `gone`、最近有快照的那一個。
+- 同一路徑（不分大小寫）有多個 repo 時，例如改名後別人建立同名 repo，只產生不是 `gone`、最近有快照的那一個。`search-index.json` 與 `search-full.json` 也只列出這一個。
 - 產生 repo 檔時依 `node_id` 排序逐一讀取歷史資料，記憶體用量不隨歷史長度增長。
 - star 累計點：第一筆快照之前用回補資料累加，之後用快照。每個點標記來源，`b` 為回補、`s` 為快照。
 - 每日新增 star：回補期間用回補資料；快照期間只在前一天也有快照時計算。
