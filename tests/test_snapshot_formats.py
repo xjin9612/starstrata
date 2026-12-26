@@ -15,6 +15,7 @@ import pytest
 from starstrata import db
 from starstrata.config import load_config
 from starstrata.ingest import sync
+from tests.conftest import TEST_CONFIG
 
 ROOT = Path(__file__).resolve().parent
 FIXTURES = ROOT / "fixtures" / "snapshots"
@@ -33,7 +34,7 @@ def test_snapshot_version_still_imports(version: str, tmp_path: Path) -> None:
     data = tmp_path / "data"
     shutil.copytree(FIXTURES / version, data)
     db_path = tmp_path / "db.sqlite"
-    result = sync(db_path, load_config(ROOT.parent / "config.toml"), data)
+    result = sync(db_path, load_config(TEST_CONFIG), data)
     assert [d.isoformat() for d in result.ingested] == ["2026-11-01", "2026-11-02"]
 
     assert _rows(db_path, "SELECT node_id, full_name, state, topics, archived FROM repos") == [
@@ -72,7 +73,7 @@ def test_snapshot_version_alerts(
     data = tmp_path / "data"
     shutil.copytree(FIXTURES / version, data)
     db_path = tmp_path / "db.sqlite"
-    cfg = load_config(ROOT.parent / "config.toml")
+    cfg = load_config(TEST_CONFIG)
     # 固定門檻，期望值不隨 repo 的 config.toml 改變
     cfg = replace(cfg, alerts=replace(cfg.alerts, min_daily_stars=200))
     sync(db_path, cfg, data)

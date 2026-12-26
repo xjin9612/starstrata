@@ -26,6 +26,7 @@ from starstrata.cli import main
 from starstrata.messages import ZH_TW
 from starstrata.snapshots import RUN_FILE, day_dir, write_json, write_jsonl
 from starstrata.translate import save, text_key
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import meta, repo, search, trending, write_day
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -143,8 +144,8 @@ def write_reports(root: Path) -> None:
 
 
 def _config(locale: str) -> str:
-    """repo 的 config.toml 換上測試用的網址、介面語言、翻譯目標與警示門檻，不受 fork 的設定影響。"""
-    text = (REPO_ROOT / "config.toml").read_text(encoding="utf-8")
+    """測試用的設定換上網站的網址、介面語言、翻譯目標與警示門檻。"""
+    text = TEST_CONFIG.read_text(encoding="utf-8")
     for key, value in [("site_url", SITE_URL), ("locale", locale), ("target", "zh-TW")]:
         text, count = re.subn(rf"(?m)^{key} = .*$", f'{key} = "{value}"', text)
         assert count == 1, key

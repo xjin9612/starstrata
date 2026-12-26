@@ -9,6 +9,7 @@ import pytest
 
 from starstrata.config import Config, I18nConfig, SiblingConfig, load_config
 from starstrata.site_page import detect_repo, fill_index, version_assets
+from tests.conftest import TEST_CONFIG
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PAGE = """<!doctype html>
@@ -36,7 +37,7 @@ PAGE = """<!doctype html>
 
 @pytest.fixture
 def cfg() -> Config:
-    return load_config(REPO_ROOT / "config.toml")
+    return load_config(TEST_CONFIG)
 
 
 def _with(

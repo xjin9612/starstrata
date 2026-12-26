@@ -19,6 +19,7 @@ from starstrata.site import build_site, repo_path, repo_series
 from starstrata.snapshots import write_json, write_jsonl
 from starstrata.starcore import Review
 from starstrata.translate import text_key
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import gone, meta, repo, search, trending, write_day
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -56,7 +57,7 @@ def test_series_without_backfill_or_snapshots() -> None:
 
 @pytest.fixture
 def cfg() -> Config:
-    return load_config(REPO_ROOT / "config.toml")
+    return load_config(TEST_CONFIG)
 
 
 def _repo_json(out: Path, full_name: str) -> Path:
@@ -368,7 +369,7 @@ def test_cli_site_copies_web_and_icon(tmp_path: Path) -> None:
     code = main(
         [
             "--config",
-            str(REPO_ROOT / "config.toml"),
+            str(TEST_CONFIG),
             "--data",
             str(tmp_path / "data"),
             "--db",
@@ -418,7 +419,7 @@ def _site_sources(tmp_path: Path) -> tuple[list[str], list[Path]]:
     (src / "assets" / "social.png").write_bytes(b"png")
     common = [
         "--config",
-        str(REPO_ROOT / "config.toml"),
+        str(TEST_CONFIG),
         "--data",
         str(src / "data"),
         "--db",

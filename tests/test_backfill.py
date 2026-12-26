@@ -12,16 +12,15 @@ from starstrata.config import BackfillConfig, Config, load_config
 from starstrata.github.star_history import PER_PAGE
 from starstrata.ingest import BackfillFileError, sync
 from starstrata.snapshots import read_jsonl, write_jsonl
-from tests.conftest import FakeGitHub, history_weeks
+from tests.conftest import TEST_CONFIG, FakeGitHub, history_weeks
 from tests.snapshot_builder import gone, meta, repo, search, write_day
 
 TODAY = date(2026, 11, 22)
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
 @pytest.fixture
 def cfg() -> Config:
-    return load_config(REPO_CONFIG)
+    return load_config(TEST_CONFIG)
 
 
 @pytest.fixture

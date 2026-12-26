@@ -12,10 +12,10 @@ from starstrata import db, tracking
 from starstrata.config import AlertsConfig, Config, TrackingConfig, load_config
 from starstrata.ingest import ALERTS_THROUGH, AlertsFileError, freeze_alerts, sync
 from starstrata.snapshots import ALERTS_FILE, day_dir, read_jsonl, write_jsonl
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import gone, meta, repo, search, trending, write_day
 
 D1 = date(2026, 11, 1)
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
 def day(n: int) -> date:
@@ -24,7 +24,7 @@ def day(n: int) -> date:
 
 @pytest.fixture
 def cfg() -> Config:
-    base = load_config(REPO_CONFIG)
+    base = load_config(TEST_CONFIG)
     return replace(
         base,
         tracking=TrackingConfig(

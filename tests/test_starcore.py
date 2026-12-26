@@ -10,6 +10,7 @@ import pytest
 
 from starstrata.config import Config, I18nConfig, SiblingConfig, load_config
 from starstrata.starcore import Review, load_reviews
+from tests.conftest import TEST_CONFIG
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "starcore"
@@ -20,7 +21,7 @@ TAGS = json.loads((FIXTURES / "tags.json").read_text(encoding="utf-8"))
 
 @pytest.fixture
 def cfg() -> Config:
-    return replace(load_config(REPO_ROOT / "config.toml"), starcore=SiblingConfig(url=BASE))
+    return replace(load_config(TEST_CONFIG), starcore=SiblingConfig(url=BASE))
 
 
 def _transport(

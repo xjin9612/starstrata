@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from starstrata.snapshots import RUN_FILE, day_dir, write_json
+from tests.conftest import TEST_CONFIG
 
 ROOT = Path(__file__).resolve().parent.parent
 DAY = date(2026, 11, 26)
@@ -38,7 +39,7 @@ def _write(data: Path, day: date, run: dict[str, Any]) -> None:
 def test_today_uses_configured_timezone() -> None:
     # UTC 11-25 21:17 是台北 11-26 05:17，與 collect 寫入快照的日期相同。
     now = datetime(2026, 11, 25, 21, 17, tzinfo=UTC)
-    assert collected.today(ROOT / "config.toml", now) == DAY
+    assert collected.today(TEST_CONFIG, now) == DAY
 
 
 def test_complete_run(tmp_path: Path) -> None:
@@ -80,7 +81,7 @@ def test_missing_run(tmp_path: Path) -> None:
 def test_main_reads_given_data(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], run: dict[str, Any], expected: str
 ) -> None:
-    today = collected.today(ROOT / "config.toml")
+    today = collected.today(TEST_CONFIG)
     _write(tmp_path, today, run)
-    collected.main(["--config", str(ROOT / "config.toml"), "--data", str(tmp_path)])
+    collected.main(["--config", str(TEST_CONFIG), "--data", str(tmp_path)])
     assert capsys.readouterr().out == expected + "\n"

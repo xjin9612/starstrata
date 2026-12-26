@@ -2,17 +2,16 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import date, timedelta
-from pathlib import Path
 
 import pytest
 
 from starstrata import alerts
 from starstrata.config import AlertsConfig, load_config
 from starstrata.db import create_schema
+from tests.conftest import TEST_CONFIG
 
 CFG = AlertsConfig(baseline_days=3, multiplier=2.0, min_daily_stars=100, cooldown_days=3)
 DAY = date(2026, 11, 22)
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
 def _series(*deltas: int, start: int = 1000) -> dict[date, int]:
@@ -133,7 +132,7 @@ def test_missing_previous_day_gives_no_alert() -> None:
 def conn() -> sqlite3.Connection:
     c = sqlite3.connect(":memory:")
     c.row_factory = sqlite3.Row
-    create_schema(c, load_config(REPO_CONFIG))
+    create_schema(c, load_config(TEST_CONFIG))
     return c
 
 

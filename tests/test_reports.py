@@ -35,6 +35,7 @@ from starstrata.reports import (
     period_before,
     report_locale,
 )
+from tests.conftest import TEST_CONFIG
 from tests.json_schema import object_schemas
 from tests.snapshot_builder import meta, repo, search, write_day
 
@@ -95,7 +96,7 @@ def test_report_locale() -> None:
 
 @pytest.fixture
 def cfg() -> Config:
-    return load_config(REPO_ROOT / "config.toml")
+    return load_config(TEST_CONFIG)
 
 
 @pytest.fixture
@@ -411,7 +412,7 @@ def _cli(tmp_path: Path, data: Path, db_path: Path, *rest: str) -> int:
     return main(
         [
             "--config",
-            str(REPO_ROOT / "config.toml"),
+            str(TEST_CONFIG),
             "--data",
             str(data),
             "--db",

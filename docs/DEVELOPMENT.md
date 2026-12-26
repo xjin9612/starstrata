@@ -61,6 +61,7 @@ uv run python scripts/serve.py --site _site
 ## 測試規則
 
 - 測試不連網路。HTTP 用 `httpx.MockTransport` 模擬。
+- 測試的設定用 `tests/fixtures/config.toml`，不依賴 repo 的 `config.toml` 的值：fork 改了設定，測試照樣通過。`tests/test_config.py` 檢查 repo 的設定讀得進來，兩份的鍵相同。
 - Trending 解析的測試用存下來的真實 HTML，放在 `tests/fixtures/`。
 - 每個門檻判斷都要有邊界值測試。
 - 瀏覽器測試放在 `tests/e2e/`，標記為 `e2e`，預設的 `pytest` 不執行。

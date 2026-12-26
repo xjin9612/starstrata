@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -11,6 +12,7 @@ import pytest
 from starstrata import cli, starcore
 from starstrata.github.http import GitHubClient
 
+TEST_CONFIG = Path(__file__).parent / "fixtures" / "config.toml"
 TEST_TOKEN = "test-token-value"
 
 

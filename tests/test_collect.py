@@ -12,15 +12,14 @@ import pytest
 from starstrata.collect import TRENDING_PAGE_INTERVAL, collect, run_date
 from starstrata.config import Config, TrendingConfig, load_config
 from starstrata.snapshots import RepoMeta, read_jsonl
-from tests.conftest import FakeGitHub, repo_node, trending_html
+from tests.conftest import TEST_CONFIG, FakeGitHub, repo_node, trending_html
 
 DAY = date(2026, 11, 22)
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
 @pytest.fixture
 def cfg() -> Config:
-    base = load_config(REPO_CONFIG)
+    base = load_config(TEST_CONFIG)
     return replace(base, trending=TrendingConfig(languages=("rust",), periods=("daily",)))
 
 

@@ -14,15 +14,14 @@ from starstrata.collect import run_date
 from starstrata.config import ReportsConfig
 from starstrata.site_dir import MARKER
 from starstrata.telegram import TelegramError
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import repo, search, write_day
-
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
 def _args(tmp_path: Path, *rest: str) -> list[str]:
     return [
         "--config",
-        str(REPO_CONFIG),
+        str(TEST_CONFIG),
         "--data",
         str(tmp_path / "data"),
         "--db",
@@ -156,7 +155,7 @@ def test_notify_passes_thread_id_to_sender(tmp_path: Path, monkeypatch: pytest.M
 
 
 def _english_config(tmp_path: Path) -> Path:
-    text = REPO_CONFIG.read_text(encoding="utf-8")
+    text = TEST_CONFIG.read_text(encoding="utf-8")
     assert 'locale = "zh-TW"' in text
     path = tmp_path / "config-en.toml"
     path.write_text(text.replace('locale = "zh-TW"', 'locale = "en"'), encoding="utf-8")

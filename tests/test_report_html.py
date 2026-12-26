@@ -24,6 +24,7 @@ from starstrata.reports import (
     generate,
     model_label,
 )
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import meta, repo, search, write_day
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -59,7 +60,7 @@ def db_path(tmp_path: Path) -> Path:
         repos=[repo("R_a", 410, full_name="o/a"), repo("R_b", 90, full_name="o/b")],
     )
     path = tmp_path / "db.sqlite"
-    sync(path, load_config(REPO_ROOT / "config.toml"), data)
+    sync(path, load_config(TEST_CONFIG), data)
     return path
 
 

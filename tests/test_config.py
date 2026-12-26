@@ -1,15 +1,17 @@
 import re
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from starstrata.config import ConfigError, load_config, parse_config
+from tests.conftest import TEST_CONFIG
 
 REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 
 
-def _repo_config_text() -> str:
-    return REPO_CONFIG.read_text(encoding="utf-8")
+def _config_text() -> str:
+    return TEST_CONFIG.read_text(encoding="utf-8")
 
 
 def _replace(text: str, key: str, value: str) -> str:
@@ -19,23 +21,25 @@ def _replace(text: str, key: str, value: str) -> str:
     return new
 
 
+def _keys(path: Path) -> set[tuple[str, str]]:
+    data = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {(section, key) for section, values in data.items() for key in values}
+
+
 def test_repo_config_is_valid() -> None:
-    cfg = load_config(REPO_CONFIG)
-    assert cfg.schedule.timezone.key == "Asia/Taipei"
-    assert "python" in cfg.trending.languages
-    assert cfg.trending.periods == ("daily", "weekly", "monthly")
-    assert cfg.alerts.multiplier == 3.0
-    assert cfg.i18n.locale == "zh-TW"
+    """repo 的設定值可以自由修改，測試只確認讀得進來。"""
+    load_config(REPO_CONFIG)
+    assert _keys(REPO_CONFIG) == _keys(TEST_CONFIG)
 
 
 def test_integer_multiplier_is_accepted_as_float() -> None:
-    cfg = parse_config(_replace(_repo_config_text(), "multiplier", "2"))
+    cfg = parse_config(_replace(_config_text(), "multiplier", "2"))
     assert cfg.alerts.multiplier == 2.0
     assert isinstance(cfg.alerts.multiplier, float)
 
 
 def test_empty_language_list_means_overall_only() -> None:
-    cfg = parse_config(_replace(_repo_config_text(), "languages", "[]"))
+    cfg = parse_config(_replace(_config_text(), "languages", "[]"))
     assert cfg.trending.languages == ()
 
 
@@ -81,34 +85,34 @@ def test_empty_language_list_means_overall_only() -> None:
 )
 def test_invalid_values_are_rejected(key: str, value: str, message: str) -> None:
     with pytest.raises(ConfigError, match=re.escape(message)):
-        parse_config(_replace(_repo_config_text(), key, value))
+        parse_config(_replace(_config_text(), key, value))
 
 
 def test_unknown_key_is_rejected() -> None:
-    text = _repo_config_text().replace("[search]\n", "[search]\nmin_star = 1\n")
+    text = _config_text().replace("[search]\n", "[search]\nmin_star = 1\n")
     with pytest.raises(ConfigError, match=re.escape("[search]: 未知的設定 min_star")):
         parse_config(text)
 
 
 def test_unknown_section_is_rejected() -> None:
     with pytest.raises(ConfigError, match="未知的區段 extra"):
-        parse_config(_repo_config_text() + "\n[extra]\nx = 1\n")
+        parse_config(_config_text() + "\n[extra]\nx = 1\n")
 
 
 def test_missing_key_is_rejected() -> None:
-    text = re.sub(r"(?m)^cooldown_days = .*\n", "", _repo_config_text())
+    text = re.sub(r"(?m)^cooldown_days = .*\n", "", _config_text())
     with pytest.raises(ConfigError, match=re.escape("alerts.cooldown_days: 缺少此設定")):
         parse_config(text)
 
 
 def test_missing_section_is_rejected() -> None:
-    text = re.sub(r"(?ms)^\[backfill\]\n.*?(?=^\[|\Z)", "", _repo_config_text())
+    text = re.sub(r"(?ms)^\[backfill\]\n.*?(?=^\[|\Z)", "", _config_text())
     with pytest.raises(ConfigError, match=re.escape("[backfill]: 缺少此區段")):
         parse_config(text)
 
 
 def test_section_must_be_table() -> None:
-    text = re.sub(r"(?ms)^\[backfill\]\n.*?(?=^\[|\Z)", "", _repo_config_text())
+    text = re.sub(r"(?ms)^\[backfill\]\n.*?(?=^\[|\Z)", "", _config_text())
     with pytest.raises(ConfigError, match=re.escape("[backfill]: 必須是表格")):
         parse_config("backfill = 1\n" + text)
 
@@ -119,7 +123,7 @@ def test_malformed_toml_is_rejected() -> None:
 
 
 def test_empty_site_url_is_allowed() -> None:
-    cfg = parse_config(_replace(_repo_config_text(), "site_url", '""'))
+    cfg = parse_config(_replace(_config_text(), "site_url", '""'))
     assert cfg.notify.site_url == ""
 
 
@@ -137,7 +141,7 @@ def test_empty_site_url_is_allowed() -> None:
 )
 def test_sibling_url_must_be_https_without_query_or_fragment(value: str) -> None:
     text = re.sub(
-        r"(?ms)(^\[starcore\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _repo_config_text()
+        r"(?ms)(^\[starcore\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _config_text()
     )
     with pytest.raises(ConfigError, match=re.escape("starcore.url: ")):
         parse_config(text)
@@ -153,7 +157,7 @@ def test_sibling_url_must_be_https_without_query_or_fragment(value: str) -> None
 )
 def test_sibling_url_is_normalized(value: str, expected: str) -> None:
     text = re.sub(
-        r"(?ms)(^\[starfault\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _repo_config_text()
+        r"(?ms)(^\[starfault\]\n.*?^url = ).*?$", lambda m: m.group(1) + value, _config_text()
     )
     assert parse_config(text).starfault.url == expected
 
@@ -172,11 +176,11 @@ def test_sibling_url_is_normalized(value: str, expected: str) -> None:
 )
 def test_invalid_featured_topics_are_rejected(value: str, message: str) -> None:
     with pytest.raises(ConfigError, match=re.escape(message)):
-        parse_config(_replace(_repo_config_text(), "featured", value))
+        parse_config(_replace(_config_text(), "featured", value))
 
 
 def test_featured_topics_may_be_empty() -> None:
-    assert parse_config(_replace(_repo_config_text(), "featured", "[]")).topics.featured == ()
+    assert parse_config(_replace(_config_text(), "featured", "[]")).topics.featured == ()
 
 
 def test_missing_file_is_config_error(tmp_path: Path) -> None:
@@ -185,7 +189,7 @@ def test_missing_file_is_config_error(tmp_path: Path) -> None:
 
 
 def test_fallback_models_only_for_gemini() -> None:
-    text = _replace(_repo_config_text(), "provider", '"anthropic"')
+    text = _replace(_config_text(), "provider", '"anthropic"')
     with pytest.raises(ConfigError, match=re.escape("reports.fallback_models: 只能用於 gemini")):
         parse_config(text)
     cfg = parse_config(_replace(text, "fallback_models", "[]"))
@@ -193,10 +197,10 @@ def test_fallback_models_only_for_gemini() -> None:
 
 
 def test_english_locale_is_accepted() -> None:
-    assert parse_config(_replace(_repo_config_text(), "locale", '"en"')).i18n.locale == "en"
+    assert parse_config(_replace(_config_text(), "locale", '"en"')).i18n.locale == "en"
 
 
 @pytest.mark.parametrize("value", ['""', '"ja"', '"zh-Hant-TW"'])
 def test_translation_target_values(value: str) -> None:
-    cfg = parse_config(_replace(_repo_config_text(), "target", value))
+    cfg = parse_config(_replace(_config_text(), "target", value))
     assert cfg.translation.target == value.strip('"')

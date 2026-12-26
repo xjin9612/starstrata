@@ -35,11 +35,11 @@ from starstrata.translate import (
     translate_with_claude,
     translate_with_gemini,
 )
+from tests.conftest import TEST_CONFIG
 from tests.json_schema import object_schemas
 from tests.snapshot_builder import meta, repo, search, trending, write_day
 
 ROOT = Path(__file__).resolve().parent
-REPO_CONFIG = ROOT.parent / "config.toml"
 D1 = date(2026, 11, 1)
 
 
@@ -133,7 +133,7 @@ def conn(tmp_path: Path) -> Iterator[Any]:
         ],
         search_rows=[search("R_a", "o/a")],
     )
-    sync(tmp_path / "db.sqlite", load_config(REPO_CONFIG), data)
+    sync(tmp_path / "db.sqlite", load_config(TEST_CONFIG), data)
     c = db.connect(tmp_path / "db.sqlite")
     yield c
     c.close()
@@ -168,7 +168,7 @@ def test_pending_puts_trending_pages_then_new_repos_first(tmp_path: Path) -> Non
         trending_rows=[trending("o/py", language="python"), trending("o/t")],
         search_rows=[search("R_new", "o/new")],
     )
-    sync(tmp_path / "db.sqlite", load_config(REPO_CONFIG), data)
+    sync(tmp_path / "db.sqlite", load_config(TEST_CONFIG), data)
     c = db.connect(tmp_path / "db.sqlite")
     try:
         assert [text for _, text in pending(c, {})] == ["Trending", "Python page", "New", "Old"]
@@ -400,7 +400,7 @@ def _args(tmp_path: Path, config: Path, *rest: str) -> list[str]:
 def test_cli_skips_without_api_key(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     write_day(tmp_path / "data", D1, repos=[repo("R_a", 1, meta=meta())])
-    assert main(_args(tmp_path, REPO_CONFIG, "translate")) == 0
+    assert main(_args(tmp_path, TEST_CONFIG, "translate")) == 0
     assert not (tmp_path / "data" / TRANSLATIONS_FILE).exists()
 
 
@@ -412,7 +412,7 @@ def test_cli_failure_returns_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         raise GeminiError("Gemini 回應 429")
 
     monkeypatch.setattr("starstrata.gemini.generate_json", fail)
-    assert main(_args(tmp_path, REPO_CONFIG, "translate")) == 0
+    assert main(_args(tmp_path, TEST_CONFIG, "translate")) == 0
 
 
 class _NoSender:
@@ -449,7 +449,7 @@ def test_cli_malformed_translations_is_usage_error(
         "site": ["--out", str(tmp_path / "_site"), "--reports", str(tmp_path / "reports")],
         "notify": ["--date", D1.isoformat()],
     }[command]
-    assert main(_args(tmp_path, REPO_CONFIG, command, *rest)) == 2
+    assert main(_args(tmp_path, TEST_CONFIG, command, *rest)) == 2
     assert f"{TRANSLATIONS_FILE} 第 1 行不是 JSON" in caplog.text
 
 
@@ -457,7 +457,7 @@ def test_cli_zero_limit_skips(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("GEMINI_API_KEY", "key")
     monkeypatch.setattr("starstrata.gemini.generate_json", _no_model_call)
     config = tmp_path / "config.toml"
-    shutil.copyfile(REPO_CONFIG, config)
+    shutil.copyfile(TEST_CONFIG, config)
     text = re.sub(r"(?m)^max_per_run = \d+$", "max_per_run = 0", config.read_text(encoding="utf-8"))
     config.write_text(text, encoding="utf-8")
     assert main(_args(tmp_path, config, "translate")) == 0
@@ -469,7 +469,7 @@ def test_cli_skips_without_target(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr("starstrata.gemini.generate_json", _no_model_call)
     config = tmp_path / "config.toml"
     config.write_text(
-        REPO_CONFIG.read_text(encoding="utf-8").replace('target = "zh-TW"', 'target = ""'),
+        TEST_CONFIG.read_text(encoding="utf-8").replace('target = "zh-TW"', 'target = ""'),
         encoding="utf-8",
     )
     write_day(tmp_path / "data", D1, repos=[repo("R_a", 1, meta=meta())])

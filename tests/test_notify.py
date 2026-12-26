@@ -30,10 +30,10 @@ from starstrata.queries import AlertLine, RepoLine, TrendingLine, day_streak, st
 from starstrata.snapshots import RUN_FILE, day_dir, write_json
 from starstrata.telegram import Button
 from starstrata.translate import text_key
+from tests.conftest import TEST_CONFIG
 from tests.snapshot_builder import meta, repo, search, trending, write_day
 
 D1 = date(2026, 11, 1)
-REPO_CONFIG = Path(__file__).resolve().parent.parent / "config.toml"
 NOTIFY = NotifyConfig(
     trending_top=4, top_gainers=2, streak_min_days=3, site_url="https://example.com/s/"
 )
@@ -45,7 +45,7 @@ def day(n: int) -> date:
 
 @pytest.fixture
 def cfg() -> Config:
-    base = load_config(REPO_CONFIG)
+    base = load_config(TEST_CONFIG)
     return replace(
         base,
         alerts=AlertsConfig(baseline_days=2, multiplier=3.0, min_daily_stars=100, cooldown_days=7),
