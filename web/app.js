@@ -592,12 +592,13 @@ async function viewAlerts(route, meta) {
   const headArgs = { title: t('alerts.title'), desc: t('alerts.desc'), rule: esc(ruleText) };
   const head = headHtml(headArgs);
   if (meta.is_first_day) return head + emptyHtml('day1', t('empty.day1'), esc(t('alerts.day1', { d })));
-  const list = (await getData('alerts')).items;
+  const { items: list, other_rule: otherRule } = await getData('alerts');
   if (!list.length) return head + emptyHtml('quiet', t('alerts.none'), t('alerts.noneText'), `<a class="btn" href="#/daily">${t('empty.viewDaily')}</a>`);
   const rows = [...list].sort((a, b) => b.date.localeCompare(a.date) || (alertRatio(b) ?? -1) - (alertRatio(a) ?? -1) || b.added - a.added);
   const maxX = Math.max(1, ...rows.map(a => alertRatio(a) ?? 0));
   const base = esc(t('alerts.base', { d }));
-  return headHtml({ ...headArgs, count: esc(t(rows.length === 1 ? 'alerts.countOne' : 'alerts.count', { n: fmt(rows.length) })) }) + `<div class="table-wrap"><table class="data">
+  const rules = [ruleText, ...(otherRule ? [t('alerts.otherRule')] : [])].join(t('alerts.ruleJoin'));
+  return headHtml({ ...headArgs, rule: esc(rules), count: esc(t(rows.length === 1 ? 'alerts.countOne' : 'alerts.count', { n: fmt(rows.length) })) }) + `<div class="table-wrap"><table class="data">
     <caption class="sr">${t('alerts.caption')}</caption>
     <thead><tr><th scope="col">${t('alerts.date')}</th><th scope="col">${t('alerts.repo')}</th><th scope="col" class="num">${t('alerts.added')}</th><th scope="col" class="num">${base}</th><th scope="col">${t('alerts.mult')}</th></tr></thead>
     <tbody>${rows.map((a, i) => {

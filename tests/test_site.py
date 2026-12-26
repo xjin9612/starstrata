@@ -141,7 +141,7 @@ def test_build_site(cfg: Config, tmp_path: Path) -> None:
     trending_json = _read(out / "data" / "trending.json")
     assert set(trending_json) == set(cfg.trending.periods)
     assert all(not page for pages in trending_json.values() for page in pages.values())
-    assert _read(out / "data" / "alerts.json") == {"items": []}
+    assert _read(out / "data" / "alerts.json") == {"items": [], "other_rule": False}
     assert _read(out / "data" / "search-index.json") == [
         ["o/a", "Python", 130],
         ["o/b", "Python", 7],
@@ -244,10 +244,38 @@ def test_alerts_use_rounded_baseline(cfg: Config, tmp_path: Path) -> None:
     conn.close()
     out, _ = _build(cfg, tmp_path, data)
     assert _read(out / "data" / "alerts.json") == {
-        "items": [{"date": "2026-11-09", "full_name": "o/a", "added": 500, "baseline": 10.6}]
+        "items": [{"date": "2026-11-09", "full_name": "o/a", "added": 500, "baseline": 10.6}],
+        "other_rule": False,
     }
     assert _read(out / "data" / "meta.json")["hot_count"] == 1
     assert _read(out / "data" / "daily.json")["items"][0]["is_hot"] is True
+
+
+@pytest.mark.parametrize(
+    ("row", "changed"),
+    [
+        ((1000, None), False),
+        ((999, None), True),
+        ((1500, 500.0), False),
+        ((1500, 500.1), True),
+    ],
+    ids=["at-the-minimum", "below-the-minimum", "at-the-multiple", "below-the-multiple"],
+)
+def test_alerts_judged_by_other_settings_are_marked(
+    cfg: Config, tmp_path: Path, row: tuple[int, float | None], changed: bool
+) -> None:
+    """凍結的警示不重新判定：調高門檻後，清單裡有不符合頁面規則的警示。"""
+    rule = AlertsConfig(baseline_days=7, multiplier=3.0, min_daily_stars=1000, cooldown_days=7)
+    cfg = replace(cfg, alerts=rule)
+    data = tmp_path / "data"
+    write_day(data, date(2026, 11, 1), repos=[repo("R_a", 1, full_name="o/a", meta=meta())])
+    write_day(data, date(2026, 11, 2), repos=[repo("R_a", 2, full_name="o/a")])
+    frozen = {"node_id": "R_a", "daily_stars": row[0], "baseline": row[1]}
+    write_jsonl(data / "2026/11/01/alerts.jsonl", [frozen])
+    out, _ = _build(cfg, tmp_path, data)
+    alerts = _read(out / "data" / "alerts.json")
+    assert [i["added"] for i in alerts["items"]] == [row[0]]
+    assert alerts["other_rule"] is changed
 
 
 @pytest.mark.parametrize(

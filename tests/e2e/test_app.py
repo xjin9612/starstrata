@@ -246,6 +246,16 @@ def test_alerts_rule_and_rows(page: Page, base_url: str) -> None:
     expect(burst.locator('td[data-label="倍數"]')).to_have_text("—")
 
 
+def test_alerts_from_before_a_rule_change_are_explained(
+    page: Page, base_url: str, patch_json: Patch
+) -> None:
+    patch_json("alerts", lambda body: body | {"other_rule": True})
+    page.goto(f"{base_url}#/alerts")
+    expect(page.locator(".rule")).to_contain_text(
+        "只看 200 star 門檻。門檻調整前的警示照當時的設定判定。"
+    )
+
+
 def test_multiplier_bars_use_log_scale(page: Page, base_url: str, patch_json: Patch) -> None:
     def ratios(body: Any) -> Any:
         rows = [("o/a", 300, 100.0), ("o/b", 1000, 10.0), ("o/c", 900, None)]

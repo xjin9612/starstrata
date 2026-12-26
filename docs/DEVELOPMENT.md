@@ -384,7 +384,7 @@ JSON 檔：
 | `data/new.json` | 今日新上榜，依今日 Trending 新增 star 排序；只出現在 Search 的 repo 沒有今日新增，排在後面。`Item` 另有 `from_search`，表示不在今日的 daily Trending、只由今日的 Search 找到。首日為空 |
 | `data/daily.json` | 與前一天快照相比的日增前 50 名 |
 | `data/tracked.json` | 所有 `active` 的 repo，筆數等於 `meta.tracked_count`。依今日新增 star 排序，沒有今日新增的排最後。`period_stars` 是最新資料日的日增 star；`Item` 另有 `first_seen`（首次出現日期） |
-| `data/alerts.json` | 最近 30 天的警示：`{ items: [{ date, full_name, added, baseline }] }`。`baseline` 是近 `alerts.baseline_days` 日平均，四捨五入到小數一位，資料不足時為 `null`。前端用它計算倍數，所以不取整數 |
+| `data/alerts.json` | 最近 30 天的警示：`{ items: [{ date, full_name, added, baseline }], other_rule }`。`other_rule` 是 `true` 時，清單裡有不符合目前 `[alerts]` 門檻的警示：判定之後改過設定，凍結的警示不重新判定。頁面在規則後面說明。`baseline` 是近 `alerts.baseline_days` 日平均，四捨五入到小數一位，資料不足時為 `null`。前端用它計算倍數，所以不取整數 |
 | `data/streaks.json` | 所有達到 `notify.streak_min_days` 天的連霸，新的在前：`{ items: [{ full_name, start, end, days, peak, ongoing }] }`。`peak` 是期間內最高的今日新增 star，沒有資料時為 `null`；`ongoing` 表示到最近一個有總榜資料的日子仍是第一。定義見「連霸判定」 |
 | `data/search-index.json` | 有詳細檔的 repo 的 `[full_name, language, stars]`，依 star 數排序，供搜尋使用 |
 | `data/search-full.json` | 有詳細檔的 repo 的 `[full_name, 說明原文, 譯文, topics]`，順序與 `search-index.json` 相同。沒有譯文或原文已是目標語言時譯文為 `null` |

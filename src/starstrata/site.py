@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from starstrata.config import Config
+from starstrata.config import AlertsConfig, Config
 from starstrata.db import ACTIVE, OVERALL
 from starstrata.messages import HTML_LANG, MESSAGES
 from starstrata.notes import Note
@@ -349,22 +349,35 @@ def _new(conn: sqlite3.Connection, ctx: _Context, day: date) -> list[dict[str, A
     ]
 
 
-def _alerts(conn: sqlite3.Connection, ctx: _Context, day: date) -> list[dict[str, Any]]:
+def _judged_by_other_rule(row: sqlite3.Row, cfg: AlertsConfig) -> bool:
+    """警示不符合目前的門檻：判定之後改過 [alerts]，凍結的警示不重新判定。"""
+    stars, baseline = row["daily_stars"], row["baseline"]
+    return stars < cfg.min_daily_stars or (
+        baseline is not None and stars < cfg.multiplier * baseline
+    )
+
+
+def _alerts(
+    conn: sqlite3.Connection, cfg: AlertsConfig, ctx: _Context, day: date
+) -> dict[str, Any]:
     rows = conn.execute(
         "SELECT date, node_id, daily_stars, baseline FROM alerts WHERE date > ? "
         "ORDER BY date DESC, daily_stars DESC",
         ((day - timedelta(days=ALERT_DAYS)).isoformat(),),
     )
-    return [
-        {
-            "date": r["date"],
-            "full_name": ctx.repos[r["node_id"]].full_name,
-            "added": r["daily_stars"],
-            "baseline": None if r["baseline"] is None else round(r["baseline"], 1),
-        }
-        for r in rows
-        if r["node_id"] in ctx.repos
-    ]
+    listed = [r for r in rows if r["node_id"] in ctx.repos]
+    return {
+        "items": [
+            {
+                "date": r["date"],
+                "full_name": ctx.repos[r["node_id"]].full_name,
+                "added": r["daily_stars"],
+                "baseline": None if r["baseline"] is None else round(r["baseline"], 1),
+            }
+            for r in listed
+        ],
+        "other_rule": any(_judged_by_other_rule(r, cfg) for r in listed),
+    }
 
 
 def _streaks(
@@ -558,7 +571,7 @@ def build_site(
     new: list[dict[str, Any]] = []
     daily: list[dict[str, Any]] = []
     tracked: list[dict[str, Any]] = []
-    alerts: list[dict[str, Any]] = []
+    alerts: dict[str, Any] = {"items": [], "other_rule": False}
     streak_items: list[dict[str, Any]] = []
     prev_date = _trending_prev_date(conn, latest) if latest else None
     meta["trending_prev_date"] = prev_date
@@ -569,7 +582,7 @@ def build_site(
             ctx.item(i, r.full_name, r.node_id, r.delta)
             for i, r in enumerate(top_gainers(conn, latest, GAINERS_LIMIT), start=1)
         ]
-        alerts = _alerts(conn, ctx, latest)
+        alerts = _alerts(conn, cfg.alerts, ctx, latest)
         streak_items = _streaks(conn, ctx, latest, cfg.notify.streak_min_days)
         tracked = _tracked(ctx)
     reports = _reports(reports_root, data, github_repo, cfg.i18n.locale) if reports_root else []
@@ -586,7 +599,7 @@ def build_site(
     _write(data / "trending.json", trending)
     _write(data / "new.json", {"items": new})
     _write(data / "daily.json", {"items": daily})
-    _write(data / "alerts.json", {"items": alerts})
+    _write(data / "alerts.json", alerts)
     _write(data / "streaks.json", {"items": streak_items})
     _write(data / "tracked.json", {"items": tracked})
     _write(data / "search-index.json", _search_index(ctx))
