@@ -709,7 +709,7 @@ updated = 2026-11-24
 - 上傳的網站檔案名稱帶有第幾次執行，例如 `github-pages-2`，`deploy` 依名稱取用。同一次執行裡有兩個同名的檔案時，[deploy-pages 會失敗](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/src/internal/api-client.js)；「Re-run failed jobs」重跑上傳的 job 時就會多一個。
 - 以 `uv sync --locked --no-dev --no-install-project` 只安裝執行需要的相依套件，不裝 `dev` 群組，也不建置 starstrata 本身；再以 `PYTHONPATH=src` 執行 `uv run --no-sync python -m starstrata`。
 - 設定 `concurrency`：同時只執行一個，其餘依序排隊（`queue: max`，上限 100 個），不取代排隊中的執行（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)）。只部署的手動執行因此不會取代排隊中的排程收集。
-- workflow 的 `TZ` 要與 `config.toml` 的 `schedule.timezone` 一致：快照 commit 訊息的日期（`date +%F`）用系統時區。
+- workflow 的 `TZ` 要與 `config.toml` 的 `schedule.timezone` 一致：`collect` 沒有寫出收集日時，快照 commit 訊息的日期（`date +%F`）用系統時區。
 - 排程有兩個時段：UTC 21:17（主）與 UTC 03:47（備援）。GitHub 負載高時排程會延後，負載夠高時可能被丟棄（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)），備援補上被丟棄的那次。
 - 兩個時段的排程觸發時，`check` job 都先執行 `scripts/collected_today.py`，當天收集完整就跳過 `daily` 與 `deploy`。完整的條件：
   - `run.json` 的 `merged` 沒有缺少的 Trending 榜、Search 成功過、沒有缺快照的 repo。
