@@ -280,6 +280,8 @@ def _claude_interpreter(model: str) -> reports.Interpreter | None:
             return reports.interpret_with_claude(client, model, system, prompt, expected)
         except anthropic.APIStatusError as e:
             raise reports.InterpretError(f"API 回應 {e.status_code}") from e
+        except anthropic.APITimeoutError as e:
+            raise reports.InterpretError("等待 Claude API 回應逾時") from e
         except anthropic.APIConnectionError as e:
             raise reports.InterpretError("無法連線到 Claude API") from e
 
@@ -311,6 +313,8 @@ def _translator(cfg: ReportsConfig, target: str) -> translate.Translator | None:
             return translate.translate_with_claude(client, cfg.model, batch, target=target)
         except anthropic.APIStatusError as e:
             raise translate.TranslateError(f"API 回應 {e.status_code}") from e
+        except anthropic.APITimeoutError as e:
+            raise translate.TranslateError("等待 Claude API 回應逾時") from e
         except anthropic.APIConnectionError as e:
             raise translate.TranslateError("無法連線到 Claude API") from e
 

@@ -2,12 +2,16 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
+import httpx2
 import pytest
 
+from starstrata import reports, translate
 from starstrata.cli import EXIT_USAGE, UsageError, main, thread_id
 from starstrata.collect import run_date
+from starstrata.config import ReportsConfig
 from starstrata.site_dir import MARKER
 from starstrata.telegram import TelegramError
 from tests.snapshot_builder import repo, search, write_day
@@ -245,3 +249,42 @@ def test_notify_telegram_failure_is_partial(
     monkeypatch.delenv("TELEGRAM_THREAD_ID", raising=False)
     monkeypatch.setattr(cli, "TelegramSender", FailingSender)
     assert main(_args(tmp_path, "notify", "--date", "2026-11-24")) == 1
+
+
+@pytest.fixture
+def claude_requests(monkeypatch: pytest.MonkeyPatch) -> list[httpx2.Request]:
+    """cli 建立的 Anthropic client 送出的請求；一律逾時。其餘參數照 cli 給的。"""
+    import anthropic
+
+    seen: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        seen.append(request)
+        raise httpx2.ReadTimeout("slow", request=request)
+
+    client = anthropic.Anthropic
+
+    def create(**kwargs: Any) -> anthropic.Anthropic:
+        transport = httpx2.MockTransport(handler)
+        return client(http_client=httpx2.Client(transport=transport), max_retries=0, **kwargs)
+
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "key")
+    monkeypatch.setattr(anthropic, "Anthropic", create)
+    return seen
+
+
+def test_claude_requests_wait_as_long_as_gemini_requests(
+    claude_requests: list[httpx2.Request],
+) -> None:
+    from starstrata import cli
+
+    cfg = ReportsConfig(provider="anthropic", model="claude-x", fallback_models=(), llm_top_n=1)
+    run, interpret = cli._translator(cfg, "zh-TW"), cli._interpreter(cfg)
+    assert run and interpret
+    for count in (1, 3):
+        with pytest.raises(translate.TranslateError, match="逾時"):
+            run([(f"k{i}", "x") for i in range(count)])
+    with pytest.raises(reports.InterpretError, match="逾時"):
+        interpret("system", "prompt", ["o/a"])
+    waits = [r.extensions["timeout"]["read"] for r in claude_requests]
+    assert waits == [30.0, 40.0, 120.0]

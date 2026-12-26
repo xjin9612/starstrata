@@ -40,6 +40,8 @@ README_LIMIT = 4000
 
 # 期間結束後幾天內，`report due` 才重新產生標示缺漏的報告。
 RETRY_DAYS = 3
+# 等待回應的秒數；提示含 README，比翻譯久。
+REQUEST_TIMEOUT = 120.0
 
 
 @dataclass(frozen=True)
@@ -441,6 +443,7 @@ def interpret_with_claude(
             "format": {"type": "json_schema", "schema": _SCHEMA},
         },
         messages=[{"role": "user", "content": prompt}],
+        timeout=REQUEST_TIMEOUT,
     )
     if response.stop_reason != "end_turn":
         raise InterpretError(f"Claude 回應中止：{response.stop_reason}")
@@ -466,7 +469,14 @@ def interpret_with_gemini(
     """
     try:
         text = gemini.generate_json_with_fallback(
-            api_key, models, system, prompt, _SCHEMA, transport=transport, sleep=sleep
+            api_key,
+            models,
+            system,
+            prompt,
+            _SCHEMA,
+            transport=transport,
+            sleep=sleep,
+            timeout=REQUEST_TIMEOUT,
         )
     except gemini.GeminiError as e:
         raise InterpretError(str(e)) from e
