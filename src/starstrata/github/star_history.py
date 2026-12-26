@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from itertools import pairwise
 
 from starstrata.github.http import GitHubClient, GitHubError
 
@@ -40,7 +41,8 @@ def estimate_requests(created_at: str | None, today: date) -> int:
 def fetch_history(client: GitHubClient, full_name: str, *, max_requests: int) -> History:
     """抓取完整歷史；請求數（含重試）用完 max_requests 時停止並回傳 weeks=None。
 
-    最後一頁的重試可能讓請求數超過 max_requests。
+    最後一頁的重試可能讓請求數超過 max_requests。格式不符或日期重疊的週丟出 GitHubError：
+    寫成回補檔之後 ingest 會拒收。
     翻頁期間有新的一週開始時，同一週會出現兩次，保留先抓到的。
     """
     weeks: dict[date, Week] = {}
@@ -56,13 +58,17 @@ def fetch_history(client: GitHubClient, full_name: str, *, max_requests: int) ->
         for item in items:
             days = tuple(int(n) for n in item["days"])
             start = datetime.fromtimestamp(int(item["week"]), UTC).date()
+            if sum(days) > 0 and (len(days) != 7 or min(days) < 0):
+                raise GitHubError(f"{full_name} 的 star history 有格式不符的週：{item}")
             if sum(days) > 0 and start not in weeks:
                 weeks[start] = Week(start=start, days=days)
         if len(items) < PER_PAGE:
             break
-    return History(
-        weeks=[weeks[k] for k in sorted(weeks)], requests=client.request_count - used_before
-    )
+    starts = sorted(weeks)
+    for earlier, later in pairwise(starts):
+        if later - earlier < timedelta(days=7):
+            raise GitHubError(f"{full_name} 的 star history 有重疊的週：{earlier}、{later}")
+    return History(weeks=[weeks[k] for k in starts], requests=client.request_count - used_before)
 
 
 def expand(week: Week) -> list[tuple[date, int]]:

@@ -54,7 +54,7 @@ def run_backfill(
 ) -> BackfillResult:
     """在 daily_request_budget 內依序回補，一個 repo 抓完全部歷史才寫檔。
 
-    剩餘預算不足以抓完下一個 repo 時結束，留給下次執行。
+    剩餘預算不足以抓完下一個 repo 時結束，留給下次執行。整個預算都不夠的 repo 略過。
     """
     result = BackfillResult()
     budget = cfg.daily_request_budget
@@ -64,7 +64,13 @@ def run_backfill(
         if path.exists():
             continue
         remaining = budget - result.requests
-        if estimate_requests(row["created_at"], today) > remaining:
+        needed = estimate_requests(row["created_at"], today)
+        if needed > budget > 0:
+            log.warning(
+                "略過回補 %s：估計要 %d 個請求，超過每次的預算 %d", full_name, needed, budget
+            )
+            continue
+        if needed > remaining:
             result.stopped = "預算不足"
             break
         before = client.request_count

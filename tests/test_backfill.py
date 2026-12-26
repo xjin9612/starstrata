@@ -136,6 +136,47 @@ def test_failed_repo_is_skipped(fake_github: FakeGitHub, setup: tuple[Path, Path
     assert result.requests == 2
 
 
+@pytest.mark.parametrize(
+    "histories",
+    [
+        history_weeks("2026-11-15", [[1, 0, 0, 0, 0, 0, 0, 5]]),
+        history_weeks("2026-11-15", [[1, 0, 0, 0, 0, 3]]),
+        history_weeks("2026-11-15", [[4, 0, 0, -1, 0, 0, 0]]),
+        history_weeks("2026-11-15", [[1] * 7]) + history_weeks("2026-11-11", [[1] * 7]),
+    ],
+    ids=["eight-days", "six-days", "negative", "overlapping-weeks"],
+)
+def test_history_that_ingest_would_reject_is_not_written(
+    fake_github: FakeGitHub, setup: tuple[Path, Path], cfg: Config, histories: list[dict[str, Any]]
+) -> None:
+    """寫成回補檔的話，之後每次 ingest 都會失敗，要手動刪檔才能恢復。"""
+    data, db_path = setup
+    fake_github.histories["o/a"] = histories
+    fake_github.histories["o/c"] = history_weeks("2026-11-15", [[1] * 7])
+    result = _run(fake_github, db_path, data, budget=10)
+    assert (result.failed, result.done) == (["R_a"], ["R_c"])
+    assert not backfill_path(data, "R_a").exists()
+    sync(db_path, cfg, data)
+
+
+def test_repo_larger_than_the_whole_budget_does_not_block_the_rest(
+    fake_github: FakeGitHub, setup: tuple[Path, Path], caplog: pytest.LogCaptureFixture
+) -> None:
+    data, db_path = setup
+    conn = db.connect(db_path)
+    conn.execute("UPDATE repos SET created_at = '2011-09-04T22:48:12Z' WHERE node_id = 'R_a'")
+    conn.commit()
+    conn.close()
+    fake_github.histories["o/c"] = history_weeks("2026-11-15", [[1] * 7])
+    result = _run(fake_github, db_path, data, budget=20)
+    assert (result.done, result.stopped) == (["R_c"], None)
+    assert "略過回補 o/a" in caplog.text
+    caplog.clear()
+    # 0 表示不回補，不逐一警告。
+    assert _run(fake_github, db_path, data, budget=0).stopped == "預算不足"
+    assert "略過" not in caplog.text
+
+
 def test_rate_limit_stops(fake_github: FakeGitHub, setup: tuple[Path, Path]) -> None:
     data, db_path = setup
     fake_github.history_status["o/a"] = 403
