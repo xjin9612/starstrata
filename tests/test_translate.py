@@ -288,6 +288,9 @@ def test_parse_keeps_only_valid_items() -> None:
                 {"id": "k4", "text": 4},
                 {"id": "k5", "text": "長" * MAX_TRANSLATION_LENGTH},
                 {"id": "other", "text": "外"},
+                # id 不是字串的項目略過，不影響其他項目。
+                {"id": ["k2"], "text": "乙"},
+                {"id": {"k2": 1}, "text": "乙"},
                 "junk",
             ]
         }

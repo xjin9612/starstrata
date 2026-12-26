@@ -194,14 +194,14 @@ def parse_translations(text: str, batch: Sequence[tuple[str, str]], source: str)
     wanted = {key for key, _ in batch}
     result: dict[str, str] = {}
     for item in items:
-        if not isinstance(item, dict) or item.get("id") not in wanted:
+        if not isinstance(item, dict):
             continue
-        value = item.get("text")
-        if not isinstance(value, str):
+        key, value = item.get("id"), item.get("text")
+        if not isinstance(key, str) or key not in wanted or not isinstance(value, str):
             continue
         value = normalize(_CONTROL.sub(" ", value))
         if value and len(value) <= MAX_TRANSLATION_LENGTH:
-            result[item["id"]] = value
+            result[key] = value
     return result
 
 
