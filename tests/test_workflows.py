@@ -24,6 +24,22 @@ def test_push_tolerates_files_written_after_commit() -> None:
     assert all("--rebase --autostash" in line for line in pulls)
 
 
+def test_each_attempt_deploys_the_site_it_uploaded() -> None:
+    """重跑失敗的 job 時會再上傳一次：同一次執行裡兩個檔案同名時，deploy-pages 會失敗。"""
+    text = DAILY.read_text(encoding="utf-8")
+    uploads = re.findall(
+        r"actions/upload-pages-artifact@.*\n(?:        if: .*\n)?((?: {8,}.*\n)+)", text
+    )
+    assert uploads
+    assert all("          name: github-pages-${{ github.run_attempt }}\n" in u for u in uploads)
+    names = re.findall(r'echo "uploaded=(.*?)"', text)
+    assert names == ["github-pages-$GITHUB_RUN_ATTEMPT"] * len(uploads)
+    [deployed] = re.findall(
+        r"actions/deploy-pages@.*\n        with:\n +artifact_name: (.*)\n", text
+    )
+    assert deployed == "${{ needs.daily.outputs.site || needs.site.outputs.site }}"
+
+
 def _script(name: str) -> str:
     """名為 name 的步驟的 run 內容。"""
     steps = DAILY.read_text(encoding="utf-8").split("\n      - ")

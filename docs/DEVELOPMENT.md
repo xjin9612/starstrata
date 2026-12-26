@@ -706,6 +706,7 @@ updated = 2026-11-24
 
 - 只在 `main` 執行；從其他分支手動執行時整個 job 略過，資料與 DB release 只屬於 `main`。
 - checkout 取分支最新的 commit，重跑或排隊的執行也看得到先前已 push 的當天資料。
+- 上傳的網站檔案名稱帶有第幾次執行，例如 `github-pages-2`，`deploy` 依名稱取用。同一次執行裡有兩個同名的檔案時，[deploy-pages 會失敗](https://github.com/actions/deploy-pages/blob/368f82528645a54fb793d4d04e342629a3f51346/src/internal/api-client.js)；「Re-run failed jobs」重跑上傳的 job 時就會多一個。
 - 以 `uv sync --locked --no-dev --no-install-project` 只安裝執行需要的相依套件，不裝 `dev` 群組，也不建置 starstrata 本身；再以 `PYTHONPATH=src` 執行 `uv run --no-sync python -m starstrata`。
 - 設定 `concurrency`：同時只執行一個，其餘依序排隊（`queue: max`，上限 100 個），不取代排隊中的執行（[官方文件](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency)）。只部署的手動執行因此不會取代排隊中的排程收集。
 - workflow 的 `TZ` 要與 `config.toml` 的 `schedule.timezone` 一致：快照 commit 訊息的日期（`date +%F`）用系統時區。
