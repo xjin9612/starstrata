@@ -97,6 +97,8 @@ def _tracking_inputs(
 def cmd_collect(args: argparse.Namespace, cfg: Config) -> int:
     token = _token("GH_PAT")
     day = run_date(cfg.schedule.timezone)
+    if args.day_file:
+        args.day_file.write_text(day.isoformat(), encoding="utf-8")
     due, meta, fresh = _tracking_inputs(args, cfg, day)
     log.info("收集 %s，追蹤中需要快照的 repo：%d", day.isoformat(), len(due))
     with GitHubClient(token) as client:
@@ -433,7 +435,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--data", type=Path, default=Path("data"), help="快照根目錄")
     parser.add_argument("--db", type=Path, default=Path("starstrata.sqlite"))
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("collect", help="抓取所有資料來源，寫入當天快照（需要 GH_PAT）")
+    p_collect = sub.add_parser("collect", help="抓取所有資料來源，寫入當天快照（需要 GH_PAT）")
+    p_collect.add_argument("--day-file", type=Path, help="把快照的日期寫進這個檔案")
     sub.add_parser("ingest", help="把尚未匯入的快照寫進 SQLite")
     sub.add_parser("rebuild", help="從全部快照重建 SQLite")
     sub.add_parser("backfill", help="回補歷史 star 曲線（需要 GH_PAT）")

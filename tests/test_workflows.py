@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+import re
 import signal
 import subprocess
+import sys
 import textwrap
 import time
 from pathlib import Path
@@ -88,3 +90,36 @@ def _alive(pid: int) -> bool:
     except ProcessLookupError:
         return False
     return True
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"), [("2026-12-01", ["--date", "2026-12-01"]), (None, [])]
+)
+def test_notify_uses_the_day_that_was_collected(
+    tmp_path: Path, day: str | None, expected: list[str]
+) -> None:
+    """執行跨過午夜時，通知仍是收集那天的；沒有收集時由 notify 取今天。"""
+    (tmp_path / "uv").write_text(
+        f"#!{sys.executable}\nimport sys\nprint(*sys.argv[1:])\n", encoding="utf-8"
+    )
+    (tmp_path / "uv").chmod(0o755)
+    if day:
+        (tmp_path / "day").write_text(day, encoding="utf-8")
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", "DAY_FILE": "day"}
+    done = subprocess.run(
+        ["bash", "-e", "-o", "pipefail", "-c", _script("通知")],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    command = ["run", "--no-sync", "python", "-m", "starstrata", "notify"]
+    assert done.stdout.split() == [*command, *expected]
+
+
+def test_commit_message_uses_the_day_that_was_collected() -> None:
+    script = _script("commit 並 push 資料")
+    found = re.search(r'git commit -q -m "chore\(data\): \$\((.+)\) 每日快照"', script)
+    assert found and found[1] == 'cat "$DAY_FILE" 2> /dev/null || date +%F'
+    assert 'collect --day-file "$DAY_FILE"' in _script("收集")

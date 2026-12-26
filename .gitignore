@@ -12,6 +12,7 @@ __pycache__/
 *.sqlite.gz
 *.sqlite.rebuild
 *.tmp
+.collected-day
 _site/
 ._site-*/
 

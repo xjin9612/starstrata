@@ -1,11 +1,13 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from starstrata.cli import EXIT_USAGE, UsageError, main, thread_id
+from starstrata.collect import run_date
 from starstrata.site_dir import MARKER
 from starstrata.telegram import TelegramError
 from tests.snapshot_builder import repo, search, write_day
@@ -69,6 +71,27 @@ def test_collect_runs_even_when_ingest_fails(
     assert main(_args(tmp_path, "collect")) == cli.EXIT_PARTIAL
     assert len(calls) == 1 and calls[0]["due_ids"] == []
     assert calls[0]["tracking_fresh"] is False
+
+
+def test_collect_writes_the_day_of_the_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """台北 23:59 開始收集：之後的步驟跨過午夜，仍要用 1 日。"""
+    import starstrata.cli as cli
+
+    started = datetime(2026, 12, 1, 15, 59, tzinfo=UTC)
+    days: list[object] = []
+
+    def fake_collect(*args: object, **kwargs: object) -> object:
+        days.append(kwargs["day"])
+        return type("R", (), {"ok": True, "run": {"sources": {}}})()
+
+    monkeypatch.setenv("GH_PAT", "token")
+    monkeypatch.setattr(cli, "collect", fake_collect)
+    monkeypatch.setattr(cli, "run_date", lambda tz: run_date(ZoneInfo("Asia/Taipei"), started))
+    path = tmp_path / "day"
+    assert main(_args(tmp_path, "collect", "--day-file", str(path))) == 0
+    assert days == [date(2026, 12, 1)] and path.read_text(encoding="utf-8") == "2026-12-01"
 
 
 @pytest.mark.parametrize(
