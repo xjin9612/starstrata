@@ -86,7 +86,7 @@ The daily summary is sent silently. Breakout alerts and streak notices (the same
 
 ## Configuration
 
-All settings live in `config.toml`, with a comment on every key. Unknown keys and out-of-range values stop the run with exit code `2`.
+All settings live in `config.toml`, with a comment on every key. Save the file as UTF-8. Unknown keys and out-of-range values stop the run with exit code `2`.
 
 | Section | Controls |
 |---|---|

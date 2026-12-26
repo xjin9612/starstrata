@@ -445,7 +445,10 @@ def parse_config(text: str) -> Config:
 
 def load_config(path: Path) -> Config:
     try:
-        text = path.read_text(encoding="utf-8")
+        # Windows 的編輯器存成 UTF-8 時常在開頭加 BOM，tomllib 不接受。
+        text = path.read_text(encoding="utf-8-sig")
     except OSError as e:
         raise ConfigError(f"無法讀取設定檔 {path}：{e.strerror}") from e
+    except UnicodeDecodeError as e:
+        raise ConfigError(f"設定檔 {path} 不是 UTF-8 編碼") from e
     return parse_config(text)

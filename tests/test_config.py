@@ -188,6 +188,20 @@ def test_missing_file_is_config_error(tmp_path: Path) -> None:
         load_config(tmp_path / "nope.toml")
 
 
+def test_config_with_a_bom_is_accepted(tmp_path: Path) -> None:
+    """Windows 的編輯器存成 UTF-8 時常在開頭加 BOM。"""
+    path = tmp_path / "config.toml"
+    path.write_bytes(b"\xef\xbb\xbf" + _config_text().encode())
+    assert load_config(path) == parse_config(_config_text())
+
+
+def test_config_in_another_encoding_is_config_error(tmp_path: Path) -> None:
+    path = tmp_path / "config.toml"
+    path.write_bytes("# 註解\n".encode("cp950") + _config_text().encode())
+    with pytest.raises(ConfigError, match="不是 UTF-8 編碼"):
+        load_config(path)
+
+
 def test_fallback_models_only_for_gemini() -> None:
     text = _replace(_config_text(), "provider", '"anthropic"')
     with pytest.raises(ConfigError, match=re.escape("reports.fallback_models: 只能用於 gemini")):

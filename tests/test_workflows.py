@@ -139,3 +139,17 @@ def test_commit_message_uses_the_day_that_was_collected() -> None:
     found = re.search(r'git commit -q -m "chore\(data\): \$\((.+)\) 每日快照"', script)
     assert found and found[1] == 'cat "$DAY_FILE" 2> /dev/null || date +%F'
     assert 'collect --day-file "$DAY_FILE"' in _script("收集")
+
+
+@pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"], ids=["plain", "bom"])
+def test_locale_step_reads_the_config_the_program_accepts(tmp_path: Path, bom: bytes) -> None:
+    """「讀取語言」步驟與程式讀同一個 config.toml：開頭有 BOM 時也讀得到。"""
+    commands = re.findall(
+        r"run: python -c '(.+)' >> \"\$GITHUB_OUTPUT\"", DAILY.read_text(encoding="utf-8")
+    )
+    assert len(commands) == 2 and len(set(commands)) == 1
+    (tmp_path / "config.toml").write_bytes(bom + '# 註解\n[i18n]\nlocale = "en"\n'.encode())
+    done = subprocess.run(
+        [sys.executable, "-c", commands[0]], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert (done.returncode, done.stdout) == (0, "locale=en\n"), done.stderr

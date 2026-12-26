@@ -67,4 +67,8 @@ def load_notes(path: Path) -> dict[str, Note]:
     """檔案不存在時回傳空的對照表。"""
     if not path.is_file():
         return {}
-    return parse_notes(path.read_text(encoding="utf-8"))
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as e:
+        raise NotesError(f"{path} 不是 UTF-8 編碼") from e
+    return parse_notes(text)

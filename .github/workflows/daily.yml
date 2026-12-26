@@ -92,7 +92,7 @@ jobs:
       - name: 讀取語言
         id: locale
         continue-on-error: true
-        run: python -c 'import tomllib; print("locale=" + tomllib.load(open("config.toml", "rb"))["i18n"]["locale"])' >> "$GITHUB_OUTPUT"
+        run: python -c 'import tomllib; print("locale=" + tomllib.loads(open("config.toml", encoding="utf-8-sig").read())["i18n"]["locale"])' >> "$GITHUB_OUTPUT"
       - name: 安裝相依套件（依 uv.lock 驗證 hash）
         run: uv sync --locked --no-dev --no-install-project
 
@@ -314,7 +314,7 @@ jobs:
       - name: 讀取語言
         id: locale
         continue-on-error: true
-        run: python -c 'import tomllib; print("locale=" + tomllib.load(open("config.toml", "rb"))["i18n"]["locale"])' >> "$GITHUB_OUTPUT"
+        run: python -c 'import tomllib; print("locale=" + tomllib.loads(open("config.toml", encoding="utf-8-sig").read())["i18n"]["locale"])' >> "$GITHUB_OUTPUT"
       - name: 安裝相依套件（依 uv.lock 驗證 hash）
         run: uv sync --locked --no-dev --no-install-project
 

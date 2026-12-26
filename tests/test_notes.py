@@ -59,3 +59,16 @@ def test_invalid_notes_are_rejected(text: str, message: str) -> None:
 
 def test_missing_file_means_no_notes(tmp_path: Path) -> None:
     assert load_notes(tmp_path / "notes.toml") == {}
+
+
+def test_notes_with_a_bom_are_accepted(tmp_path: Path) -> None:
+    path = tmp_path / "notes.toml"
+    path.write_bytes(b"\xef\xbb\xbf" + _entry().encode())
+    assert load_notes(path) == parse_notes(_entry())
+
+
+def test_notes_in_another_encoding_are_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "notes.toml"
+    path.write_bytes(_entry().encode("cp950"))
+    with pytest.raises(NotesError, match="不是 UTF-8 編碼"):
+        load_notes(path)

@@ -573,7 +573,7 @@ updated = 2026-11-24
 
 - key 是 `owner/name`，不分大小寫比對 `full_name`；只差在大小寫的兩個 key 視為錯誤。
 - `note` 必填，去掉頭尾空白後 1 到 200 字。`article` 選填，必須是 `https://` 開頭。`updated` 必須是 TOML 日期。
-- 不認得的鍵、格式錯誤都讓 `starstrata site` 失敗，結束碼 `2`。`tests/test_notes.py` 驗證 repo 裡的 `notes.toml`，錯誤在 CI 就會擋下。
+- 不認得的鍵、格式錯誤、不是 UTF-8 編碼都讓 `starstrata site` 失敗，結束碼 `2`。`tests/test_notes.py` 驗證 repo 裡的 `notes.toml`，錯誤在 CI 就會擋下。
 - 對不到任何 repo 的 key 只記警告。
 - 短評是作者的個人內容，fork 後要清空或刪除。
 - `article` 用在 starcore 以外的文章。starcore 的評測由下一節自動連回，兩者並存時都顯示。

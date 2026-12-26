@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 
 def today(config: Path, now: datetime | None = None) -> date:
     """config 的 schedule.timezone 下的今天，與 collect 寫入快照的日期相同。"""
-    timezone = tomllib.loads(config.read_text(encoding="utf-8"))["schedule"]["timezone"]
+    timezone = tomllib.loads(config.read_text(encoding="utf-8-sig"))["schedule"]["timezone"]
     return (now or datetime.now(UTC)).astimezone(ZoneInfo(timezone)).date()
 
 

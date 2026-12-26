@@ -42,6 +42,12 @@ def test_today_uses_configured_timezone() -> None:
     assert collected.today(TEST_CONFIG, now) == DAY
 
 
+def test_today_reads_a_config_with_a_bom(tmp_path: Path) -> None:
+    config = tmp_path / "config.toml"
+    config.write_bytes(b"\xef\xbb\xbf" + TEST_CONFIG.read_bytes())
+    assert collected.today(config, datetime(2026, 11, 25, 21, 17, tzinfo=UTC)) == DAY
+
+
 def test_complete_run(tmp_path: Path) -> None:
     _write(tmp_path, DAY, COMPLETE)
     assert collected.complete(tmp_path, DAY)
