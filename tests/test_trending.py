@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from bs4 import BeautifulSoup
 
 from starstrata.github.trending import (
     TrendingParseError,
@@ -41,6 +42,21 @@ def test_rows_are_ranked_in_page_order() -> None:
 def test_stars_in_period_variants(text: str, expected: int) -> None:
     [entry] = parse_trending(trending_html([("a/b", text)]), period="weekly", language=None)
     assert entry.stars_in_period == expected
+
+
+@pytest.mark.parametrize(
+    "description",
+    ["Thanks for 999,999 stars today!", "We reached 50,000 stars this month"],
+)
+def test_stars_in_the_description_are_not_the_period_stars(description: str) -> None:
+    """說明是 repo 作者寫的文字，在頁面上排在期間新增 star 數之前。"""
+    html = (FIXTURES / "trending_overall_daily.html").read_text(encoding="utf-8")
+    soup = BeautifulSoup(html, "html.parser")
+    paragraph = soup.select("article.Box-row p")[0]
+    paragraph.string = description
+    before = parse_trending(html, period="daily", language=None)
+    assert before[0].stars_in_period == 1721
+    assert parse_trending(str(soup), period="daily", language=None) == before
 
 
 def test_missing_stars_text_gives_none() -> None:

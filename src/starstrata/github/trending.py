@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from urllib.parse import quote
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from starstrata.github.http import GitHubClient
 from starstrata.snapshots import TrendingEntry
@@ -21,6 +22,13 @@ def trending_path(language: str | None) -> str:
     return "/trending" if language is None else f"/trending/{quote(language, safe='')}"
 
 
+def _texts_outside_description(row: Tag) -> Iterator[str]:
+    """說明是 repo 作者寫的文字，可能含「999 stars today」。"""
+    for text in row.find_all(string=True):
+        if text.find_parent("p") is None:
+            yield str(text)
+
+
 def parse_trending(html: str, *, period: str, language: str | None) -> list[TrendingEntry]:
     """依頁面順序回傳上榜 repo。頁面沒有任何 repo 時回傳空清單。"""
     soup = BeautifulSoup(html, "html.parser")
@@ -32,7 +40,7 @@ def parse_trending(html: str, *, period: str, language: str | None) -> list[Tren
         parts = str(link["href"]).strip("/").split("/")
         if len(parts) != 2 or not all(parts):
             raise TrendingParseError(f"第 {rank} 列的連結不是 repo：{link['href']}")
-        match = _STARS_IN_PERIOD.search(row.get_text(" ", strip=True))
+        match = _STARS_IN_PERIOD.search(" ".join(_texts_outside_description(row)))
         stars = int(match.group(1).replace(",", "")) if match else None
         entries.append(
             TrendingEntry(
