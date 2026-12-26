@@ -718,7 +718,7 @@ updated = 2026-11-24
   - 下載 release 上的 DB，以 repo 裡的快照與譯文建置。DB 不存在或解壓失敗時，`site` 從快照重建。
   - 不收集、不翻譯、不通知、不 push、不上傳 DB。
   - `site` job 失敗時不發 Telegram 通知；`deploy` 失敗照常通知。
-- 手動執行填了 `report_period`（例如 `weekly/2026-W48`）時只產生報告：略過收集、翻譯、回補與通知，匯入既有快照後，`report` 步驟先以 `--period` 重新產生該期，再照常執行 `report due`，最後 push 報告並部署 dashboard。兩者任一失敗，步驟就失敗。輸入經環境變數傳給 shell，不直接展開在指令裡。
+- 手動執行填了 `report_period`（例如 `weekly/2026-W48`）時只產生報告：略過收集、翻譯、回補與通知，匯入既有快照後，先以 `--period` 重新產生該期，再照常執行 `report due`，最後 push 報告並部署 dashboard。兩者各是一個步驟，任一失敗時另一個照常執行，job 最後標為失敗。輸入經環境變數傳給 shell，不直接展開在指令裡。
 - 只產生報告時不重新收集：重新收集會覆寫當天的快照與收集時間，隔天的日增 star 跟著失真。
 - 當天收集完整後，其餘步驟（`ingest`、`backfill`、`report`、`notify`、上傳 DB、部署）失敗或 job 逾時，排程也會跳過，不會重試；要手動執行 `daily`。
 - 下載的 DB 解壓失敗時刪除，由 `ingest` 從快照重建。
@@ -733,8 +733,9 @@ updated = 2026-11-24
 | push | 最多嘗試 3 次；仍失敗時不上傳 DB |
 
 - push 步驟以 `always()` 執行，任何步驟失敗或 job 被取消後都會嘗試保住當天已收集的快照。
-- `collect`、`backfill`、`report` 設有步驟逾時。官方文件沒有說明步驟逾時是否套用 `continue-on-error`，尚未查證。
-- 步驟逾時後，它的程式有時在 commit 之後才寫完檔案。commit 步驟用 `git pull --rebase --autostash`，這些變動不進這次的 commit，也不擋住 push。
+- `collect`、`translate`、`backfill`、`report` 設有步驟逾時。官方文件沒有說明步驟逾時是否套用 `continue-on-error`，尚未查證。
+- 執行程式的步驟都用 `exec`：逾時時 runner [只對步驟的 shell 送 SIGINT 與 SIGTERM](https://github.com/actions/runner/blob/main/src/Runner.Sdk/ProcessInvoker.cs)，沒有 `exec` 的程式會留在背景，和後面的步驟同時改資料與 DB。所以一個步驟只執行一次程式。
+- 逾時的程式來不及結束時，會在 commit 之後才寫完檔案。commit 步驟用 `git pull --rebase --autostash`，這些變動不進這次的 commit，也不擋住 push。
 - job 失敗、逾時或被取消時，發送 Telegram 失敗通知。通知依 `i18n.locale` 選用繁中或英文；讀不到設定時用繁中。
 - `deploy` job 在 `daily` 或 `site` 產生並上傳 dashboard 後執行，`daily` job 標為失敗也照常部署。
 

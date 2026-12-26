@@ -1,9 +1,17 @@
-"""workflow 的 commit 步驟。"""
+"""daily workflow 執行程式與 commit 的步驟。"""
 
 from __future__ import annotations
 
+import os
+import signal
+import subprocess
+import textwrap
+import time
 from pathlib import Path
 
+import pytest
+
+REPO_ROOT = Path(__file__).parent.parent
 DAILY = Path(__file__).parent.parent / ".github" / "workflows" / "daily.yml"
 
 
@@ -12,3 +20,71 @@ def test_push_tolerates_files_written_after_commit() -> None:
     pulls = [line for line in DAILY.read_text(encoding="utf-8").splitlines() if "git pull" in line]
     assert pulls
     assert all("--rebase --autostash" in line for line in pulls)
+
+
+def _script(name: str) -> str:
+    """名為 name 的步驟的 run 內容。"""
+    steps = DAILY.read_text(encoding="utf-8").split("\n      - ")
+    step = next(s for s in steps if s.startswith(f"name: {name}\n"))
+    _, _, script = step.partition("\n        run: ")
+    lines = script.split("\n")
+    if lines[0] != "|":
+        return lines[0] + "\n"
+    body = [line for line in lines[1:] if not line or line.startswith(" " * 10)]
+    return textwrap.dedent("\n".join(body))
+
+
+def test_programs_replace_the_shell_of_their_step() -> None:
+    """沒有 exec 時，逾時的步驟留下的程式會和後面的步驟同時改資料。"""
+    text = DAILY.read_text(encoding="utf-8")
+    commands = [
+        line.strip().removeprefix("run: ")
+        for line in text.splitlines()
+        if "python -m starstrata" in line
+    ]
+    assert len(commands) == 9 and all(c.startswith("exec uv run ") for c in commands)
+
+
+@pytest.mark.parametrize("sent", [signal.SIGINT, signal.SIGTERM])
+def test_program_stops_when_the_runner_cancels_its_step(
+    tmp_path: Path, sent: signal.Signals
+) -> None:
+    """runner 把步驟寫成腳本檔執行，取消時對 shell 送 SIGINT，再送 SIGTERM。"""
+    started = tmp_path / "pid"
+    program = tmp_path / "slow.py"
+    program.write_text(
+        "import os, sys, time\n"
+        "from pathlib import Path\n"
+        "Path(sys.argv[1]).write_text(str(os.getpid()))\n"
+        "time.sleep(60)\n",
+        encoding="utf-8",
+    )
+    script = tmp_path / "step.sh"
+    script.write_text(f"exec uv run --no-sync python {program} {started}\n", encoding="utf-8")
+    shell = subprocess.Popen(
+        ["bash", "--noprofile", "--norc", "-e", "-o", "pipefail", str(script)],
+        cwd=REPO_ROOT,
+        start_new_session=True,
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while not (started.is_file() and started.read_text(encoding="utf-8")):
+            assert time.monotonic() < deadline and shell.poll() is None
+            time.sleep(0.05)
+        pid = int(started.read_text(encoding="utf-8"))
+        shell.send_signal(sent)
+        shell.wait(timeout=30)
+        while _alive(pid):
+            assert time.monotonic() < deadline
+            time.sleep(0.05)
+    finally:
+        if shell.poll() is None:
+            shell.kill()
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True

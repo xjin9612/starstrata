@@ -105,6 +105,9 @@ jobs:
           fi
 
       # 讓卡住的步驟提前結束。官方文件沒有說明逾時是否套用 continue-on-error（未查證）。
+      # exec：步驟逾時時 runner 只對步驟的 shell 送訊號。不換掉 shell 的話，程式會留在背景，
+      # 和後面的步驟同時改資料與 DB。
+      # https://github.com/actions/runner/blob/main/src/Runner.Sdk/ProcessInvoker.cs
       # 指定 report_period 時只產生報告：不收集、不翻譯、不回補、不通知，當天的快照維持原樣。
       - name: 收集
         id: collect
@@ -113,12 +116,12 @@ jobs:
         timeout-minutes: 30
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
-        run: uv run --no-sync python -m starstrata collect
+        run: exec uv run --no-sync python -m starstrata collect
 
       - name: 匯入
         id: ingest
         continue-on-error: true
-        run: uv run --no-sync python -m starstrata ingest
+        run: exec uv run --no-sync python -m starstrata ingest
 
       # 翻譯失敗時各處顯示原文，下次執行再補，所以不列入下方的各步驟結果。
       - name: 翻譯說明
@@ -129,7 +132,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: uv run --no-sync python -m starstrata translate
+        run: exec uv run --no-sync python -m starstrata translate
 
       - name: 回補歷史
         id: backfill
@@ -138,7 +141,21 @@ jobs:
         timeout-minutes: 10
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
-        run: uv run --no-sync python -m starstrata backfill
+        run: exec uv run --no-sync python -m starstrata backfill
+
+      # 指定的報告先產生，完整時下一個步驟不會再產生一次。
+      - name: 指定的報告
+        id: chosen_report
+        if: ${{ steps.ingest.outcome == 'success' && inputs.report_period }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # 經環境變數傳入，輸入內容不會被當成指令執行。
+          REPORT_PERIOD: ${{ inputs.report_period }}
+        run: exec uv run --no-sync python -m starstrata report "${REPORT_PERIOD%%/*}" --period "${REPORT_PERIOD#*/}"
 
       - name: 定期報告
         id: report
@@ -149,16 +166,7 @@ jobs:
           GH_PAT: ${{ secrets.GH_PAT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # 經環境變數傳入，輸入內容不會被當成指令執行。
-          REPORT_PERIOD: ${{ inputs.report_period }}
-        # 指定的報告先產生，完整時 report due 不會再產生一次。兩者都執行，任一失敗則步驟失敗。
-        run: |
-          status=0
-          if [ -n "$REPORT_PERIOD" ]; then
-            uv run --no-sync python -m starstrata report "${REPORT_PERIOD%%/*}" --period "${REPORT_PERIOD#*/}" || status=$?
-          fi
-          uv run --no-sync python -m starstrata report due || status=$?
-          exit "$status"
+        run: exec uv run --no-sync python -m starstrata report due
 
       - name: 通知
         id: notify
@@ -168,7 +176,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID }}
-        run: uv run --no-sync python -m starstrata notify
+        run: exec uv run --no-sync python -m starstrata notify
 
       # 前面任何步驟失敗、甚至 job 被取消，都要嘗試保住當天已收集的快照，Trending 無法事後補抓。
       - name: commit 並 push 資料
@@ -218,7 +226,7 @@ jobs:
       - name: 產生 dashboard
         id: build_site
         if: ${{ !cancelled() && steps.ingest.outcome == 'success' }}
-        run: uv run --no-sync python -m starstrata site --out _site
+        run: exec uv run --no-sync python -m starstrata site --out _site
 
       - id: upload_site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -239,11 +247,12 @@ jobs:
             steps.collect.outcome == 'failure' ||
             steps.ingest.outcome == 'failure' ||
             steps.backfill.outcome == 'failure' ||
+            steps.chosen_report.outcome == 'failure' ||
             steps.report.outcome == 'failure' ||
             steps.notify.outcome == 'failure'
           ) }}
         run: |
-          echo "::error::collect ${{ steps.collect.outcome }}、ingest ${{ steps.ingest.outcome }}、backfill ${{ steps.backfill.outcome }}、report ${{ steps.report.outcome }}、notify ${{ steps.notify.outcome }}"
+          echo "::error::collect ${{ steps.collect.outcome }}、ingest ${{ steps.ingest.outcome }}、backfill ${{ steps.backfill.outcome }}、指定的報告 ${{ steps.chosen_report.outcome }}、report ${{ steps.report.outcome }}、notify ${{ steps.notify.outcome }}"
           exit 1
 
       - name: 失敗通知
@@ -314,7 +323,7 @@ jobs:
           fi
 
       - name: 產生 dashboard
-        run: uv run --no-sync python -m starstrata site --out _site
+        run: exec uv run --no-sync python -m starstrata site --out _site
 
       - id: upload_site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
