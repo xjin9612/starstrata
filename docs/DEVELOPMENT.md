@@ -96,6 +96,7 @@ uv run python scripts/serve.py --site _site
 | `site` | 從 SQLite 產生 dashboard |
 | `report_html` | 把報告 Markdown 轉成 dashboard 用的 HTML |
 | `notes` | 讀取並驗證作者短評 `notes.toml` |
+| `messages` | 報告、通知與提示詞的繁中與英文文字 |
 | `starcore` | 讀取 starcore 已發布的文章清單，讓 repo 詳細頁連回評測 |
 | `site_dir` | 檢查輸出目錄，建好網站後整個換掉 |
 | `site_page` | 產生網站時填入 `index.html` 的語言、說明、分享標籤、家族連結、GitHub 連結與 css、js 的版本參數 |
@@ -164,7 +165,7 @@ flowchart TD
 | `trending.jsonl` | `period`、`language`（總榜為 `null`）、`rank`、`full_name`、`stars_in_period` |
 | `search.jsonl` | `rank`、`node_id`、`full_name` |
 | `repos.jsonl` | `node_id`、`full_name`、`stars`、`forks`、`watchers`、`open_issues`、選用的 `meta`；依 `node_id` 排序 |
-| `run.json` | 執行時間、各資料來源的狀態與錯誤、查不到的 Trending repo、停止查詢與暫時查不到的 repo、API 剩餘額度、追蹤池是否由最新的 DB 算出（`tracking_fresh`）、當天合併後的狀態（`merged`）。`ingest` 不讀這個檔案 |
+| `run.json` | 執行時間、各資料來源的狀態與錯誤、查不到的 Trending repo、停止查詢與暫時查不到的 repo、API 剩餘額度、追蹤池是否由最新的 DB 算出（`tracking_fresh`）、當天合併後的狀態（`merged`）。`ingest` 只讀兩天的 `started_at`，換算日增 star，見「爆紅判定」 |
 | `notified.json` | 已發送的每日摘要、警示與連霸通知（`streak`），由 `notify` 寫入 |
 | `alerts.jsonl` | 凍結後的當天警示：`node_id`、`daily_stars`、`baseline`；依 `node_id` 排序，沒有警示時是空檔案。見「爆紅判定」 |
 
@@ -754,5 +755,5 @@ updated = 2026-11-24
 ```sh
 uvx --from actionlint-py actionlint -ignore 'label "ubuntu-26.04" is unknown' -ignore 'unexpected key "queue" for "concurrency" section'
 ```
-- Dependabot 每週檢查 uv 套件（[`package-ecosystem: uv`](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)）與 GitHub Actions 的更新（`.github/dependabot.yml`）。它對 `[dependency-groups]` 與 `uv.lock` 的實際更新方式尚未驗證。
+- Dependabot 每週檢查 uv 套件（[`package-ecosystem: uv`](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)）與 GitHub Actions 的更新（`.github/dependabot.yml`）。相依套件與 `[dependency-groups]` 都只更新 `uv.lock`，不改 `pyproject.toml` 的版本下限。
 - `GITHUB_TOKEN` 權限：`daily` job 為 `contents: write`，`site` job 為 `contents: read`，`deploy` job 為 `pages: write`、`id-token: write`。
