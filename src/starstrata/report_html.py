@@ -252,7 +252,9 @@ def _tokens(md: str) -> list[_Token]:
                 _Token("html", text=f'<blockquote class="{cls}">{"<br>".join(quote)}</blockquote>')
             )
         else:
-            para: list[str] = []
+            # 至少取一行：像區塊開頭但格式不完整的行（例如少了 </summary>）當成段落。
+            para = [_inline(line)]
+            i += 1
             while i < len(lines) and lines[i].strip() and not _BLOCK_START.match(lines[i]):
                 para.append(_inline(lines[i]))
                 i += 1

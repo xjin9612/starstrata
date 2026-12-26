@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from starstrata import db
+from starstrata import db, report_html
 from starstrata.config import load_config
 from starstrata.ingest import sync
 from starstrata.messages import EN, ZH_TW, Messages
@@ -296,6 +298,31 @@ def test_details_line_ends_a_paragraph() -> None:
     assert to_html("前文\n<details><summary>s</summary>\n</details>") == (
         '<p>前文</p>\n<details class="rp-more"><summary>s</summary>\n</details>'
     )
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "<details><summary>另有 3 個</summary> ",
+        "<details><summary>另有 3 個",
+        "<details><summary>另有 3 個</summary>備註",
+    ],
+    ids=["trailing-space", "unclosed", "text-after"],
+)
+def test_malformed_details_line_becomes_a_paragraph(
+    monkeypatch: pytest.MonkeyPatch, line: str
+) -> None:
+    """格式不完整的行曾讓轉換停不下來：超過 100 個 token 就中止。"""
+    token = report_html._Token
+    count = itertools.count(1)
+
+    def limited(*args: Any, **kwargs: Any) -> Any:
+        assert next(count) <= 100
+        return token(*args, **kwargs)
+
+    monkeypatch.setattr(report_html, "_Token", limited)
+    html = to_html(f"# 標題\n\n## 新上榜\n\n{line}\n下一行\n\n</details>\n")
+    assert re.search(r"<p>&lt;details&gt;.*另有 3 個.* 下一行</p>", html)
 
 
 def test_legacy_gainers_heading_is_still_recognized() -> None:
