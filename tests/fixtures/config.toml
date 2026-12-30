@@ -1,0 +1,58 @@
+# 測試用的設定：值固定，不隨 repo 的 config.toml 改變。新增設定時兩邊一起加。
+
+[schedule]
+timezone = "Asia/Taipei"
+
+[trending]
+languages = ["python", "typescript", "javascript", "java", "go", "rust"]
+periods = ["daily", "weekly", "monthly"]
+
+[search]
+created_within_days = 30
+min_stars = 100
+limit = 100
+
+[tracking]
+dormant_after_days = 14
+dormant_daily_stars_below = 5
+reactivate_weekly_stars = 35
+dormant_snapshot_interval_days = 7
+
+[alerts]
+baseline_days = 7
+multiplier = 3.0
+min_daily_stars = 1000
+cooldown_days = 7
+
+[backfill]
+daily_request_budget = 1000
+
+[notify]
+trending_top = 10
+top_gainers = 10
+streak_min_days = 3
+site_url = "https://example.test/starstrata/"
+
+[reports]
+provider = "gemini"
+model = "gemini-3.5-flash-lite"
+fallback_models = ["gemini-3.5-flash"]
+llm_top_n = 10
+
+[translation]
+target = "zh-TW"
+batch_size = 1
+max_per_run = 60
+request_interval_seconds = 4
+
+[i18n]
+locale = "zh-TW"
+
+[topics]
+featured = ["claude-code", "codex", "mcp", "agent-skills", "ai-agents", "llm"]
+
+[starcore]
+url = "https://example.test/starcore/"
+
+[starfault]
+url = "https://example.test/starfault/"

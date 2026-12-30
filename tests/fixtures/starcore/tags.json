@@ -1,0 +1,6 @@
+{"ratings": [
+  {"key": "must", "label": "必備", "label_en": "Must-have", "desc": "", "desc_en": ""},
+  {"key": "rec", "label": "推薦", "label_en": "Recommended", "desc": "", "desc_en": ""},
+  {"key": "ref", "label": "參考", "label_en": "Worth a look", "desc": "", "desc_en": ""},
+  {"key": "watch", "label": "觀望", "label_en": "Watching", "desc": "", "desc_en": ""}
+], "sources": [], "categories": []}

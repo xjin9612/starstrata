@@ -1,0 +1,91 @@
+# starstrata 設定。門檻數值是初始值，依累積的實際資料調整。
+# 載入時會檢查型別與範圍；未知的鍵視為錯誤。
+
+[schedule]
+# 執行日期依此時區判定，快照目錄與報告日期都用這個日期。
+timezone = "Asia/Taipei"
+
+[trending]
+# Trending 網址中的語言代碼，例如 github.com/trending/python。總榜固定會抓，不必列出。
+languages = ["python", "typescript", "javascript", "java", "go", "rust"]
+# 可用值：daily、weekly、monthly。
+periods = ["daily", "weekly", "monthly"]
+
+[search]
+# 只找最近幾天內建立的 repo。
+created_within_days = 30
+min_stars = 100
+# 每日依 star 數取前幾名，上限 1000（Search API 每個查詢最多回傳 1000 筆）。
+limit = 100
+
+[tracking]
+# 連續這麼多天的日增 star 都低於 dormant_daily_stars_below，轉為 dormant。
+dormant_after_days = 14
+dormant_daily_stars_below = 5
+# dormant repo 兩次快照間增加的 star 達到此值，轉回 active。
+reactivate_weekly_stars = 35
+# dormant repo 的快照間隔天數。
+dormant_snapshot_interval_days = 7
+
+[alerts]
+# 日增 star 同時達到「baseline_days 日平均 × multiplier」與 min_daily_stars 才警示。
+baseline_days = 7
+multiplier = 3.0
+min_daily_stars = 1000
+# 同一 repo 兩次警示至少相隔的天數；0 表示不設冷卻。
+cooldown_days = 7
+
+[backfill]
+# 每次執行最多花在回補的 API 請求數。
+daily_request_budget = 1000
+
+[notify]
+# 每日摘要列出總榜今日 Trending 新增 star 前幾名，上限 25。
+trending_top = 10
+# 每日摘要列出追蹤中 repo 日增 star 前幾名，上限 50。
+top_gainers = 10
+# 總榜今日 Trending 新增 star 連續第一達這麼多天起，每天另發一則連霸通知，範圍 2 到 365。
+# dashboard 的連霸紀錄用同一個門檻。
+streak_min_days = 3
+# dashboard 的 HTTPS 網址，不含查詢參數或片段。空字串表示不附連結。
+site_url = "https://xjin9612.github.io/starstrata/"
+
+[reports]
+# 報告解讀的模型供應商：gemini（需要 GEMINI_API_KEY）或 anthropic（需要 ANTHROPIC_API_KEY）。
+provider = "gemini"
+# 供應商的模型名稱，例如 gemini-3.5-flash-lite 或 claude-opus-5-5。
+model = "gemini-3.5-flash-lite"
+# model 重試後仍回應 429、5xx 或找不到時依序改用的模型，只用於 gemini；anthropic 設為 []。
+fallback_models = ["gemini-3.5-flash"]
+# 報告中由模型解讀的前幾名專案，上限 20；0 表示不解讀。
+llm_top_n = 10
+
+[translation]
+# repo 說明翻成這個語言（BCP 47 語言代碼，例如 zh-TW、ja），沿用 [reports] 的 provider 與 model。
+# 空字串表示不翻譯，也不呼叫模型。換語言後要從頭翻，每天最多翻 max_per_run 則。
+target = "zh-TW"
+# 每次請求送出的說明則數，上限 100。Gemini 免費方案一次送多則時常回應 503，所以設為 1。
+batch_size = 1
+# 每次執行最多翻譯幾則說明，上限 5000；0 表示不翻譯。daily workflow 的翻譯步驟逾時為 10 分鐘。
+max_per_run = 60
+# 兩次請求之間等待的秒數，避免超過每分鐘的請求上限。
+request_interval_seconds = 4
+
+[i18n]
+# dashboard、Telegram 訊息與週報月報的語言：zh-TW 或 en。repo 說明的翻譯另由 [translation] 決定。
+locale = "zh-TW"
+
+[topics]
+# 篩選列依序列出的 GitHub topics，可和語言一起篩選；只篩得到有設定這個 topic 的 repo。
+# 只能用小寫英數字與連字號，最多 10 個；空陣列表示不顯示主題篩選。
+featured = ["claude-code", "codex", "mcp", "agent-skills", "ai-agents", "llm"]
+
+[starcore]
+# 家族的 starcore 網站，用在頁尾的家族連結；建置時也讀它的 data/articles.json 與 data/tags.json，
+# 在 repo 詳細頁附上評測連結。空字串表示不列出、不讀取。必須是 https:// 網址，不可含 ? 與 #。
+url = "https://xjin9612.github.io/starcore/"
+
+[starfault]
+# 家族的 starfault 網站，用在頁尾的家族連結；空字串表示不列出。
+# 必須是 https:// 網址，不可含 ? 與 #。
+url = "https://xjin9612.github.io/starfault/"
