@@ -1,0 +1,648 @@
+{"forks":3314,"full_name":"jaegertracing/jaeger","node_id":"R_kgDOA1u37A","open_issues":427,"stars":23487,"watchers":329}
+{"forks":971,"full_name":"rustls/rustls","node_id":"R_kgDOA3PM4A","open_issues":70,"stars":7933,"watchers":82}
+{"forks":1586,"full_name":"strimzi/strimzi-kafka-operator","node_id":"R_kgDOA3f5BA","open_issues":165,"stars":5993,"watchers":95}
+{"forks":7680,"full_name":"algorithm-visualizer/algorithm-visualizer","meta":{"archived":false,"created_at":"2016-05-15T00:27:45Z","description":":fireworks:Interactive Online Platform that Visualizes Algorithms from Code","language":"JavaScript","topics":["algorithm","data-structure","visualization","animation"]},"node_id":"R_kgDOA4HGNg","open_issues":50,"stars":49698,"watchers":1199}
+{"forks":21559,"full_name":"TheAlgorithms/Java","node_id":"R_kgDOA8iXnA","open_issues":5,"stars":67447,"watchers":2159}
+{"forks":7332,"full_name":"apache/zookeeper","node_id":"R_kgDOAAJ05w","open_issues":0,"stars":12841,"watchers":646}
+{"forks":20637,"full_name":"jquery/jquery","node_id":"R_kgDOAAKNBg","open_issues":72,"stars":60174,"watchers":3123}
+{"forks":5210,"full_name":"apache/camel","node_id":"R_kgDOAAMl7Q","open_issues":0,"stars":6434,"watchers":259}
+{"forks":4058,"full_name":"apache/cassandra","node_id":"R_kgDOAAMmWA","open_issues":0,"stars":10184,"watchers":456}
+{"forks":3080,"full_name":"apache/maven","node_id":"R_kgDOAAMmkw","open_issues":578,"stars":5395,"watchers":232}
+{"forks":26129,"full_name":"elastic/elasticsearch","node_id":"R_kgDOAAe_fw","open_issues":5012,"stars":78961,"watchers":2632}
+{"forks":37170,"full_name":"mrdoob/three.js","node_id":"R_kgDOAAjKyQ","open_issues":257,"stars":120411,"watchers":2539}
+{"forks":39019,"full_name":"spring-projects/spring-framework","node_id":"R_kgDOABGHUQ","open_issues":331,"stars":60344,"watchers":3278}
+{"forks":39662,"full_name":"bitcoin/bitcoin","node_id":"R_kgDOABII5w","open_issues":387,"stars":91324,"watchers":4069}
+{"forks":1276,"full_name":"osmandapp/OsmAnd","node_id":"R_kgDOABM0Sg","open_issues":3347,"stars":6179,"watchers":138}
+{"forks":17009,"full_name":"hakimel/reveal.js","meta":{"archived":false,"created_at":"2011-06-07T18:54:22Z","description":"The HTML Presentation Framework","language":"JavaScript","topics":["presentations","slides","slideshow"]},"node_id":"R_kgDOABxnUg","open_issues":815,"stars":72706,"watchers":1613}
+{"forks":13732,"full_name":"frappe/erpnext","node_id":"R_kgDOABxyKQ","open_issues":1475,"stars":41904,"watchers":675}
+{"forks":16795,"full_name":"apache/kafka","node_id":"R_kgDOACG9qw","open_issues":0,"stars":34415,"watchers":1061}
+{"forks":5625,"full_name":"apache/tomcat","node_id":"R_kgDOACYN0A","open_issues":0,"stars":8291,"watchers":465}
+{"forks":3536,"full_name":"traccar/traccar","node_id":"R_kgDOAD2hJQ","open_issues":304,"stars":8272,"watchers":309}
+{"forks":3911,"full_name":"CesiumGS/cesium","meta":{"archived":false,"created_at":"2012-03-02T22:27:14Z","description":"An open-source JavaScript library for world-class 3D globes and maps :earth_americas:","language":"JavaScript","topics":["3d","geospatial","gis","3d-tiles","cesium","3d-globe","gltf","czml","webgl"]},"node_id":"R_kgDOADcI0g","open_issues":1569,"stars":16017,"watchers":462}
+{"forks":9672,"full_name":"webpack/webpack","node_id":"R_kgDOADgiCw","open_issues":47,"stars":66033,"watchers":1417}
+{"forks":4291,"full_name":"iBotPeaches/Apktool","node_id":"R_kgDOADl5sg","open_issues":72,"stars":27475,"watchers":675}
+{"forks":26293,"full_name":"apache/dubbo","node_id":"R_kgDOAEfiCA","open_issues":865,"stars":41563,"watchers":2941}
+{"forks":2128,"full_name":"AntennaPod/AntennaPod","node_id":"R_kgDOAFAGHQ","open_issues":352,"stars":8425,"watchers":152}
+{"forks":6527,"full_name":"libgdx/libgdx","meta":{"archived":false,"created_at":"2012-08-10T19:34:38Z","description":"Desktop/Android/HTML5/iOS Java game development framework","language":"Java","topics":["libgdx","java","game","cross-platform","android","ios","html5","windows","linux","macosx","2d","3d","framework","game-development","game-engine","gamedev"]},"node_id":"R_kgDOAFH-bw","open_issues":254,"stars":25592,"watchers":1130}
+{"forks":2535,"full_name":"greensock/GSAP","node_id":"R_kgDOAFobsg","open_issues":12,"stars":31869,"watchers":438}
+{"forks":729,"full_name":"openrocket/openrocket","node_id":"R_kgDOAFu4Ow","open_issues":283,"stars":3305,"watchers":70}
+{"forks":3482,"full_name":"ankitects/anki","node_id":"R_kgDOAG7wig","open_issues":476,"stars":33275,"watchers":348}
+{"forks":42591,"full_name":"spring-projects/spring-boot","meta":{"archived":false,"created_at":"2012-10-19T15:02:57Z","description":"Spring Boot helps you to create Spring-powered, production-grade applications and services with absolute minimum fuss.","language":"Java","topics":["java","spring-boot","spring","framework"]},"node_id":"R_kgDOAGAU1g","open_issues":451,"stars":81991,"watchers":3335}
+{"forks":2085,"full_name":"nats-io/nats-server","node_id":"R_kgDOAGJRqw","open_issues":462,"stars":21341,"watchers":379}
+{"forks":11098,"full_name":"prometheus/prometheus","node_id":"R_kgDOAGhaiQ","open_issues":531,"stars":68202,"watchers":1156}
+{"forks":8741,"full_name":"SeleniumHQ/selenium","node_id":"R_kgDOAHQrSQ","open_issues":109,"stars":34623,"watchers":1235}
+{"forks":19378,"full_name":"moby/moby","node_id":"R_kgDOAHVdbw","open_issues":3321,"stars":72352,"watchers":2847}
+{"forks":11977,"full_name":"chartjs/Chart.js","node_id":"R_kgDOAIbxow","open_issues":442,"stars":67861,"watchers":1347}
+{"forks":887,"full_name":"DependencyTrack/dependency-track","node_id":"R_kgDOAK7Vmw","open_issues":869,"stars":4584,"watchers":76}
+{"forks":6755,"full_name":"netdata/netdata","node_id":"R_kgDOAKPxdw","open_issues":219,"stars":81791,"watchers":1338}
+{"forks":9297,"full_name":"keycloak/keycloak","node_id":"R_kgDOAKnDVQ","open_issues":2993,"stars":38243,"watchers":423}
+{"forks":10652,"full_name":"etcd-io/etcd","node_id":"R_kgDOAKtHtg","open_issues":210,"stars":52699,"watchers":1277}
+{"forks":10919,"full_name":"TelegramMessenger/Telegram-Android","node_id":"R_kgDOANOF7Q","open_issues":0,"stars":30547,"watchers":1288}
+{"forks":6080,"full_name":"docker/compose","node_id":"R_kgDOAOWUdw","open_issues":61,"stars":39266,"watchers":760}
+{"forks":15084,"full_name":"grafana/grafana","node_id":"R_kgDOAOaWjQ","open_issues":2398,"stars":78468,"watchers":1305}
+{"forks":5079,"full_name":"gogs/gogs","node_id":"R_kgDOAP-f7A","open_issues":667,"stars":48032,"watchers":998}
+{"forks":5810,"full_name":"rclone/rclone","node_id":"R_kgDOAQ-n5A","open_issues":1008,"stars":61565,"watchers":579}
+{"forks":10610,"full_name":"hashicorp/terraform","node_id":"R_kgDOAQ6CpA","open_issues":1786,"stars":50506,"watchers":1168}
+{"forks":3304,"full_name":"rust-lang/cargo","node_id":"R_kgDOAQnScQ","open_issues":1635,"stars":15870,"watchers":208}
+{"forks":2354,"full_name":"spf13/viper","node_id":"R_kgDOARhLXQ","open_issues":8,"stars":30618,"watchers":270}
+{"forks":34495,"full_name":"odoo/odoo","node_id":"R_kgDOAS1I7A","open_issues":3943,"stars":56338,"watchers":1533}
+{"forks":3402,"full_name":"apache/hbase","meta":{"archived":false,"created_at":"2014-05-23T07:00:07Z","description":"Apache HBase","language":"Java","topics":["database","java","hbase"]},"node_id":"R_kgDOATKMAQ","open_issues":0,"stars":5572,"watchers":376}
+{"forks":13821,"full_name":"avelino/awesome-go","node_id":"R_kgDOAUivlw","open_issues":5,"stars":197743,"watchers":2824}
+{"forks":1859,"full_name":"hyperium/hyper","node_id":"R_kgDOAWaYQQ","open_issues":166,"stars":16567,"watchers":187}
+{"forks":524,"full_name":"MewX/light-novel-library_Wenku8_Android","node_id":"R_kgDOAX3LDA","open_issues":12,"stars":3917,"watchers":50}
+{"forks":3013,"full_name":"apache/nifi","node_id":"R_kgDOAanjsA","open_issues":0,"stars":6360,"watchers":190}
+{"forks":3602,"full_name":"cypress-io/cypress","node_id":"R_kgDOAeKhtw","open_issues":747,"stars":51080,"watchers":619}
+{"forks":18502,"full_name":"apache/airflow","node_id":"R_kgDOAgUK2w","open_issues":1028,"stars":47848,"watchers":800}
+{"forks":8741,"full_name":"nginx/nginx","node_id":"R_kgDOAkJ_Tg","open_issues":161,"stars":34424,"watchers":944}
+{"forks":1045,"full_name":"termux/termux-api","node_id":"R_kgDOAkrq9Q","open_issues":250,"stars":4782,"watchers":176}
+{"forks":4072,"full_name":"TeamNewPipe/NewPipe","node_id":"R_kgDOAn8tBw","open_issues":1388,"stars":41162,"watchers":623}
+{"forks":6345,"full_name":"traefik/traefik","node_id":"R_kgDOAocbZA","open_issues":696,"stars":65994,"watchers":681}
+{"forks":7952,"full_name":"helm/helm","node_id":"R_kgDOApspmQ","open_issues":266,"stars":30601,"watchers":507}
+{"forks":3988,"full_name":"remoteintech/remote-jobs","node_id":"R_kgDOAqGu4Q","open_issues":4,"stars":41373,"watchers":1064}
+{"forks":1673,"full_name":"go-chi/chi","node_id":"R_kgDOAqSlHg","open_issues":53,"stars":23297,"watchers":216}
+{"forks":4485,"full_name":"dbeaver/dbeaver","node_id":"R_kgDOAql_jQ","open_issues":3214,"stars":52630,"watchers":548}
+{"forks":8606,"full_name":"termux/termux-app","node_id":"R_kgDOAquoeA","open_issues":525,"stars":66400,"watchers":1727}
+{"forks":6628,"full_name":"apache/skywalking","node_id":"R_kgDOArmlsw","open_issues":39,"stars":25040,"watchers":803}
+{"forks":2314,"full_name":"visgl/deck.gl","node_id":"R_kgDOAtzh_A","open_issues":487,"stars":14866,"watchers":1631}
+{"forks":3056,"full_name":"apache/fineract","node_id":"R_kgDOAuLPJw","open_issues":0,"stars":2704,"watchers":122}
+{"forks":295,"full_name":"tlaplus/tlaplus","meta":{"archived":false,"created_at":"2016-02-02T08:48:27Z","description":"TLC is a model checker for specifications written in TLA+. The TLA+Toolbox is an IDE for TLA+.   ","language":"Java","topics":["tla","specifications","model-checking","verification","high-performance","java","algorithms","mit-license"]},"node_id":"R_kgDOAwjHLw","open_issues":213,"stars":3368,"watchers":49}
+{"forks":9811,"full_name":"GoogleChrome/lighthouse","node_id":"R_kgDOAy5gbA","open_issues":384,"stars":31309,"watchers":606}
+{"forks":1817,"full_name":"spring-projects/spring-kafka","node_id":"R_kgDOAyhrDQ","open_issues":34,"stars":2524,"watchers":146}
+{"forks":7792,"full_name":"OpenAPITools/openapi-generator","node_id":"R_kgDOB-92tw","open_issues":5159,"stars":26890,"watchers":214}
+{"forks":10308,"full_name":"halo-dev/halo","node_id":"R_kgDOB4VVew","open_issues":78,"stars":40494,"watchers":479}
+{"forks":768,"full_name":"Velocidex/velociraptor","meta":{"archived":false,"created_at":"2018-03-24T07:39:32Z","description":"Digging Deeper....","language":"Go","topics":["incident-response","forensics-investigations","inventory-management","endpoint-security","endpoint-protection","endpoint-discovery","digital-forensics"]},"node_id":"R_kgDOB4togQ","open_issues":61,"stars":4564,"watchers":72}
+{"forks":1239,"full_name":"solidjs/solid","node_id":"R_kgDOB80jdg","open_issues":45,"stars":37107,"watchers":226}
+{"forks":2345,"full_name":"sharkdp/bat","node_id":"R_kgDOB8a8wQ","open_issues":331,"stars":61804,"watchers":281}
+{"forks":7474,"full_name":"go-gitea/gitea","node_id":"R_kgDOBFIx2w","open_issues":1924,"stars":59490,"watchers":508}
+{"forks":6030,"full_name":"sveltejs/svelte","node_id":"R_kgDOBG2gSQ","open_issues":748,"stars":90265,"watchers":922}
+{"forks":8467,"full_name":"istio/istio","meta":{"archived":false,"created_at":"2016-11-18T23:57:21Z","description":"Connect, secure, control, and observe services.","language":"Go","topics":["microservices","service-mesh","lyft-envoy","kubernetes","api-management","circuit-breaker","polyglot-microservices","enforce-policies","proxies","microservice","envoy","consul","nomad","request-routing","resiliency","fault-injection"]},"node_id":"R_kgDOBGvVPQ","open_issues":375,"stars":38563,"watchers":960}
+{"forks":5074,"full_name":"prettier/prettier","node_id":"R_kgDOBHn_ew","open_issues":1148,"stars":52498,"watchers":439}
+{"forks":1224,"full_name":"goreleaser/goreleaser","node_id":"R_kgDOBJgEXg","open_issues":14,"stars":16190,"watchers":105}
+{"forks":2840,"full_name":"trufflesecurity/trufflehog","meta":{"archived":false,"created_at":"2016-12-31T05:08:12Z","description":"Find, verify, and analyze leaked credentials","language":"Go","topics":["secret","trufflehog","credentials","security","devsecops","dynamic-analysis","security-tools","secrets","verification","secret-management","precommit","scanning"]},"node_id":"R_kgDOBKIB4Q","open_issues":308,"stars":29876,"watchers":214}
+{"forks":1872,"full_name":"LawnchairLauncher/lawnchair","node_id":"R_kgDOBP6tjw","open_issues":758,"stars":14092,"watchers":285}
+{"forks":4011,"full_name":"poteto/hiring-without-whiteboards","node_id":"R_kgDOBRF6Eg","open_issues":0,"stars":53910,"watchers":928}
+{"forks":2665,"full_name":"TriliumNext/Trilium","node_id":"R_kgDOBX2ClQ","open_issues":545,"stars":39309,"watchers":295}
+{"forks":6771,"full_name":"denoland/deno","node_id":"R_kgDOB_QrUA","open_issues":1380,"stars":109128,"watchers":1472}
+{"forks":3256,"full_name":"jesseduffield/lazygit","node_id":"R_kgDOB_zxBg","open_issues":872,"stars":84346,"watchers":335}
+{"forks":2487,"full_name":"apache/seatunnel","node_id":"R_kgDOBezpVA","open_issues":586,"stars":9860,"watchers":169}
+{"forks":580,"full_name":"gsantner/markor","node_id":"R_kgDOBgwFIg","open_issues":214,"stars":6525,"watchers":75}
+{"forks":5688,"full_name":"1c7/chinese-independent-developer","meta":{"archived":false,"created_at":"2017-09-21T11:08:23Z","description":"👩🏿‍💻👨🏾‍💻👩🏼‍💻👨🏽‍💻👩🏻‍💻中国独立开发者项目列表 -- 分享大家都在做什么","language":null,"topics":["indie","indie-developer","china"]},"node_id":"R_kgDOBjgRbQ","open_issues":3,"stars":62548,"watchers":1333}
+{"forks":1397,"full_name":"perspective-dev/perspective","node_id":"R_kgDOBoOl_w","open_issues":30,"stars":12034,"watchers":131}
+{"forks":2448,"full_name":"gitleaks/gitleaks","node_id":"R_kgDOBxqyqw","open_issues":294,"stars":31581,"watchers":183}
+{"forks":8170,"full_name":"argoproj/argo-cd","node_id":"R_kgDOBzS60g","open_issues":3566,"stars":24761,"watchers":230}
+{"forks":69888,"full_name":"github/docs","node_id":"R_kgDOC01lZw","open_issues":48,"stars":21640,"watchers":3639}
+{"forks":2662,"full_name":"prisma/orm","meta":{"archived":false,"created_at":"2019-06-20T13:33:47Z","description":"The Prisma ORM: write your application in TypeScript with human-readable queries instead of SQL. Host your database on Prisma Postgres and your app on Prisma Compute.","language":"TypeScript","topics":["prisma","orm","database","typescript","javascript","nodejs","mariadb","mysql","postgresql","sqlserver","sql-server","mssql","sqlite","mongodb","prisma-client","postgres","cockroachdb","query-builder","loggy-core","loggy-terminal"]},"node_id":"R_kgDOC3_QiQ","open_issues":2632,"stars":47823,"watchers":314}
+{"forks":323,"full_name":"project-zot/zot","node_id":"R_kgDOC4NvhA","open_issues":55,"stars":3147,"watchers":12}
+{"forks":4268,"full_name":"tauri-apps/tauri","node_id":"R_kgDOC7ltsw","open_issues":1309,"stars":113588,"watchers":588}
+{"forks":2804,"full_name":"k3s-io/k3s","meta":{"archived":false,"created_at":"2018-05-31T01:37:46Z","description":"Lightweight Kubernetes","language":"Go","topics":["kubernetes","k8s"]},"node_id":"R_kgDOCBPQbg","open_issues":84,"stars":34665,"watchers":298}
+{"forks":1143,"full_name":"tinygo-org/tinygo","node_id":"R_kgDOCCLnUQ","open_issues":384,"stars":18189,"watchers":183}
+{"forks":3133,"full_name":"apache/shenyu","node_id":"R_kgDOCGCHjg","open_issues":407,"stars":8958,"watchers":289}
+{"forks":6562,"full_name":"openjdk/jdk","node_id":"R_kgDOCONrog","open_issues":0,"stars":23607,"watchers":367}
+{"forks":1829,"full_name":"VictoriaMetrics/VictoriaMetrics","node_id":"R_kgDOCP9j9Q","open_issues":676,"stars":18339,"watchers":153}
+{"forks":4109,"full_name":"openvinotoolkit/openvino","node_id":"R_kgDOCSAVqw","open_issues":476,"stars":13806,"watchers":194}
+{"forks":208,"full_name":"micromatch/picomatch","node_id":"R_kgDOCU-atw","open_issues":37,"stars":1353,"watchers":13}
+{"forks":3732,"full_name":"apache/iceberg","node_id":"R_kgDOCW7NXw","open_issues":505,"stars":9469,"watchers":183}
+{"forks":4393,"full_name":"meshery/meshery","node_id":"R_kgDOCWQXLw","open_issues":1531,"stars":12426,"watchers":71}
+{"forks":1679,"full_name":"motiondivision/motion","node_id":"R_kgDOCWiNXA","open_issues":5,"stars":36118,"watchers":137}
+{"forks":16219,"full_name":"jeecgboot/JeecgBoot","node_id":"R_kgDOCXx7CA","open_issues":11,"stars":48739,"watchers":843}
+{"forks":10417,"full_name":"fastapi/fastapi","node_id":"R_kgDOCZduTw","open_issues":1,"stars":105273,"watchers":809}
+{"forks":1959,"full_name":"wailsapp/wails","meta":{"archived":false,"created_at":"2018-12-15T23:14:06Z","description":"Create beautiful applications using Go","language":"Go","topics":["go","golang","vuejs","desktop-application","macos","windows","linux","angular","react","svelte","javascript"]},"node_id":"R_kgDOCact8w","open_issues":196,"stars":37283,"watchers":163}
+{"forks":13761,"full_name":"sherlock-project/sherlock","node_id":"R_kgDOCbcozw","open_issues":125,"stars":121350,"watchers":1538}
+{"forks":1793,"full_name":"kyverno/kyverno","node_id":"R_kgDOChRleg","open_issues":531,"stars":8415,"watchers":55}
+{"forks":11671,"full_name":"NationalSecurityAgency/ghidra","node_id":"R_kgDOClNBlA","open_issues":1605,"stars":102244,"watchers":1213}
+{"forks":2901,"full_name":"starship/starship","node_id":"R_kgDOCqswNg","open_issues":801,"stars":61205,"watchers":223}
+{"forks":5924,"full_name":"appwrite/appwrite","node_id":"R_kgDOCr1-hg","open_issues":294,"stars":58883,"watchers":458}
+{"forks":2019,"full_name":"encode/httpx","node_id":"R_kgDOCrLX_Q","open_issues":63,"stars":15995,"watchers":191}
+{"forks":1000,"full_name":"aquasecurity/trivy","node_id":"R_kgDOCsUTCA","open_issues":197,"stars":40047,"watchers":228}
+{"forks":1226,"full_name":"ruffle-rs/ruffle","node_id":"R_kgDOCu--VA","open_issues":5540,"stars":19045,"watchers":166}
+{"forks":1892,"full_name":"GopeedLab/gopeed","node_id":"R_kgDOCuDFwg","open_issues":365,"stars":28908,"watchers":179}
+{"forks":707,"full_name":"FiloSottile/age","node_id":"R_kgDOCyuNsw","open_issues":19,"stars":24758,"watchers":154}
+{"forks":11766,"full_name":"PaddlePaddle/PaddleOCR","node_id":"R_kgDOD6JSOg","open_issues":183,"stars":93851,"watchers":570}
+{"forks":616,"full_name":"openrewrite/rewrite","node_id":"R_kgDOD7PQvg","open_issues":212,"stars":4026,"watchers":25}
+{"forks":3295,"full_name":"pola-rs/polars","node_id":"R_kgDOD7gq7w","open_issues":2490,"stars":40752,"watchers":215}
+{"forks":3516,"full_name":"ManimCommunity/manim","node_id":"R_kgDOD81yrg","open_issues":277,"stars":43555,"watchers":71}
+{"forks":3577,"full_name":"kestra-io/kestra","node_id":"R_kgDODCtNAQ","open_issues":356,"stars":30464,"watchers":165}
+{"forks":9521,"full_name":"cli/cli","node_id":"R_kgDODKw3uQ","open_issues":1094,"stars":47532,"watchers":1195}
+{"forks":7088,"full_name":"microsoft/playwright","node_id":"R_kgDODTssww","open_issues":24,"stars":101902,"watchers":648}
+{"forks":1834,"full_name":"charmbracelet/bubbletea","node_id":"R_kgDODeVIaQ","open_issues":107,"stars":46051,"watchers":163}
+{"forks":2276,"full_name":"gofiber/fiber","meta":{"archived":false,"created_at":"2020-01-16T03:59:20Z","description":"⚡️ Express inspired web framework written in Go","language":"Go","topics":["go","golang","fiber","web","fast","flexible","friendly","rest-api","performance","nodejs","express","framework","expressjs","hacktoberfest","hacktoberfest2020"]},"node_id":"R_kgDODfYWSw","open_issues":17,"stars":40420,"watchers":299}
+{"forks":3780,"full_name":"PostHog/posthog","node_id":"R_kgDODg-TdQ","open_issues":2601,"stars":41388,"watchers":157}
+{"forks":3646,"full_name":"tailscale/tailscale","node_id":"R_kgDODihR8g","open_issues":4120,"stars":40342,"watchers":229}
+{"forks":1046,"full_name":"ajeetdsouza/zoxide","meta":{"archived":false,"created_at":"2020-03-05T13:11:40Z","description":"A smarter cd command. Supports all major shells.","language":"Rust","topics":["z","command-line","rust","zsh","autojump","bash","powershell","shell","fish","xonsh","xontrib","fzf","fasd","jump","command-line-tool","cli","nushell","elvish","fish-shell","hacktoberfest"]},"node_id":"R_kgDODpzygA","open_issues":102,"stars":41043,"watchers":93}
+{"forks":979,"full_name":"niedev/RTranslator","node_id":"R_kgDODvwCfA","open_issues":30,"stars":10761,"watchers":80}
+{"forks":3039,"full_name":"opensearch-project/OpenSearch","node_id":"R_kgDOE-ye3w","open_issues":2654,"stars":14117,"watchers":174}
+{"forks":1388,"full_name":"RikkaApps/Shizuku-API","node_id":"R_kgDOE5prsQ","open_issues":10,"stars":2887,"watchers":177}
+{"forks":8748,"full_name":"YunaiV/ruoyi-vue-pro","node_id":"R_kgDOE89gQg","open_issues":2,"stars":40803,"watchers":272}
+{"forks":1765,"full_name":"lucide-icons/lucide","node_id":"R_kgDOECLnhQ","open_issues":182,"stars":26303,"watchers":60}
+{"forks":2707,"full_name":"juanfont/headscale","meta":{"archived":false,"created_at":"2020-06-21T09:21:05Z","description":"An open source, self-hosted implementation of the Tailscale control server","language":"Go","topics":["tailscale","tailscale-control-server","wireguard","tailscale-server"]},"node_id":"R_kgDOEFLz8w","open_issues":53,"stars":46494,"watchers":211}
+{"forks":6753,"full_name":"remotion-dev/remotion","node_id":"R_kgDOEFx3wQ","open_issues":146,"stars":77842,"watchers":210}
+{"forks":3404,"full_name":"soxoj/maigret","node_id":"R_kgDOEGoSHg","open_issues":26,"stars":41617,"watchers":187}
+{"forks":1770,"full_name":"trpc/trpc","node_id":"R_kgDOELj1_g","open_issues":46,"stars":41039,"watchers":124}
+{"forks":5540,"full_name":"airbytehq/airbyte","node_id":"R_kgDOEN7yYQ","open_issues":1216,"stars":22487,"watchers":179}
+{"forks":2413,"full_name":"yuliskov/SmartTube","meta":{"archived":false,"created_at":"2020-07-28T12:53:52Z","description":"Browse media content with your own rules on Android TV","language":"Java","topics":["android","android-tv","android-tv-box","java","rxjava-android","retrofit2","kotlin"]},"node_id":"R_kgDOEOF4fQ","open_issues":749,"stars":36957,"watchers":308}
+{"forks":21760,"full_name":"rustdesk/rustdesk","node_id":"R_kgDOEdfIXw","open_issues":133,"stars":133401,"watchers":664}
+{"forks":593,"full_name":"OpenLineage/OpenLineage","node_id":"R_kgDOEkwZDg","open_issues":319,"stars":2811,"watchers":43}
+{"forks":1742,"full_name":"saadeghi/daisyui","node_id":"R_kgDOEuKL0A","open_issues":27,"stars":43123,"watchers":163}
+{"forks":3596,"full_name":"LSPosed/LSPosed","node_id":"R_kgDOEx7MGw","open_issues":2,"stars":25807,"watchers":347}
+{"forks":1154,"full_name":"kubescape/kubescape","node_id":"R_kgDOF4-LyQ","open_issues":90,"stars":12036,"watchers":90}
+{"forks":1241,"full_name":"TGX-Android/Telegram-X","node_id":"R_kgDOF67WhQ","open_issues":0,"stars":6302,"watchers":374}
+{"forks":12014,"full_name":"zed-industries/zed","node_id":"R_kgDOFExXwA","open_issues":2208,"stars":96439,"watchers":323}
+{"forks":876,"full_name":"apache/solr","node_id":"R_kgDOFFj3yA","open_issues":0,"stars":1714,"watchers":53}
+{"forks":777,"full_name":"Sketchware-Pro/Sketchware-Pro","node_id":"R_kgDOFQrhfQ","open_issues":15,"stars":1906,"watchers":119}
+{"forks":5241,"full_name":"oven-sh/bun","node_id":"R_kgDOFVKCyQ","open_issues":2340,"stars":97262,"watchers":674}
+{"forks":1904,"full_name":"netbirdio/netbird","node_id":"R_kgDOFVUT7w","open_issues":453,"stars":31561,"watchers":135}
+{"forks":1774,"full_name":"Universidade-Livre/ciencia-da-computacao","node_id":"R_kgDOFrLbHA","open_issues":8,"stars":21405,"watchers":653}
+{"forks":8926,"full_name":"louislam/uptime-kuma","node_id":"R_kgDOFsxuaQ","open_issues":750,"stars":95244,"watchers":342}
+{"forks":799,"full_name":"AndroidIDEOfficial/AndroidIDE","node_id":"R_kgDOFx1iww","open_issues":180,"stars":3506,"watchers":28}
+{"forks":2706,"full_name":"StarRocks/starrocks","node_id":"R_kgDOGAR1RQ","open_issues":718,"stars":12325,"watchers":187}
+{"forks":171,"full_name":"dmtrKovalenko/fframes","node_id":"R_kgDOGayjGg","open_issues":15,"stars":5771,"watchers":58}
+{"forks":592,"full_name":"exteraSquad/exteraGram","node_id":"R_kgDOGbO14Q","open_issues":0,"stars":1961,"watchers":11}
+{"forks":3583,"full_name":"WhiskeySockets/Baileys","meta":{"archived":false,"created_at":"2022-01-12T20:38:14Z","description":"Socket-based TS/JavaScript API for WhatsApp Web","language":"TypeScript","topics":["bun","deno","nodejs","reverse-engineering","typescript","websockets","whatsapp-web","ws"]},"node_id":"R_kgDOGqo7GA","open_issues":248,"stars":11861,"watchers":218}
+{"forks":1612,"full_name":"louis-e/arnis","node_id":"R_kgDOH-ObJw","open_issues":54,"stars":19015,"watchers":62}
+{"forks":799,"full_name":"d2lang/d2","node_id":"R_kgDOH8ZG1g","open_issues":281,"stars":26041,"watchers":78}
+{"forks":639,"full_name":"alibaba/fastjson2","meta":{"archived":false,"created_at":"2022-04-17T04:27:24Z","description":"🚄 FASTJSON2 is a Java JSON  library with excellent performance.","language":"Java","topics":["json","fastjson","json-parser","jsonb","java-json","json-serialization","json-path","high-performance","fastjson2","android","deserialization","json-serializer","serialization","big-data","java","json-deserialization","graal","graalvm-native-image"]},"node_id":"R_kgDOHME8FQ","open_issues":723,"stars":4436,"watchers":32}
+{"forks":170,"full_name":"pmndrs/react-three-rapier","node_id":"R_kgDOHQtwpw","open_issues":38,"stars":2062,"watchers":13}
+{"forks":1254,"full_name":"NdoleStudio/httpsms","node_id":"R_kgDOHajk3Q","open_issues":0,"stars":7161,"watchers":42}
+{"forks":313,"full_name":"Aizistral-Studios/No-Chat-Reports","node_id":"R_kgDOHhKHnQ","open_issues":43,"stars":1294,"watchers":7}
+{"forks":3165,"full_name":"FongMi/TV","node_id":"R_kgDOHiuejg","open_issues":2,"stars":10980,"watchers":114}
+{"forks":6235,"full_name":"toeverything/AFFiNE","node_id":"R_kgDOHvxvHg","open_issues":609,"stars":82483,"watchers":304}
+{"forks":2035,"full_name":"GyulyVGC/sniffnet","node_id":"R_kgDOHvz5Qw","open_issues":49,"stars":43568,"watchers":176}
+{"forks":2726,"full_name":"Infisical/infisical","node_id":"R_kgDOHxfVZA","open_issues":282,"stars":32000,"watchers":75}
+{"forks":2860,"full_name":"astral-sh/ruff","node_id":"R_kgDOHy0BzQ","open_issues":1734,"stars":51847,"watchers":181}
+{"forks":3046,"full_name":"hmjz100/LinkSwift","node_id":"R_kgDOHzFRPw","open_issues":42,"stars":42539,"watchers":100}
+{"forks":25774,"full_name":"vllm-project/vllm","node_id":"R_kgDOI7xefg","open_issues":3158,"stars":98276,"watchers":618}
+{"forks":2854,"full_name":"dream-num/univer","node_id":"R_kgDOIF8T9Q","open_issues":84,"stars":32548,"watchers":858}
+{"forks":1127,"full_name":"martin-olivier/airgorah","node_id":"R_kgDOIGVm7g","open_issues":9,"stars":7407,"watchers":149}
+{"forks":6709,"full_name":"juspay/hyperswitch","node_id":"R_kgDOIPQ9gA","open_issues":0,"stars":45973,"watchers":129}
+{"forks":888,"full_name":"google/osv-scanner","node_id":"R_kgDOIbbQxA","open_issues":97,"stars":11716,"watchers":78}
+{"forks":10315,"full_name":"twentyhq/twenty","node_id":"R_kgDOIicM-w","open_issues":84,"stars":61922,"watchers":244}
+{"forks":3749,"full_name":"AstrBotDevs/AstrBot","node_id":"R_kgDOIlMBmA","open_issues":773,"stars":47989,"watchers":100}
+{"forks":2114,"full_name":"google/comprehensive-rust","meta":{"archived":false,"created_at":"2022-12-21T15:17:24Z","description":"This is the Rust course used by the Android team at Google. It provides you the material to quickly teach Rust.","language":"Rust","topics":["rust","course","classroom","guide","training-materials","android","google","training"]},"node_id":"R_kgDOIp7dzQ","open_issues":114,"stars":33636,"watchers":149}
+{"forks":559,"full_name":"m14r41/PentestingEverything","meta":{"archived":false,"created_at":"2023-01-01T10:12:05Z","description":"Complete Solution for VAPT/AppSec and Pentesting Guide:  Web | Mobile | API | Thick Client | Source Code Review | DevSecOps | Wireless | Network Pentesting | SAST | DAST etc...","language":"TypeScript","topics":["appsec","api-pentesting","vapt","active-directory","cybersecurity","devsecops","mobile-penetration-testing","networking","osint-resources","pentesting","sast","sourcecode-analysis","wifi-security"]},"node_id":"R_kgDOItCHFQ","open_issues":0,"stars":2464,"watchers":29}
+{"forks":19420,"full_name":"ollama/ollama","node_id":"R_kgDOJ0Z1Pg","open_issues":2735,"stars":189275,"watchers":1059}
+{"forks":2279,"full_name":"The-PR-Agent/pr-agent","node_id":"R_kgDOJ4EDkg","open_issues":25,"stars":16895,"watchers":62}
+{"forks":8310,"full_name":"gitroomhq/postiz-app","node_id":"R_kgDOJ5QMpw","open_issues":152,"stars":43134,"watchers":150}
+{"forks":1126,"full_name":"stalwartlabs/stalwart","node_id":"R_kgDOJGBRww","open_issues":26,"stars":16770,"watchers":94}
+{"forks":26682,"full_name":"ggml-org/llama.cpp","meta":{"archived":false,"created_at":"2023-03-10T18:58:00Z","description":"LLM inference in C/C++","language":"C++","topics":["ggml"]},"node_id":"R_kgDOJH_K4A","open_issues":741,"stars":137661,"watchers":900}
+{"forks":471,"full_name":"likec4/likec4","node_id":"R_kgDOJNtKYA","open_issues":154,"stars":6465,"watchers":27}
+{"forks":1377,"full_name":"gosom/google-maps-scraper","node_id":"R_kgDOJaClcA","open_issues":59,"stars":8641,"watchers":49}
+{"forks":7245,"full_name":"Anil-matcha/Open-Generative-AI","node_id":"R_kgDOJg7yeg","open_issues":24,"stars":37820,"watchers":296}
+{"forks":4393,"full_name":"langfuse/langfuse","meta":{"archived":false,"created_at":"2023-05-18T17:47:09Z","description":"🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One open platform for every AI call and every agent. Self-host or use Langfuse Cloud.","language":"TypeScript","topics":["analytics","llm","llmops","large-language-models","openai","self-hosted","monitoring","observability","open-source","langchain","llama-index","evaluation","prompt-engineering","prompt-management","playground","llm-evaluation","llm-observability","ai-gateway","gateway","llm-gateway"]},"node_id":"R_kgDOJku7Qg","open_issues":364,"stars":38250,"watchers":113}
+{"forks":16402,"full_name":"lobehub/lobehub","node_id":"R_kgDOJlox8w","open_issues":475,"stars":86457,"watchers":316}
+{"forks":534,"full_name":"pydantic/monty","node_id":"R_kgDOJoet9A","open_issues":115,"stars":9259,"watchers":43}
+{"forks":2732,"full_name":"langchain4j/langchain4j","node_id":"R_kgDOJx3NCA","open_issues":769,"stars":13484,"watchers":120}
+{"forks":4885,"full_name":"CopilotKit/CopilotKit","node_id":"R_kgDOJxJfAQ","open_issues":136,"stars":39145,"watchers":183}
+{"forks":1097,"full_name":"conductor-oss/conductor","node_id":"R_kgDOK3Ng1w","open_issues":182,"stars":32535,"watchers":47}
+{"forks":1187,"full_name":"microsoft/PyRIT","node_id":"R_kgDOK45rdQ","open_issues":128,"stars":5284,"watchers":56}
+{"forks":11515,"full_name":"infiniflow/ragflow","node_id":"R_kgDOK4sStA","open_issues":839,"stars":95203,"watchers":359}
+{"forks":1126,"full_name":"pytorch/torchtitan","node_id":"R_kgDOK5EkJA","open_issues":117,"stars":6061,"watchers":61}
+{"forks":1549,"full_name":"biomejs/biome","node_id":"R_kgDOKAiibA","open_issues":286,"stars":26365,"watchers":104}
+{"forks":1798,"full_name":"XiaoYouChR/Ghost-Downloader-3","node_id":"R_kgDOKHoIqg","open_issues":100,"stars":24845,"watchers":73}
+{"forks":3335,"full_name":"janhq/jan","node_id":"R_kgDOKIBx0g","open_issues":382,"stars":46469,"watchers":233}
+{"forks":848,"full_name":"bendlang/bend","node_id":"R_kgDOKNDdxA","open_issues":153,"stars":26209,"watchers":108}
+{"forks":2664,"full_name":"putyy/res-downloader","node_id":"R_kgDOKOGnGg","open_issues":20,"stars":21761,"watchers":106}
+{"forks":1043,"full_name":"rolldown/rolldown","node_id":"R_kgDOKVE1Gg","open_issues":246,"stars":14189,"watchers":82}
+{"forks":896,"full_name":"Automattic/harper","node_id":"R_kgDOKjdIGw","open_issues":944,"stars":18213,"watchers":51}
+{"forks":9010,"full_name":"ashishps1/awesome-system-design-resources","node_id":"R_kgDOKkt57w","open_issues":8,"stars":43762,"watchers":471}
+{"forks":492,"full_name":"ReChronoRain/HyperCeiler","node_id":"R_kgDOKl91Iw","open_issues":254,"stars":5893,"watchers":27}
+{"forks":473,"full_name":"Universal-Debloater-Alliance/universal-android-debloater-next-generation","node_id":"R_kgDOKlg6kQ","open_issues":276,"stars":10550,"watchers":50}
+{"forks":2502,"full_name":"CapSoftware/Cap","node_id":"R_kgDOKu2F5w","open_issues":161,"stars":26003,"watchers":58}
+{"forks":6763,"full_name":"ashishps1/awesome-low-level-design","meta":{"archived":false,"created_at":"2023-11-17T10:15:12Z","description":"Learn Low Level Design (LLD) and prepare for interviews using free resources.","language":"Java","topics":["awesome","design-patterns","interview","interview-practice","interview-questions","low-level-design","machine-coding","object-oriented-programming","oops","solid-principles","uml","lld"]},"node_id":"R_kgDOKuoIHw","open_issues":44,"stars":28400,"watchers":154}
+{"forks":1729,"full_name":"rustfs/rustfs","node_id":"R_kgDOKxH29A","open_issues":83,"stars":36948,"watchers":94}
+{"forks":7679,"full_name":"unslothai/unsloth","meta":{"archived":false,"created_at":"2023-11-29T16:50:09Z","description":"Local UI to run and train LLMs and diffusion models. Supports GGUF, MLX, Qwen4, DeepSeek-V4.1, MiniMax-H3, Gemma 4, FLUX and more.","language":"Python","topics":["fine-tuning","llama","llms","gemma","unsloth","llm","deepseek","text-to-speech","tts","qwen","agent","openai","reinforcement-learning","self-hosted","ui","image-generation","stable-diffusion","chatgpt","ai","python"]},"node_id":"R_kgDOKznBOA","open_issues":322,"stars":81246,"watchers":380}
+{"forks":21703,"full_name":"Shubhamsaboo/awesome-llm-apps","node_id":"R_kgDOL0nxgA","open_issues":3,"stars":146998,"watchers":1301}
+{"forks":3994,"full_name":"agentscope-ai/agentscope","node_id":"R_kgDOLD3BMA","open_issues":412,"stars":37222,"watchers":162}
+{"forks":567,"full_name":"Marker-Inc-Korea/AutoRAG","node_id":"R_kgDOLDGh2Q","open_issues":80,"stars":6550,"watchers":45}
+{"forks":805,"full_name":"slavakurilyak/awesome-ai-agents","node_id":"R_kgDOLFFstA","open_issues":68,"stars":3076,"watchers":38}
+{"forks":778,"full_name":"Autumn-27/ScopeSentry","node_id":"R_kgDOLYd25Q","open_issues":89,"stars":2814,"watchers":21}
+{"forks":23869,"full_name":"harry0703/MoneyPrinterTurbo","node_id":"R_kgDOLeediw","open_issues":17,"stars":147726,"watchers":859}
+{"forks":11646,"full_name":"firecrawl/firecrawl","node_id":"R_kgDOLunVBg","open_issues":167,"stars":217262,"watchers":533}
+{"forks":872,"full_name":"wealthfolio/wealthfolio","node_id":"R_kgDOMBQF1Q","open_issues":500,"stars":9904,"watchers":31}
+{"forks":590,"full_name":"apache/polaris","node_id":"R_kgDOMCWwoA","open_issues":303,"stars":2132,"watchers":83}
+{"forks":3416,"full_name":"LadybirdBrowser/ladybird","node_id":"R_kgDOMCnLrQ","open_issues":751,"stars":70644,"watchers":311}
+{"forks":1048,"full_name":"0xPlaygrounds/rig","node_id":"R_kgDOMFTDmg","open_issues":45,"stars":9392,"watchers":57}
+{"forks":1829,"full_name":"googleapis/mcp-toolbox","meta":{"archived":false,"created_at":"2024-06-07T20:52:54Z","description":"MCP Toolbox for Databases is an open source MCP server for databases.","language":"Go","topics":["genai","mcp","agent","ai","database","llm","server","agents","bigquery","elasticsearch","firestore","mongodb","mysql","oracle","postgresql","spanner","clickhouse","redis","tidb","cockroachdb"]},"node_id":"R_kgDOMGbPlg","open_issues":188,"stars":17079,"watchers":90}
+{"forks":1386,"full_name":"longbridge/gpui-kit","node_id":"R_kgDOMI8ZRg","open_issues":43,"stars":22016,"watchers":57}
+{"forks":11398,"full_name":"D4Vinci/Scrapling","node_id":"R_kgDOM_t66Q","open_issues":4,"stars":108179,"watchers":358}
+{"forks":10062,"full_name":"jingyaogong/minimind","node_id":"R_kgDOMbt5gA","open_issues":33,"stars":75676,"watchers":332}
+{"forks":3181,"full_name":"mastra-ai/mastra","node_id":"R_kgDOMgKwqg","open_issues":483,"stars":30028,"watchers":105}
+{"forks":3634,"full_name":"anthropics/claude-quickstarts","node_id":"R_kgDOMqMnmg","open_issues":135,"stars":22098,"watchers":190}
+{"forks":2489,"full_name":"alibaba/spring-ai-alibaba","node_id":"R_kgDOMuwn5A","open_issues":85,"stars":11221,"watchers":111}
+{"forks":142,"full_name":"henriquesebastiao/downtify","node_id":"R_kgDON0tr3A","open_issues":15,"stars":1278,"watchers":10}
+{"forks":3919,"full_name":"cjpais/Handy","node_id":"R_kgDON4t-Ng","open_issues":51,"stars":41534,"watchers":103}
+{"forks":1842,"full_name":"Billionmail/BillionMail","node_id":"R_kgDON5YL7Q","open_issues":239,"stars":16523,"watchers":65}
+{"forks":382,"full_name":"datazip-inc/olake-go","node_id":"R_kgDONAbAqA","open_issues":167,"stars":2593,"watchers":20}
+{"forks":578,"full_name":"tailscale/tailcat","node_id":"R_kgDONHoN8A","open_issues":21,"stars":12152,"watchers":36}
+{"forks":15243,"full_name":"microsoft/markitdown","node_id":"R_kgDONO810w","open_issues":335,"stars":199945,"watchers":605}
+{"forks":1342,"full_name":"thesysdev/openui","node_id":"R_kgDONXs8_A","open_issues":88,"stars":18275,"watchers":58}
+{"forks":1316,"full_name":"wonderwhy-er/DesktopCommanderMCP","node_id":"R_kgDONYurpA","open_issues":233,"stars":10536,"watchers":95}
+{"forks":159,"full_name":"appdevforall/CodeOnTheGo","node_id":"R_kgDONcONtA","open_issues":146,"stars":712,"watchers":16}
+{"forks":220,"full_name":"pookjw/HermesEnabler","node_id":"R_kgDONdgGxQ","open_issues":87,"stars":2813,"watchers":21}
+{"forks":997,"full_name":"Viren070/AIOStreams","node_id":"R_kgDONhGh6A","open_issues":289,"stars":3424,"watchers":34}
+{"forks":24004,"full_name":"TauricResearch/TradingAgents","node_id":"R_kgDONjF_4A","open_issues":54,"stars":125464,"watchers":930}
+{"forks":5840,"full_name":"vxcontrol/pentagi","node_id":"R_kgDONmu-ag","open_issues":37,"stars":35740,"watchers":186}
+{"forks":965,"full_name":"kagent-dev/kagent","node_id":"R_kgDONtiFDQ","open_issues":178,"stars":4641,"watchers":25}
+{"forks":2937,"full_name":"vllm-project/vllm-ascend","node_id":"R_kgDONxQEAQ","open_issues":2087,"stars":3218,"watchers":65}
+{"forks":2591,"full_name":"trycua/cua","node_id":"R_kgDONyaAvQ","open_issues":796,"stars":34349,"watchers":99}
+{"forks":1508,"full_name":"BitterSecurity/Decepticon","node_id":"R_kgDOO3L3cg","open_issues":4,"stars":7484,"watchers":49}
+{"forks":13881,"full_name":"ruvnet/RuView","node_id":"R_kgDOO3hF2A","open_issues":80,"stars":106230,"watchers":921}
+{"forks":5504,"full_name":"github/awesome-copilot","node_id":"R_kgDOO6BQUQ","open_issues":85,"stars":41859,"watchers":361}
+{"forks":3453,"full_name":"ahujasid/mcp-for-blender","node_id":"R_kgDOOEqgHw","open_issues":26,"stars":37437,"watchers":225}
+{"forks":1166,"full_name":"agentgateway/agentgateway","node_id":"R_kgDOOK1zIw","open_issues":268,"stars":6669,"watchers":49}
+{"forks":524,"full_name":"samuelgursky/davinci-resolve-mcp","node_id":"R_kgDOOKVFOw","open_issues":4,"stars":4609,"watchers":32}
+{"forks":230,"full_name":"LiteLDev/LeviLauncher-Android","node_id":"R_kgDOORttDA","open_issues":44,"stars":764,"watchers":34}
+{"forks":32140,"full_name":"LibreSpark/LibreTV","node_id":"R_kgDOOU0meQ","open_issues":16,"stars":27077,"watchers":25}
+{"forks":15093,"full_name":"google-gemini/gemini-cli","node_id":"R_kgDOObWEYA","open_issues":512,"stars":109672,"watchers":579}
+{"forks":568,"full_name":"getarcaneapp/arcane","node_id":"R_kgDOOcBTVQ","open_issues":8,"stars":10865,"watchers":18}
+{"forks":31623,"full_name":"anomalyco/opencode","node_id":"R_kgDOOiiGLw","open_issues":2961,"stars":231255,"watchers":881}
+{"forks":2063,"full_name":"ag-ui-protocol/ag-ui","node_id":"R_kgDOOmBWgw","open_issues":350,"stars":22663,"watchers":109}
+{"forks":504,"full_name":"donutbrowser/donutbrowser","meta":{"archived":false,"created_at":"2025-05-29T06:13:50Z","description":"The Most Private Anti-Detect Browser 🍩","language":"Rust","topics":["browser","chromium","management","manager","orchestrator","privacy","browser-management","orchestration","anti-detect","anti-detect-browser","anti-detection","browser-automation","browser-fingerprint-bypass","browser-fingerprinting","profile-management"]},"node_id":"R_kgDOOycyUw","open_issues":24,"stars":4671,"watchers":16}
+{"forks":24009,"full_name":"anthropics/skills","node_id":"R_kgDOP0wfhg","open_issues":476,"stars":204799,"watchers":1242}
+{"forks":1548,"full_name":"a2ui-project/a2ui","node_id":"R_kgDOP2Xf8g","open_issues":315,"stars":19392,"watchers":94}
+{"forks":273,"full_name":"AndroidCSOfficial/android-code-studio","meta":{"archived":false,"created_at":"2025-09-25T13:55:29Z","description":"Android Code Studio is an IDE for Android to develop full featured Android apps.","language":"Java","topics":["android","android-application","android-developers","android-development","android-studio","androidide","androidstudio"]},"node_id":"R_kgDOP2xv-A","open_issues":351,"stars":1515,"watchers":34}
+{"forks":254,"full_name":"trymirai/uzu","node_id":"R_kgDOPAsbmQ","open_issues":7,"stars":3506,"watchers":21}
+{"forks":3612,"full_name":"QwenLM/qwen-code","node_id":"R_kgDOPB-92Q","open_issues":2059,"stars":31137,"watchers":152}
+{"forks":1399,"full_name":"SWE-agent/mini-swe-agent","node_id":"R_kgDOPDg-Zg","open_issues":51,"stars":10332,"watchers":31}
+{"forks":4274,"full_name":"davila7/claude-code-templates","node_id":"R_kgDOPGh7XA","open_issues":108,"stars":34824,"watchers":189}
+{"forks":3109,"full_name":"zhouxiaoka/autoclip","node_id":"R_kgDOPIwfLw","open_issues":44,"stars":22368,"watchers":66}
+{"forks":5511,"full_name":"Tencent/WeKnora","node_id":"R_kgDOPQrONg","open_issues":601,"stars":38925,"watchers":152}
+{"forks":1688,"full_name":"we-promise/sure","node_id":"R_kgDOPRMXrw","open_issues":657,"stars":19174,"watchers":50}
+{"forks":4584,"full_name":"wshobson/agents","node_id":"R_kgDOPSVUiA","open_issues":6,"stars":43247,"watchers":315}
+{"forks":1050,"full_name":"FujiwaraChoki/supoclip","node_id":"R_kgDOPUaTTw","open_issues":34,"stars":4404,"watchers":35}
+{"forks":372,"full_name":"awslabs/cli-agent-orchestrator","node_id":"R_kgDOPUyhNQ","open_issues":153,"stars":1888,"watchers":4}
+{"forks":9233,"full_name":"usestrix/strix","node_id":"R_kgDOPY9pZg","open_issues":274,"stars":79267,"watchers":317}
+{"forks":306,"full_name":"figma/mcp-server-guide","node_id":"R_kgDOPYl8cQ","open_issues":0,"stars":2409,"watchers":33}
+{"forks":5253,"full_name":"Fission-AI/OpenSpec","node_id":"R_kgDOPYoUTA","open_issues":160,"stars":76482,"watchers":280}
+{"forks":29891,"full_name":"obra/superpowers","node_id":"R_kgDOP_gcWw","open_issues":216,"stars":333362,"watchers":1213}
+{"forks":16302,"full_name":"earendil-works/pi","node_id":"R_kgDOPbFNkw","open_issues":280,"stars":125775,"watchers":352}
+{"forks":13836,"full_name":"github/spec-kit","node_id":"R_kgDOPiFCnQ","open_issues":112,"stars":153991,"watchers":749}
+{"forks":10632,"full_name":"thedotmack/claude-mem","node_id":"R_kgDOPng1Jw","open_issues":57,"stars":121884,"watchers":369}
+{"forks":11100,"full_name":"datawhalechina/hello-agents","meta":{"archived":false,"created_at":"2025-09-07T09:50:24Z","description":"📚 《从零开始构建智能体》——从零开始的智能体原理与实践教程","language":"Python","topics":["agent","tutorial","llm","rag"]},"node_id":"R_kgDOPrUECg","open_issues":95,"stars":88779,"watchers":244}
+{"forks":2597,"full_name":"danielmiessler/LifeOS","node_id":"R_kgDOPsEkGw","open_issues":49,"stars":20786,"watchers":198}
+{"forks":5045,"full_name":"ChromeDevTools/chrome-devtools-mcp","node_id":"R_kgDOPt7f_g","open_issues":76,"stars":61015,"watchers":254}
+{"forks":8756,"full_name":"p-e-w/heretic","node_id":"R_kgDOPz41qA","open_issues":40,"stars":45728,"watchers":376}
+{"forks":415,"full_name":"yuaotian/antigravity-proxy","meta":{"archived":false,"created_at":"2026-01-08T10:23:46Z","description":"🚀 Transparent proxy injector for Antigravity. Force SOCKS5/HTTP proxy without TUN mode on Windows. | 专为 Antigravity 打造的免 TUN 强制代理工具，支持 DLL 注入与进程流量劫持。","language":"JavaScript","topics":["antigravity","dll-injection","http-proxy","minhook","proxy","socks5","transparent-proxy","force-proxy-network-hook","no-tun","windows-proxy"]},"node_id":"R_kgDOQ18wlw","open_issues":3,"stars":6631,"watchers":21}
+{"forks":2743,"full_name":"meta/astryx","node_id":"R_kgDOQ2zHeg","open_issues":339,"stars":35069,"watchers":106}
+{"forks":59533,"full_name":"ZhuLinsen/daily_stock_analysis","node_id":"R_kgDOQ3GISg","open_issues":22,"stars":76179,"watchers":285}
+{"forks":3879,"full_name":"vercel-labs/agent-browser","node_id":"R_kgDOQ3j5Tg","open_issues":93,"stars":55665,"watchers":110}
+{"forks":2478,"full_name":"Tracer-Cloud/opensre","node_id":"R_kgDOQ4pdCg","open_issues":19,"stars":18250,"watchers":70}
+{"forks":7800,"full_name":"multica-ai/multica","node_id":"R_kgDOQ5MB9g","open_issues":1205,"stars":59245,"watchers":182}
+{"forks":1554,"full_name":"microsoft/copilot-sdk","node_id":"R_kgDOQ5Wxyg","open_issues":181,"stars":10745,"watchers":120}
+{"forks":3793,"full_name":"vercel-labs/skills","node_id":"R_kgDOQ5_BBQ","open_issues":612,"stars":42487,"watchers":144}
+{"forks":312,"full_name":"runkids/skillshare","node_id":"R_kgDOQ5mtHQ","open_issues":32,"stars":3600,"watchers":9}
+{"forks":9556,"full_name":"coreyhaines31/marketingskills","node_id":"R_kgDOQ6n2Jw","open_issues":72,"stars":64587,"watchers":413}
+{"forks":46460,"full_name":"affaan-m/ECC","node_id":"R_kgDOQ77-1A","open_issues":120,"stars":317173,"watchers":1567}
+{"forks":1921,"full_name":"google-labs-code/stitch-skills","node_id":"R_kgDOQ7Opvg","open_issues":10,"stars":16735,"watchers":97}
+{"forks":6106,"full_name":"blader/humanizer","node_id":"R_kgDOQ8AnQQ","open_issues":5,"stars":77379,"watchers":315}
+{"forks":5325,"full_name":"colbymchenry/codegraph","node_id":"R_kgDOQ8Zv7w","open_issues":156,"stars":79608,"watchers":172}
+{"forks":5559,"full_name":"xai-org/x-algorithm","meta":{"archived":false,"created_at":"2026-01-19T23:12:35Z","description":"Algorithm powering the For You feed on X","language":"Rust","topics":[]},"node_id":"R_kgDOQ9Inng","open_issues":71,"stars":34581,"watchers":329}
+{"forks":1981,"full_name":"gastownhall/beads","node_id":"R_kgDOQAyAEg","open_issues":1094,"stars":29413,"watchers":89}
+{"forks":3343,"full_name":"getpaseo/paseo","node_id":"R_kgDOQBkEfw","open_issues":945,"stars":27197,"watchers":60}
+{"forks":10080,"full_name":"ComposioHQ/awesome-claude-skills","node_id":"R_kgDOQEIuxA","open_issues":310,"stars":81065,"watchers":484}
+{"forks":523,"full_name":"max-sixty/worktrunk","node_id":"R_kgDOQEkLnw","open_issues":26,"stars":12950,"watchers":27}
+{"forks":1543,"full_name":"tradermonty/claude-trading-skills","node_id":"R_kgDOQFWqwg","open_issues":43,"stars":9926,"watchers":63}
+{"forks":684,"full_name":"anthropics/sandbox-runtime","node_id":"R_kgDOQFjJqA","open_issues":185,"stars":7418,"watchers":27}
+{"forks":180,"full_name":"elviscjn-cjn/antigravity-context-viewer","meta":{"archived":false,"created_at":"2025-10-20T12:53:36Z","description":"Antigravity Context Viewer · Context Meter · Model Quota · Auto Switch · Speed · Heatmap · Cost · Next-Prompt · Native Settings · Auto-Recover · Patch-Free i18n · CLI","language":"JavaScript","topics":["antigravity","antigravity-cli","antigravity-extension","antigravity-i18n","antigravity-ide","antigravity-plugin","antigravity-plugins","context-window","context-windows","gemini","google-antigravity","llm-monitoring","quota-monitor","quota-monitoring","token-usage","token-usage-analytics","token-usage-monitor"]},"node_id":"R_kgDOQFzVWQ","open_issues":5,"stars":2587,"watchers":1}
+{"forks":662,"full_name":"macro-inc/macro","node_id":"R_kgDOQRzRpg","open_issues":72,"stars":6802,"watchers":38}
+{"forks":7479,"full_name":"pbakaus/impeccable","node_id":"R_kgDOQWgufQ","open_issues":44,"stars":122563,"watchers":225}
+{"forks":5214,"full_name":"anthropics/claude-plugins-official","node_id":"R_kgDOQZyFQA","open_issues":1122,"stars":49235,"watchers":277}
+{"forks":4199,"full_name":"anthropics/knowledge-work-plugins","node_id":"R_kgDOQ_-q4g","open_issues":103,"stars":37643,"watchers":236}
+{"forks":5739,"full_name":"rtk-ai/rtk","node_id":"R_kgDOQ_KVhA","open_issues":959,"stars":88895,"watchers":213}
+{"forks":7531,"full_name":"mvanhorn/last30days-skill","node_id":"R_kgDOQ__jdA","open_issues":13,"stars":81087,"watchers":247}
+{"forks":2760,"full_name":"cursor/plugins","node_id":"R_kgDOQ_aGvg","open_issues":159,"stars":21914,"watchers":96}
+{"forks":538,"full_name":"SaladDay/cc-switch-cli","node_id":"R_kgDOQbUM0Q","open_issues":55,"stars":5668,"watchers":6}
+{"forks":3658,"full_name":"lbjlaq/Antigravity-Manager","node_id":"R_kgDOQdXgUQ","open_issues":1546,"stars":34983,"watchers":109}
+{"forks":473,"full_name":"MorpheApp/morphe-patches","node_id":"R_kgDOQdaZow","open_issues":550,"stars":5428,"watchers":64}
+{"forks":16789,"full_name":"nextlevelbuilder/ui-ux-pro-max-skill","node_id":"R_kgDOQfttOw","open_issues":51,"stars":159462,"watchers":625}
+{"forks":2014,"full_name":"tobi/qmd","node_id":"R_kgDOQk1Y9Q","open_issues":144,"stars":31871,"watchers":106}
+{"forks":3103,"full_name":"vercel-labs/agent-skills","node_id":"R_kgDOQlAGiA","open_issues":83,"stars":35495,"watchers":131}
+{"forks":1781,"full_name":"opensandbox-group/OpenSandbox","node_id":"R_kgDOQqSjUg","open_issues":127,"stars":18183,"watchers":66}
+{"forks":10254,"full_name":"Wei-Shaw/sub2api","node_id":"R_kgDOQqyBLg","open_issues":2877,"stars":47044,"watchers":91}
+{"forks":1439,"full_name":"backnotprop/plannotator","node_id":"R_kgDOQv43sg","open_issues":81,"stars":16622,"watchers":43}
+{"forks":7917,"full_name":"HKUDS/DeepTutor","node_id":"R_kgDOQwI8Aw","open_issues":198,"stars":65786,"watchers":235}
+{"forks":101,"full_name":"jean-voila/FeurStagram","node_id":"R_kgDOQxN1lg","open_issues":46,"stars":1495,"watchers":10}
+{"forks":909,"full_name":"fluxerapp/fluxer","node_id":"R_kgDOQyOd9A","open_issues":1,"stars":11319,"watchers":84}
+{"forks":3981,"full_name":"obsidianmd/obsidian-skills","node_id":"R_kgDOQyvZCA","open_issues":5,"stars":56470,"watchers":246}
+{"forks":13845,"full_name":"debpalash/VoiceStudio","meta":{"archived":false,"created_at":"2026-04-09T21:40:26Z","description":"VoiceStudio is the open-source, fully-local ElevenLabs alternative — voice cloning, voice design, video dubbing, dictation, transcription & audiobook creation in 646 languages.","language":"Python","topics":["tts","voice-cloning","voice-generation","voice-ai","ai","cuda","mlx","huggingface","transcription","translate","workflow","omnivoice-studio","dubbing","audiobook","elevenlabs-alternative","local-first","speech-to-text","text-to-speech","voicestudio"]},"node_id":"R_kgDOR-gPKw","open_issues":15,"stars":123567,"watchers":393}
+{"forks":1263,"full_name":"TencentCloud/CubeSandbox","node_id":"R_kgDOR-qLWQ","open_issues":117,"stars":13556,"watchers":56}
+{"forks":2506,"full_name":"openai/codex-plugin-cc","node_id":"R_kgDOR05pig","open_issues":298,"stars":35729,"watchers":107}
+{"forks":2610,"full_name":"k2-fsa/OmniVoice","node_id":"R_kgDOR1vNbQ","open_issues":50,"stars":17782,"watchers":76}
+{"forks":14834,"full_name":"VoltAgent/awesome-design-md","node_id":"R_kgDOR2Chew","open_issues":303,"stars":134881,"watchers":490}
+{"forks":2116,"full_name":"google/skills","node_id":"R_kgDOR2K4PA","open_issues":46,"stars":25629,"watchers":157}
+{"forks":44,"full_name":"grafana/agento11y","meta":{"archived":false,"created_at":"2026-03-31T20:30:04Z","description":"Actually Useful Agent Observability","language":"Go","topics":[]},"node_id":"R_kgDOR2PB5A","open_issues":29,"stars":255,"watchers":3}
+{"forks":318,"full_name":"tokio-rs/topcoat","meta":{"archived":false,"created_at":"2026-04-03T14:27:27Z","description":"A batteries-included framework for building web apps","language":"Rust","topics":[]},"node_id":"R_kgDOR460eg","open_issues":37,"stars":7424,"watchers":49}
+{"forks":7336,"full_name":"JuliusBrussee/caveman","node_id":"R_kgDOR5h10Q","open_issues":74,"stars":125095,"watchers":272}
+{"forks":5088,"full_name":"garrytan/gbrain","node_id":"R_kgDOR6Xyow","open_issues":331,"stars":33951,"watchers":134}
+{"forks":1657,"full_name":"AgriciDaniel/claude-obsidian","meta":{"archived":false,"created_at":"2026-04-07T08:59:37Z","description":"Self-organizing AI second brain for Obsidian + Claude Code. Drop any source and Claude reads, links, and files it into one connected knowledge graph of plain Markdown you own. AI note-taking, personal knowledge management (PKM), and an open-source Notion alternative. Based on Karpathy's LLM Wiki pattern.","language":"Python","topics":["claude-code","obsidian","second-brain","claude-code-skill","knowledge-management","open-source","agent-skills","ai-second-brain","claude-plugin","karpathy-llm-wiki","knowledge-graph","obsidian-ai","obsidian-plugin","pkm","ai-note-taking","claude-memory","note-taking","notion-alternative","obsidian-second-brain","personal-knowledge-management"]},"node_id":"R_kgDOR76PpQ","open_issues":20,"stars":16979,"watchers":64}
+{"forks":289,"full_name":"zzet/gortex","node_id":"R_kgDOR7Jrlw","open_issues":256,"stars":2836,"watchers":9}
+{"forks":774,"full_name":"GoogleChrome/modern-web-guidance-src","node_id":"R_kgDORCp1Rw","open_issues":310,"stars":12679,"watchers":60}
+{"forks":2566,"full_name":"zarazhangrui/frontend-slides","node_id":"R_kgDORCyC_A","open_issues":27,"stars":33856,"watchers":125}
+{"forks":12099,"full_name":"Alishahryar1/free-claude-code","meta":{"archived":false,"created_at":"2026-01-28T19:02:30Z","description":"Use Claude Code, Codex, Antigravity, VSCode, Pi, and OpenCode (and 6 other harnesses) for free (1.3B+ free tokens) from your terminal, app, IDE, or phone, and now from the browser with native browser sessions (multi-harness + multi-model) like OpenClaw (voice supported + ToS friendly)","language":"Python","topics":[]},"node_id":"R_kgDORDf_4w","open_issues":352,"stars":77334,"watchers":506}
+{"forks":28895,"full_name":"mattpocock/skills","node_id":"R_kgDORHkddg","open_issues":210,"stars":340544,"watchers":1718}
+{"forks":557,"full_name":"google-gemini/gemini-skills","node_id":"R_kgDORJyZjA","open_issues":5,"stars":5098,"watchers":51}
+{"forks":4400,"full_name":"AgriciDaniel/claude-seo","node_id":"R_kgDORKpZAg","open_issues":18,"stars":34812,"watchers":174}
+{"forks":111,"full_name":"confeden/Antigravity","node_id":"R_kgDORLnfpA","open_issues":43,"stars":2086,"watchers":35}
+{"forks":15586,"full_name":"pingdotgg/t3code","node_id":"R_kgDORLtfbQ","open_issues":1561,"stars":90354,"watchers":141}
+{"forks":542,"full_name":"Mesh-LLM/mesh-llm","node_id":"R_kgDORNhJ_g","open_issues":137,"stars":4302,"watchers":23}
+{"forks":2358,"full_name":"jundot/omlx","meta":{"archived":false,"created_at":"2026-02-13T14:13:27Z","description":"LLM inference server with continuous batching & SSD caching for Apple Silicon — managed from the macOS menu bar","language":"Python","topics":["apple-silicon","inference-server","llm","macos","mlx","openai-api"]},"node_id":"R_kgDORPkI2g","open_issues":265,"stars":24503,"watchers":117}
+{"forks":12775,"full_name":"addyosmani/agent-skills","node_id":"R_kgDORRCyRw","open_issues":51,"stars":122894,"watchers":585}
+{"forks":715,"full_name":"nicobailon/visual-explainer","meta":{"archived":false,"created_at":"2026-02-16T19:33:52Z","description":"Agent skill that generates rich HTML pages or slide decks for diagrams, diff reviews, plan audits, data tables, and project recaps","language":"JavaScript","topics":[]},"node_id":"R_kgDORRxTZA","open_issues":3,"stars":11526,"watchers":38}
+{"forks":3620,"full_name":"floci-io/floci","node_id":"R_kgDORSvIXA","open_issues":78,"stars":32355,"watchers":94}
+{"forks":427,"full_name":"ravindu644/Droidspaces-OSS","node_id":"R_kgDORTG2fg","open_issues":1,"stars":3394,"watchers":16}
+{"forks":2108,"full_name":"vercel-labs/agent-desktop","node_id":"R_kgDORUIU8w","open_issues":27,"stars":28227,"watchers":60}
+{"forks":8551,"full_name":"Leonxlnx/taste-skill","node_id":"R_kgDORUQ5bw","open_issues":15,"stars":126010,"watchers":300}
+{"forks":3038,"full_name":"CloakHQ/CloakBrowser","node_id":"R_kgDORV6yrg","open_issues":152,"stars":35483,"watchers":141}
+{"forks":2410,"full_name":"mksglu/context-mode","meta":{"archived":false,"created_at":"2026-02-23T05:56:28Z","description":"Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP, OpenCode, Gemini CLI, Copilot CLI and 4 more agents. Zero telemetry.","language":"JavaScript","topics":["claude","claude-code","claude-code-plugins","mcp","skills","codex","copilot","opencode","antigravity","kiro","openclaw","claude-code-hooks","claude-code-skill","codex-cli","cursor-plugin","mcp-server","mcp-tools","pi-agent","zed-extension","context-mode"]},"node_id":"R_kgDORWiFDA","open_issues":15,"stars":34870,"watchers":111}
+{"forks":4533,"full_name":"Imbad0202/academic-research-skills","node_id":"R_kgDORZOZYw","open_issues":47,"stars":59741,"watchers":149}
+{"forks":354,"full_name":"ModernRelay/omnigraph","node_id":"R_kgDOR_S01w","open_issues":133,"stars":3424,"watchers":26}
+{"forks":2401,"full_name":"google-labs-code/design.md","node_id":"R_kgDOR_TBxQ","open_issues":28,"stars":29563,"watchers":147}
+{"forks":1884,"full_name":"elder-plinius/OBLITERATUS","node_id":"R_kgDORdqGxw","open_issues":16,"stars":10124,"watchers":84}
+{"forks":1156,"full_name":"openai/plugins","node_id":"R_kgDOReoB_w","open_issues":0,"stars":8579,"watchers":64}
+{"forks":4963,"full_name":"block/buzz","node_id":"R_kgDORgXb2g","open_issues":1808,"stars":37933,"watchers":147}
+{"forks":13885,"full_name":"karpathy/autoresearch","meta":{"archived":false,"created_at":"2026-03-06T22:00:43Z","description":"AI agents running research on single-GPU nanochat training automatically","language":"Python","topics":[]},"node_id":"R_kgDORgZXsw","open_issues":54,"stars":101428,"watchers":741}
+{"forks":6725,"full_name":"HKUDS/CLI-Anything","node_id":"R_kgDORhiEjA","open_issues":125,"stars":71292,"watchers":252}
+{"forks":9144,"full_name":"heygen-com/hyperframes","node_id":"R_kgDORi26-Q","open_issues":151,"stars":96275,"watchers":219}
+{"forks":829,"full_name":"iflytek/skillhub","node_id":"R_kgDORkOSsQ","open_issues":22,"stars":5537,"watchers":40}
+{"forks":579,"full_name":"deepcoldy/botmux","node_id":"R_kgDORkdA3Q","open_issues":284,"stars":2323,"watchers":3}
+{"forks":1800,"full_name":"ethanplusai/sellbird","node_id":"R_kgDORkwLaw","open_issues":14,"stars":8561,"watchers":43}
+{"forks":10207,"full_name":"stablyai/orca","node_id":"R_kgDORpCz1g","open_issues":6536,"stars":158377,"watchers":190}
+{"forks":2615,"full_name":"NVIDIA/SkillSpector","node_id":"R_kgDORsnMJw","open_issues":113,"stars":28884,"watchers":105}
+{"forks":276,"full_name":"samber/cc-skills-golang","node_id":"R_kgDORtRcrQ","open_issues":3,"stars":4079,"watchers":28}
+{"forks":905,"full_name":"NYLLON-SOFTWARE/SignuDoc","node_id":"R_kgDORw9u5A","open_issues":17,"stars":4107,"watchers":13}
+{"forks":563,"full_name":"chrisryugj/kordoc","node_id":"R_kgDORzBj4A","open_issues":0,"stars":3242,"watchers":15}
+{"forks":5625,"full_name":"cloudflare/security-audit-skill","node_id":"R_kgDOS-b1TA","open_issues":60,"stars":82566,"watchers":284}
+{"forks":11833,"full_name":"DietrichGebert/ponytail","node_id":"R_kgDOS4HNrw","open_issues":168,"stars":205456,"watchers":485}
+{"forks":731,"full_name":"magnitudedev/magnitude","node_id":"R_kgDOS4cbDA","open_issues":29,"stars":9829,"watchers":46}
+{"forks":150,"full_name":"mlmvpn/mlmvpn_android","node_id":"R_kgDOS4lW4g","open_issues":64,"stars":784,"watchers":19}
+{"forks":350,"full_name":"majidmanzarpour/threejs-game-skills","node_id":"R_kgDOS6HPAw","open_issues":2,"stars":3437,"watchers":21}
+{"forks":7096,"full_name":"tt-a1i/archify","node_id":"R_kgDOSDCHbQ","open_issues":171,"stars":103768,"watchers":244}
+{"forks":1484,"full_name":"citrolabs/ego-lite","node_id":"R_kgDOSEVU0g","open_issues":309,"stars":26387,"watchers":55}
+{"forks":7359,"full_name":"ArnasDon/wacrm","meta":{"archived":false,"created_at":"2026-04-16T14:04:40Z","description":"Self-hostable CRM template for WhatsApp — shared inbox, contacts, sales pipelines, broadcasts, and no-code automations. Fork it, brand it, host it.","language":"TypeScript","topics":["crm","nextjs","no-code","sales-pipeline","self-hosted","shared-inbox","supabase","typescript","whatsapp","whatsapp-business-api","crm-template","mcp-server","open-source-crm","team-inbox","whatsapp-cloud-api","whatsapp-crm"]},"node_id":"R_kgDOSEZTlQ","open_issues":12,"stars":3287,"watchers":37}
+{"forks":5585,"full_name":"cathrynlavery/diagram-design","node_id":"R_kgDOSEljpA","open_issues":22,"stars":79580,"watchers":179}
+{"forks":263,"full_name":"malisper/pgrust","node_id":"R_kgDOSHQfjw","open_issues":74,"stars":6412,"watchers":51}
+{"forks":1828,"full_name":"ConardLi/garden-skills","node_id":"R_kgDOSIk_Sw","open_issues":8,"stars":16289,"watchers":63}
+{"forks":9220,"full_name":"tashfeenahmed/freellmapi","node_id":"R_kgDOSIqPOQ","open_issues":22,"stars":62653,"watchers":381}
+{"forks":257,"full_name":"google/agentmesh","node_id":"R_kgDOSIvpyg","open_issues":28,"stars":1886,"watchers":16}
+{"forks":2488,"full_name":"bradautomates/claude-video","node_id":"R_kgDOSLJK_w","open_issues":70,"stars":22860,"watchers":76}
+{"forks":530,"full_name":"sandeco/reversa","node_id":"R_kgDOSNDEhQ","open_issues":18,"stars":2231,"watchers":60}
+{"forks":198,"full_name":"weave-os/router","node_id":"R_kgDOSOJLZQ","open_issues":48,"stars":5717,"watchers":2}
+{"forks":3762,"full_name":"Nutlope/hallmark","node_id":"R_kgDOSOQ9xw","open_issues":33,"stars":67383,"watchers":123}
+{"forks":1765,"full_name":"NVIDIA/auto-ontology","node_id":"R_kgDOSOTJTw","open_issues":137,"stars":19371,"watchers":71}
+{"forks":345,"full_name":"google-gemini/gemini-api-cli","node_id":"R_kgDOSP-rBQ","open_issues":11,"stars":4930,"watchers":20}
+{"forks":2979,"full_name":"t8y2/dbx","node_id":"R_kgDOSPdiBQ","open_issues":1779,"stars":32487,"watchers":100}
+{"forks":905,"full_name":"google-research/paper-orchestra","node_id":"R_kgDOSR3Uuw","open_issues":19,"stars":7324,"watchers":38}
+{"forks":3522,"full_name":"elementalsouls/Claude-BugHunter","node_id":"R_kgDOSUzdDA","open_issues":4,"stars":35588,"watchers":124}
+{"forks":444,"full_name":"lightseekorg/tokenspeed","meta":{"archived":false,"created_at":"2026-05-06T13:13:21Z","description":"TokenSpeed is a speed-of-light LLM inference engine.","language":"Python","topics":["deepseek","kimi","lightseek","llm","minimax","qwen","speed-of-light","tokenspeed","blackwell","glm","vlm","inkling","b200","b300","gb200","gb300","mi355x","mi455x","rubin","muse-spark"]},"node_id":"R_kgDOSV6N_A","open_issues":4,"stars":3031,"watchers":16}
+{"forks":481,"full_name":"ardia-browser/ardia","node_id":"R_kgDOS_pvMQ","open_issues":1166,"stars":3717,"watchers":5}
+{"forks":355,"full_name":"Asymptote-Labs/agent-beacon","node_id":"R_kgDOSa6n_g","open_issues":18,"stars":4017,"watchers":9}
+{"forks":990,"full_name":"agent-substrate/substrate","node_id":"R_kgDOScsbIw","open_issues":667,"stars":8806,"watchers":38}
+{"forks":3804,"full_name":"ayghri/i-have-adhd","node_id":"R_kgDOScw2eQ","open_issues":28,"stars":64684,"watchers":169}
+{"forks":4642,"full_name":"alibaba/open-code-review","node_id":"R_kgDOSgbPIg","open_issues":108,"stars":58379,"watchers":162}
+{"forks":208,"full_name":"kksimp/Mac.apk","node_id":"R_kgDOShiozQ","open_issues":74,"stars":4584,"watchers":9}
+{"forks":1303,"full_name":"akitaonrails/ai-memory","node_id":"R_kgDOSka2Jw","open_issues":26,"stars":16790,"watchers":74}
+{"forks":1590,"full_name":"hieunc229/mailflare","node_id":"R_kgDOSnz3ig","open_issues":26,"stars":8734,"watchers":16}
+{"forks":509,"full_name":"michael-denyer/pstack-claude","node_id":"R_kgDOSoW1xg","open_issues":4,"stars":5275,"watchers":7}
+{"forks":1055,"full_name":"opengeos/GeoLibre","node_id":"R_kgDOSpqjmQ","open_issues":4,"stars":9227,"watchers":55}
+{"forks":158,"full_name":"qqxpee/antigravity2-cn","node_id":"R_kgDOSrECXQ","open_issues":0,"stars":3439,"watchers":6}
+{"forks":956,"full_name":"mjmirza/app-store-compliance","node_id":"R_kgDOSyx1Zg","open_issues":28,"stars":11254,"watchers":20}
+{"forks":416,"full_name":"strelov1/freehire","node_id":"R_kgDOSzP8yw","open_issues":37,"stars":3875,"watchers":9}
+{"forks":632,"full_name":"WhiteTowerAI/ohmygame","node_id":"R_kgDOT0yNug","open_issues":22,"stars":5504,"watchers":24}
+{"forks":4391,"full_name":"milind-soni/OpenMausBot","node_id":"R_kgDOT1lw9w","open_issues":1092,"stars":30858,"watchers":72}
+{"forks":1408,"full_name":"nightly-labs/openbot","node_id":"R_kgDOT2u-XQ","open_issues":7523,"stars":14606,"watchers":32}
+{"forks":1969,"full_name":"elie222/rakazo","node_id":"R_kgDOT3ChxQ","open_issues":238,"stars":11118,"watchers":41}
+{"forks":1875,"full_name":"CopilotKit/OpenBot","node_id":"R_kgDOT6ln0w","open_issues":144,"stars":14748,"watchers":53}
+{"forks":106,"full_name":"AbdurazaaqMohammed/MP-Manager","node_id":"R_kgDOTCep4A","open_issues":19,"stars":780,"watchers":8}
+{"forks":2088,"full_name":"tianma-if/edgeever","meta":{"archived":false,"created_at":"2026-06-26T06:59:58Z","description":"AI-native note-taking app & Evernote/Obsidian alternative. Instant all-platform sync, rich notes (tables, mind maps, diagrams, posters), web clipper & MCP. 100% free on Cloudflare or Docker.","language":"TypeScript","topics":["cloudflare-workers","evernote","knowledge-base","mcp","self-hosted","cloudflare","evernote-alternative","note-taking","ai-agent","docker","offline-first","web-clipper","obsidian-alternative","diagrams","mindmap","markdown","obsidian","pkm","second-brain","notion-alternative"]},"node_id":"R_kgDOTFsGIg","open_issues":88,"stars":4032,"watchers":6}
+{"forks":1397,"full_name":"xerj-org/xerj","node_id":"R_kgDOTJJATQ","open_issues":60,"stars":24638,"watchers":203}
+{"forks":5358,"full_name":"hydra-db/hydradb","meta":{"archived":false,"created_at":"2026-07-03T05:34:15Z","description":"HydraDB - fast graph database on object storage","language":"Rust","topics":[]},"node_id":"R_kgDOTMPsvA","open_issues":137,"stars":13165,"watchers":10}
+{"forks":1047,"full_name":"trailhq/Trail-Code","meta":{"archived":false,"created_at":"2026-07-03T13:44:21Z","description":"One shared memory for every coding agent on your team. Claude Code, Cursor and Codex get a map of your code and your team's past decisions, so they pick up where you left off.","language":"TypeScript","topics":["ai-agents","claude-code","code-graph","context-engineering","developer-tools","knowledge-graph","llm","mcp","mcp-server","tree-sitter","anthropic","cli","codex","cursor","gemini","open-source","openai"]},"node_id":"R_kgDOTMpJ-w","open_issues":160,"stars":11646,"watchers":35}
+{"forks":552,"full_name":"JetBrains/thinkrail","node_id":"R_kgDOTRU_yQ","open_issues":161,"stars":8561,"watchers":24}
+{"forks":77,"full_name":"aleixrodriala/newtube","node_id":"R_kgDOTTgtcA","open_issues":89,"stars":1154,"watchers":3}
+{"forks":1170,"full_name":"openai/codex-security","node_id":"R_kgDOTXjnhA","open_issues":52,"stars":14585,"watchers":54}
+{"forks":390,"full_name":"croffasia/itsaplan","node_id":"R_kgDOTYuMrw","open_issues":49,"stars":2904,"watchers":11}
+{"forks":1130,"full_name":"superdesigndev/treg","node_id":"R_kgDOTZW35A","open_issues":65,"stars":10403,"watchers":27}
+{"forks":30,"full_name":"hxreborn/morphe-patches","node_id":"R_kgDOTbTF5w","open_issues":15,"stars":526,"watchers":5}
+{"forks":701,"full_name":"anomalyco/hex","node_id":"R_kgDOTcCg9w","open_issues":466,"stars":9716,"watchers":18}
+{"forks":3490,"full_name":"DuarteSantos8/openGym","node_id":"R_kgDOTcv79w","open_issues":189,"stars":25629,"watchers":51}
+{"forks":2264,"full_name":"Vincentwei1021/video-shotcraft","node_id":"R_kgDOTdLZdQ","open_issues":10,"stars":25142,"watchers":48}
+{"forks":3037,"full_name":"andrewyng/openworker","node_id":"R_kgDOTdnv7w","open_issues":221,"stars":20876,"watchers":140}
+{"forks":837,"full_name":"e2e-inc/e2e","node_id":"R_kgDOTgAgwg","open_issues":80,"stars":14818,"watchers":29}
+{"forks":1231,"full_name":"DeanChensj/jiangshan-map","node_id":"R_kgDOThuJPg","open_issues":5,"stars":10016,"watchers":39}
+{"forks":900,"full_name":"Tencent/LoopForge","node_id":"R_kgDOTlnVHA","open_issues":227,"stars":6380,"watchers":47}
+{"forks":227,"full_name":"HaD0Yun/CozyClay","node_id":"R_kgDOTmctAg","open_issues":2,"stars":1917,"watchers":16}
+{"forks":2028,"full_name":"yc-software/qm","node_id":"R_kgDOTnic1g","open_issues":376,"stars":16364,"watchers":75}
+{"forks":188,"full_name":"dsx-ai-factory/nvke","meta":{"archived":false,"created_at":"2026-08-04T15:42:58Z","description":"NVIDIA Kubernetes Engine (NVKE). A management plane for GPU Kubernetes on bare metal.","language":"Go","topics":["bare-metal","cluster-api","gpu","kubernetes","nvidia"]},"node_id":"R_kgDOTt0kEA","open_issues":157,"stars":1262,"watchers":11}
+{"forks":746,"full_name":"ranxianglei/billion-context","node_id":"R_kgDOTvkezg","open_issues":1084,"stars":9083,"watchers":19}
+{"forks":262,"full_name":"anthropics/formal-math","node_id":"R_kgDOTwlHxw","open_issues":27,"stars":2035,"watchers":121}
+{"forks":713,"full_name":"phone-harness/phone-harness","node_id":"R_kgDOTxuw0Q","open_issues":37,"stars":6784,"watchers":30}
+{"forks":91,"full_name":"oxc-project/tsrs","node_id":"R_kgDOU3W4CA","open_issues":40,"stars":3613,"watchers":9}
+{"forks":468,"full_name":"QingYunA/answer-me-with-html","node_id":"R_kgDOU4jVlA","open_issues":8,"stars":6845,"watchers":11}
+{"forks":2125,"full_name":"Jakeschincariol/replica-skill","node_id":"R_kgDOU6HY4w","open_issues":35,"stars":11626,"watchers":114}
+{"forks":4399,"full_name":"jiwoochris/artex-global","node_id":"R_kgDOU6TELA","open_issues":3,"stars":6006,"watchers":45}
+{"forks":337,"full_name":"cth9191/animate","node_id":"R_kgDOU6tADA","open_issues":4,"stars":2795,"watchers":10}
+{"forks":3075,"full_name":"jub0t/Concat","node_id":"R_kgDOUEHx5A","open_issues":334,"stars":24896,"watchers":116}
+{"forks":606,"full_name":"crmne/zapfast","node_id":"R_kgDOUII_MQ","open_issues":222,"stars":5632,"watchers":21}
+{"forks":1132,"full_name":"kajisho5/ffmpeg-skill","node_id":"R_kgDOUNQZzA","open_issues":9,"stars":14529,"watchers":19}
+{"forks":178,"full_name":"rorygallagher2024/glasshouse","node_id":"R_kgDOURnK1g","open_issues":127,"stars":2519,"watchers":2}
+{"forks":247,"full_name":"ViceVerse-cz/Serein","node_id":"R_kgDOUUDEfQ","open_issues":151,"stars":2110,"watchers":9}
+{"forks":1816,"full_name":"linguo2625469/workbuddy2api-panel","meta":{"archived":false,"created_at":"2026-09-12T05:13:46Z","description":"把腾讯WorkBuddy账号变成 OpenAI 兼容 API 的多账号网关，同时自动完成任务中心全部任务，附 Web 管理面板（账号池可视化 / 积分任务 / 配置热更新）。基于 Sliverkiss/workbuddy2api 的增强分支","language":"Go","topics":["admin-panel","codebuddy","gateway","golang","openai-api","reverse-proxy","workbuddy"]},"node_id":"R_kgDOUXpLxA","open_issues":7,"stars":5078,"watchers":6}
+{"forks":1899,"full_name":"Jakeschincariol/instagram-agent-skill","node_id":"R_kgDOUZDaWQ","open_issues":61,"stars":12239,"watchers":108}
+{"forks":1874,"full_name":"google/elephant-goldfish-model","node_id":"R_kgDOUZMgZg","open_issues":93,"stars":25306,"watchers":80}
+{"forks":832,"full_name":"FlashML-org/FreeVideo","node_id":"R_kgDOUZf25g","open_issues":1052,"stars":5948,"watchers":29}
+{"forks":60,"full_name":"margelo/nitro-ui","node_id":"R_kgDOUd3aEA","open_issues":209,"stars":1654,"watchers":4}
+{"forks":109,"full_name":"Akshayykadam/PixelBoard","node_id":"R_kgDOUeRknA","open_issues":48,"stars":1996,"watchers":28}
+{"forks":340,"full_name":"GTAI-1/flow-mcp","meta":{"archived":false,"created_at":"2026-09-21T02:22:15Z","description":"Drive Google Flow from Claude, Codex or a local control panel, on Mac or Windows — using your Google AI subscription credits instead of the pay-per-use video API. No browser extension.","language":"TypeScript","topics":["ai-video","claude","codex","google-flow","mcp","model-context-protocol"]},"node_id":"R_kgDOUjGKKw","open_issues":17,"stars":1029,"watchers":13}
+{"forks":247,"full_name":"alexgreensh/anidoodle","node_id":"R_kgDOUlXTIA","open_issues":5,"stars":2767,"watchers":5}
+{"forks":115,"full_name":"Parcha-ai/agentrun","node_id":"R_kgDOUmdVMg","open_issues":100,"stars":1366,"watchers":0}
+{"forks":133,"full_name":"Hao0321/Editkin","node_id":"R_kgDOUmuWLg","open_issues":27,"stars":1032,"watchers":2}
+{"forks":430,"full_name":"misakano7545/workbuddy2api-panel","node_id":"R_kgDOUnnbYQ","open_issues":3,"stars":1728,"watchers":7}
+{"forks":4249,"full_name":"yetone/magpie","node_id":"R_kgDOUns_9A","open_issues":6151,"stars":46001,"watchers":54}
+{"forks":2702,"full_name":"Ebony-Vinyl/dsh-our-free-model","node_id":"R_kgDOUpsZ_w","open_issues":100,"stars":94831,"watchers":96}
+{"forks":6030,"full_name":"Niko1221/Strata","meta":{"archived":false,"created_at":"2026-09-24T16:40:20Z","description":"Big AI models on any consumer hardware: one-click install for Windows / Linux / Mac. Strata inference engine supports all Intel, AMD, Nvidia and Apple hardware.","language":"C++","topics":[]},"node_id":"R_kgDOUpvcvQ","open_issues":1247,"stars":52066,"watchers":240}
+{"forks":133,"full_name":"flyhero/antumi","node_id":"R_kgDOUq1JCw","open_issues":33,"stars":943,"watchers":3}
+{"forks":998,"full_name":"n8n-io/nod","node_id":"R_kgDOUrTiCw","open_issues":73,"stars":6919,"watchers":23}
+{"forks":506,"full_name":"egoist/mygo","node_id":"R_kgDOUtDQyg","open_issues":125,"stars":7577,"watchers":21}
+{"forks":38,"full_name":"SysAdminDoc/HushGram","meta":{"archived":false,"created_at":"2026-09-29T23:20:20Z","description":"HushGram v0.0.23: Morphe patches for Instagram that hide ads, suggested posts and much more. 212 patches for Instagram 457.0.0.55.73.","language":"Java","topics":["ad-blocker","android","customization","instagram","morphe","morphe-patches","patches","privacy"]},"node_id":"R_kgDOUz_9Ug","open_issues":181,"stars":560,"watchers":7}
+{"forks":915,"full_name":"nvdriver/nvdriver","node_id":"R_kgDOV-kH5g","open_issues":63,"stars":7076,"watchers":56}
+{"forks":532,"full_name":"lobomfz/VIctory-xmem","node_id":"R_kgDOV-w5Ig","open_issues":142,"stars":2225,"watchers":42}
+{"forks":230,"full_name":"nihui/h3-ncnn-vulkan","node_id":"R_kgDOV0BaHw","open_issues":24,"stars":2112,"watchers":6}
+{"forks":235,"full_name":"iamajmeena/neonclipping","node_id":"R_kgDOV0JOrQ","open_issues":72,"stars":3307,"watchers":27}
+{"forks":338,"full_name":"AFK-surf/xnulinux","node_id":"R_kgDOV1ZrdQ","open_issues":18,"stars":5725,"watchers":29}
+{"forks":125,"full_name":"danielwh2/sprite-stacking","node_id":"R_kgDOV1o7jg","open_issues":1,"stars":1499,"watchers":7}
+{"forks":587,"full_name":"leanprover-community/riemann-hypothesis","node_id":"R_kgDOV1p6lw","open_issues":36,"stars":1724,"watchers":8}
+{"forks":280,"full_name":"xikhar/papercraft","node_id":"R_kgDOV2HsVw","open_issues":4,"stars":3066,"watchers":9}
+{"forks":117,"full_name":"omonkeyz/xbox-emulator","node_id":"R_kgDOV2ZaCw","open_issues":31,"stars":1833,"watchers":33}
+{"forks":523,"full_name":"EL4CTEO/fast-anything","node_id":"R_kgDOV2sUSw","open_issues":1,"stars":6665,"watchers":21}
+{"forks":381,"full_name":"qianyiai/KuroCat","node_id":"R_kgDOV2wQ7g","open_issues":77,"stars":2866,"watchers":4}
+{"forks":241,"full_name":"Avaneesh-Inamdar/Stream-Tube-Desktop","meta":{"archived":false,"created_at":"2026-11-22T18:50:17Z","description":"Native YouTube client for Windows, Linux and Android, with SponsorBlock, DeArrow and Return YouTube Dislike built in. No ads, no tracking.","language":"Rust","topics":["dearrow","desktop-app","gpui","mpv","rust","sponsorblock","windows","youtube","youtube-client"]},"node_id":"R_kgDOV34UYQ","open_issues":65,"stars":2297,"watchers":13}
+{"forks":261,"full_name":"4lwayz/portwatch-vi","node_id":"R_kgDOV3EveA","open_issues":316,"stars":8570,"watchers":119}
+{"forks":101,"full_name":"deterministic-machines/deslop-please","node_id":"R_kgDOV3Rr3A","open_issues":5,"stars":1724,"watchers":6}
+{"forks":143,"full_name":"os6/nospeaker","node_id":"R_kgDOV3iQ2Q","open_issues":9,"stars":2238,"watchers":3}
+{"forks":4290,"full_name":"clipy-recorder/clipy","node_id":"R_kgDOV3vhqQ","open_issues":95,"stars":2010,"watchers":4}
+{"forks":138,"full_name":"ferloom/Wireless-Device-Battery-Monitor","node_id":"R_kgDOV3wOfQ","open_issues":77,"stars":1515,"watchers":1}
+{"forks":67,"full_name":"wesmar/wsa-next","meta":{"archived":false,"created_at":"2026-11-22T22:34:40Z","description":"WSA-Next: Android 15 for WSA on Windows 11, Windows 10 and ARM64, built from AOSP with Google Play and Linux 6.18. C++23 installer, Bluetooth, Windows Hello fingerprint, SIM/SMS/MMS, root via Windows Hello or optional Magisk, Vulkan 1.2, keymapper, ARM64 ndk_translation. Free, MIT, Certum-signed.","language":"C++","topics":["android-15","android-emulator","android-on-windows","aosp","bluetooth","cpp23","gapps","google-play","hyper-v","ndk-translation","root","windows-11","windows-hello","windows-subsystem-for-android","wsa","wsabuilds","arm64","magisk","vulkan","windows-10"]},"node_id":"R_kgDOV4Cq9A","open_issues":36,"stars":1325,"watchers":16}
+{"forks":422,"full_name":"DeadInternetStudios/100x-engineer-skill","node_id":"R_kgDOV4nO1A","open_issues":0,"stars":4492,"watchers":10}
+{"forks":129,"full_name":"zortos293/XSEmu","node_id":"R_kgDOV4ub2w","open_issues":51,"stars":1647,"watchers":18}
+{"forks":137,"full_name":"linjiejim/ohmwork","node_id":"R_kgDOV5mC9Q","open_issues":0,"stars":1447,"watchers":3}
+{"forks":236,"full_name":"tyr0nsur/Darner","meta":{"archived":false,"created_at":"2026-11-25T00:06:55Z","description":"Darner: an emulator for Xbox Series X|S games on Windows PCs. Mirror synced every minute. Please report issues and submit PRs to the official repository.","language":"HLSL","topics":[]},"node_id":"R_kgDOV63Qsw","open_issues":0,"stars":1794,"watchers":35}
+{"forks":1440,"full_name":"Reukix/Reloc","node_id":"R_kgDOV77V4w","open_issues":0,"stars":4917,"watchers":8}
+{"forks":232,"full_name":"baidu/Unlimited-SVG","node_id":"R_kgDOV7A9Fg","open_issues":13,"stars":2967,"watchers":8}
+{"forks":902,"full_name":"alesha-pro/llm.asm","node_id":"R_kgDOV7QhCQ","open_issues":12,"stars":6137,"watchers":55}
+{"forks":868,"full_name":"nexu-io/opengame","node_id":"R_kgDOV7c0bQ","open_issues":2,"stars":5646,"watchers":26}
+{"forks":159,"full_name":"isaac-btw/AmericasLauncher","node_id":"R_kgDOV7erCg","open_issues":4,"stars":1999,"watchers":15}
+{"forks":160,"full_name":"lsernau/grh-lean","node_id":"R_kgDOV8HOZQ","open_issues":10,"stars":1302,"watchers":12}
+{"forks":51,"full_name":"beautifulrem/tdl-next","node_id":"R_kgDOV9L_Qg","open_issues":0,"stars":2232,"watchers":4}
+{"forks":254,"full_name":"sol1560/Captae","node_id":"R_kgDOV9Nzgw","open_issues":4,"stars":2033,"watchers":3}
+{"forks":438,"full_name":"gary23w/f-ck_data_brokers","node_id":"R_kgDOV9PUog","open_issues":14,"stars":4698,"watchers":33}
+{"forks":541,"full_name":"unclebob/ub-mode","node_id":"R_kgDOVW-ZhA","open_issues":9,"stars":9261,"watchers":85}
+{"forks":564,"full_name":"interplains/Zero-Breach-Toolkit","node_id":"R_kgDOVW5g1w","open_issues":1,"stars":5436,"watchers":51}
+{"forks":995,"full_name":"qybaihe/bla","node_id":"R_kgDOVWezCw","open_issues":1,"stars":8337,"watchers":35}
+{"forks":1232,"full_name":"ZiChuanLan/agent-purge","node_id":"R_kgDOVWgSVA","open_issues":0,"stars":2439,"watchers":2}
+{"forks":1871,"full_name":"ccch1mneyyy/dsh-Go","node_id":"R_kgDOVWlZiw","open_issues":1275,"stars":38944,"watchers":81}
+{"forks":1212,"full_name":"designfuchen/word-atlas","node_id":"R_kgDOVWmLuw","open_issues":38,"stars":5671,"watchers":13}
+{"forks":316,"full_name":"DenisSergeevitch/ex-ussr-kinship-research","node_id":"R_kgDOVWq3rA","open_issues":3,"stars":3010,"watchers":15}
+{"forks":465,"full_name":"D3voz/openjutsu","node_id":"R_kgDOVX_m-A","open_issues":10,"stars":2813,"watchers":27}
+{"forks":523,"full_name":"andyhuo520/digital-human-koubo","node_id":"R_kgDOVXel6Q","open_issues":3,"stars":2313,"watchers":10}
+{"forks":278,"full_name":"benjitaylor/skills","node_id":"R_kgDOVXi1DQ","open_issues":3,"stars":4470,"watchers":11}
+{"forks":293,"full_name":"physicsdolphin/nv-uefi-unlocker","node_id":"R_kgDOVXjgVA","open_issues":19,"stars":3145,"watchers":15}
+{"forks":309,"full_name":"Motionsites-AI/claude-skill","node_id":"R_kgDOVXldzg","open_issues":2,"stars":2884,"watchers":11}
+{"forks":1476,"full_name":"havenicec/google-qr-sms-helper","node_id":"R_kgDOVXzXGw","open_issues":80,"stars":10231,"watchers":14}
+{"forks":145,"full_name":"modelflare-ai/AnyModelBot","node_id":"R_kgDOVY-eZg","open_issues":0,"stars":5361,"watchers":20}
+{"forks":0,"full_name":"AhmadHassan-BTed/RainGen-RainGenerator","node_id":"R_kgDOVY4W6Q","open_issues":0,"stars":1629,"watchers":1}
+{"forks":97,"full_name":"BookracyFOS/bookracy","node_id":"R_kgDOVYArKg","open_issues":2,"stars":2203,"watchers":19}
+{"forks":313,"full_name":"vercel-labs/ui","node_id":"R_kgDOVYQpxw","open_issues":233,"stars":8650,"watchers":14}
+{"forks":639,"full_name":"toyxyz/toyxyz_RGBMocap","node_id":"R_kgDOVYg_3g","open_issues":22,"stars":4750,"watchers":45}
+{"forks":707,"full_name":"haydenschmitty/floorplan","node_id":"R_kgDOVZKfmA","open_issues":61,"stars":7653,"watchers":25}
+{"forks":2639,"full_name":"anhao/ai-pose-gallery-zh","node_id":"R_kgDOVZL5Pw","open_issues":17,"stars":10209,"watchers":23}
+{"forks":5,"full_name":"aschmelyun/print-my-profile-pic","node_id":"R_kgDOVZuCrg","open_issues":7,"stars":1892,"watchers":0}
+{"forks":215,"full_name":"Nwflower/Reims-Go","node_id":"R_kgDOV_HVAQ","open_issues":43,"stars":2552,"watchers":7}
+{"forks":433,"full_name":"HRuiCcc/RuiC-PoseAtlas","node_id":"R_kgDOVaKivg","open_issues":1,"stars":2106,"watchers":12}
+{"forks":78,"full_name":"jacke-pp/open-yoki","node_id":"R_kgDOVaRZQw","open_issues":0,"stars":1838,"watchers":33}
+{"forks":224,"full_name":"lexifina/global-law","node_id":"R_kgDOVajivw","open_issues":1,"stars":2381,"watchers":9}
+{"forks":1732,"full_name":"heydamir/unslop","node_id":"R_kgDOVb-mOA","open_issues":3,"stars":26578,"watchers":44}
+{"forks":1086,"full_name":"RoutineMiku/apkstart","node_id":"R_kgDOVb1vdA","open_issues":119,"stars":11463,"watchers":31}
+{"forks":2384,"full_name":"wangzan101/Mika","node_id":"R_kgDOVb5hFQ","open_issues":38,"stars":10837,"watchers":23}
+{"forks":687,"full_name":"Eglantine-Community/Eglantine","node_id":"R_kgDOVbKw8g","open_issues":89,"stars":6407,"watchers":60}
+{"forks":1847,"full_name":"anefzaoui/misterdownloadmanager","node_id":"R_kgDOVbNNlg","open_issues":101,"stars":21640,"watchers":79}
+{"forks":1000,"full_name":"mdiri-ai/SoduWork","node_id":"R_kgDOVbQmEQ","open_issues":22,"stars":10105,"watchers":18}
+{"forks":142,"full_name":"elripalda/RecompLauncher","node_id":"R_kgDOVbZdWA","open_issues":154,"stars":4908,"watchers":23}
+{"forks":755,"full_name":"paipiange/nvzhuang","node_id":"R_kgDOVbZqwg","open_issues":0,"stars":3190,"watchers":6}
+{"forks":323,"full_name":"NiazMorshed2007/reanimate","node_id":"R_kgDOVbaVRw","open_issues":6,"stars":3341,"watchers":13}
+{"forks":366,"full_name":"BryceYuuu/RUN","node_id":"R_kgDOVbsfBw","open_issues":4,"stars":5228,"watchers":16}
+{"forks":700,"full_name":"valentderah/totk-pc-recomp","node_id":"R_kgDOVbwqRA","open_issues":317,"stars":8839,"watchers":92}
+{"forks":693,"full_name":"elvarofficial/teardown","node_id":"R_kgDOVc1e6Q","open_issues":8,"stars":4696,"watchers":29}
+{"forks":2375,"full_name":"JuneYaooo/rea-video","node_id":"R_kgDOVcA9Ag","open_issues":5,"stars":16472,"watchers":30}
+{"forks":1427,"full_name":"patch-gg/pixelfx","node_id":"R_kgDOVcsWsA","open_issues":10,"stars":11389,"watchers":32}
+{"forks":28,"full_name":"RainBowLuoCS/Gamer","node_id":"R_kgDOVctyFw","open_issues":7,"stars":1697,"watchers":23}
+{"forks":58,"full_name":"kevinraymond/florilegium","node_id":"R_kgDOVcv29w","open_issues":2,"stars":1714,"watchers":11}
+{"forks":3192,"full_name":"deepseek-ai/dsh-superagent-prototype","node_id":"R_kgDOVd9sjw","open_issues":0,"stars":25183,"watchers":199}
+{"forks":1410,"full_name":"N1nEmAn/sapper-v2","node_id":"R_kgDOVdLqTQ","open_issues":4,"stars":2911,"watchers":16}
+{"forks":33,"full_name":"RunanywhereAI/trnrt","node_id":"R_kgDOVdYf7A","open_issues":8,"stars":1659,"watchers":6}
+{"forks":555,"full_name":"atuizz/posewear","node_id":"R_kgDOVdaqfQ","open_issues":0,"stars":2556,"watchers":7}
+{"forks":82,"full_name":"Arjun-Ingole/hop","node_id":"R_kgDOVdca1A","open_issues":13,"stars":2208,"watchers":2}
+{"forks":239,"full_name":"sqlpxc/airhand","node_id":"R_kgDOVeI2tg","open_issues":64,"stars":2364,"watchers":92}
+{"forks":1672,"full_name":"zortos293/Lichii","node_id":"R_kgDOVeLPDw","open_issues":327,"stars":10675,"watchers":104}
+{"forks":9714,"full_name":"storytold/craft-anything","node_id":"R_kgDOVeM_1A","open_issues":355,"stars":49186,"watchers":215}
+{"forks":1226,"full_name":"Lee-xeo/Claude-Cage","node_id":"R_kgDOVeN7AA","open_issues":222,"stars":10520,"watchers":14}
+{"forks":329,"full_name":"Verlintas/NOIR","node_id":"R_kgDOVegS6A","open_issues":1,"stars":3823,"watchers":3}
+{"forks":175,"full_name":"caru-ini/stack-diagram","node_id":"R_kgDOVevQxw","open_issues":1,"stars":3134,"watchers":4}
+{"forks":707,"full_name":"wquguru/cicada","node_id":"R_kgDOVeveRQ","open_issues":12,"stars":4253,"watchers":10}
+{"forks":1253,"full_name":"mromidev/claude-animated-shorts","node_id":"R_kgDOVevxrA","open_issues":17,"stars":6317,"watchers":80}
+{"forks":306,"full_name":"s1dashu/quiet-md","node_id":"R_kgDOVfGaKA","open_issues":31,"stars":3492,"watchers":4}
+{"forks":432,"full_name":"chadyi/StudyOnTV","node_id":"R_kgDOVfKPyQ","open_issues":7,"stars":1920,"watchers":9}
+{"forks":289,"full_name":"Leviidev/Henge","node_id":"R_kgDOVfjofA","open_issues":59,"stars":2844,"watchers":14}
+{"forks":202,"full_name":"expo/exact","node_id":"R_kgDOVfkMyg","open_issues":135,"stars":5957,"watchers":17}
+{"forks":212,"full_name":"woniuniuniu/dsh-media-desk","node_id":"R_kgDOVfsZqQ","open_issues":9,"stars":1863,"watchers":3}
+{"forks":209,"full_name":"CzJam/gjgjxweb","node_id":"R_kgDOVg0aJA","open_issues":3,"stars":2307,"watchers":3}
+{"forks":220,"full_name":"govijr/terminal-mac","node_id":"R_kgDOVg4HSg","open_issues":7,"stars":3053,"watchers":6}
+{"forks":368,"full_name":"Renly1994/xiaotang-daozai","node_id":"R_kgDOVg66lQ","open_issues":82,"stars":2426,"watchers":3}
+{"forks":798,"full_name":"libracoder/kiri","node_id":"R_kgDOVgVHyQ","open_issues":56,"stars":16229,"watchers":45}
+{"forks":205,"full_name":"shanselman/gputaskman","node_id":"R_kgDOVgxapA","open_issues":5,"stars":4036,"watchers":26}
+{"forks":1314,"full_name":"KKKKhazix/agent-autoloop","node_id":"R_kgDOVhF2rg","open_issues":0,"stars":7152,"watchers":12}
+{"forks":275,"full_name":"Sandflow-ai/sand3d","node_id":"R_kgDOVhHGTA","open_issues":20,"stars":2510,"watchers":16}
+{"forks":76,"full_name":"kubai087/kubai-icons","node_id":"R_kgDOVhMpig","open_issues":4,"stars":1768,"watchers":2}
+{"forks":551,"full_name":"sarpstar/cinecode","node_id":"R_kgDOVhNo0Q","open_issues":8,"stars":3373,"watchers":22}
+{"forks":9577,"full_name":"Minireel/HGhub","node_id":"R_kgDOVhdgEQ","open_issues":13,"stars":13316,"watchers":58}
+{"forks":1111,"full_name":"janestreet/agent_skills","node_id":"R_kgDOVhpvjg","open_issues":2,"stars":16721,"watchers":85}
+{"forks":176,"full_name":"livliv-dev/player","node_id":"R_kgDOViKreA","open_issues":6,"stars":1677,"watchers":3}
+{"forks":249,"full_name":"DEEIX-AI/Winc","node_id":"R_kgDOViSSUg","open_issues":28,"stars":2368,"watchers":2}
+{"forks":158,"full_name":"apekshik/anymachine","node_id":"R_kgDOViYgYA","open_issues":0,"stars":1500,"watchers":7}
+{"forks":273,"full_name":"egoist/mygo-music","node_id":"R_kgDOViuR6A","open_issues":123,"stars":1656,"watchers":2}
+{"forks":131,"full_name":"anomalyco/opencode-rune","node_id":"R_kgDOVjAzqw","open_issues":17,"stars":2322,"watchers":8}
+{"forks":244,"full_name":"WoYun520/gif-factory","node_id":"R_kgDOVjgRrQ","open_issues":1,"stars":2183,"watchers":0}
+{"forks":786,"full_name":"mmdoctor/google-pro-helper","node_id":"R_kgDOVjiSkg","open_issues":8,"stars":2712,"watchers":7}
+{"forks":221,"full_name":"VaneAi888/vane-gpt-image-skills","node_id":"R_kgDOVjs6OQ","open_issues":0,"stars":1862,"watchers":2}
+{"forks":111,"full_name":"yappologistic/CUI","node_id":"R_kgDOVjtHZQ","open_issues":12,"stars":1372,"watchers":14}
+{"forks":347,"full_name":"JosssphZhou/poki","node_id":"R_kgDOVkGvGA","open_issues":72,"stars":2476,"watchers":5}
+{"forks":72,"full_name":"IainKay/ram-altman","node_id":"R_kgDOVkLyNQ","open_issues":21,"stars":2469,"watchers":5}
+{"forks":505,"full_name":"jamesondh/chimera-vocal-synth","node_id":"R_kgDOVkW08Q","open_issues":46,"stars":3864,"watchers":19}
+{"forks":2013,"full_name":"JenkinWoo/sheeridVerify","node_id":"R_kgDOVk_FEw","open_issues":0,"stars":4970,"watchers":6}
+{"forks":204,"full_name":"voyager-so/vork","node_id":"R_kgDOVkho6Q","open_issues":2,"stars":2458,"watchers":8}
+{"forks":79,"full_name":"Gloridust/WowType","node_id":"R_kgDOVlSSsQ","open_issues":21,"stars":1325,"watchers":4}
+{"forks":333,"full_name":"DIYgod/pinky","node_id":"R_kgDOVlaZYQ","open_issues":15,"stars":3084,"watchers":5}
+{"forks":718,"full_name":"jhaizhou-ops/S2Arm","meta":{"archived":false,"created_at":"2026-11-08T05:49:46Z","description":"Run your own Switch games natively on iPhone, iPad, Mac and Android (Beta): game code rewritten to ARM64, graphics direct to Metal on Apple and Vulkan on Android, one app for the whole library. Bring your own games and keys. 把你自己的 Switch 游戏原生带到 iPhone / iPad / Mac / 安卓（Beta）。","language":"C#","topics":["apple-silicon","arm64","game-porting","ios","ipados","macos","metal","static-recompilation","switch","s2arm","android","vulkan"]},"node_id":"R_kgDOVm1wdg","open_issues":920,"stars":4446,"watchers":12}
+{"forks":362,"full_name":"tangerineturtle1/NX2navi","node_id":"R_kgDOVmGDFA","open_issues":686,"stars":4350,"watchers":47}
+{"forks":193,"full_name":"Goblinmine/homelab-diagram","node_id":"R_kgDOVmNQJQ","open_issues":0,"stars":2259,"watchers":7}
+{"forks":366,"full_name":"imxieyi/Kernarium","node_id":"R_kgDOVmRpog","open_issues":13,"stars":3421,"watchers":23}
+{"forks":66,"full_name":"Th0rgal/satmux","node_id":"R_kgDOVmXm5g","open_issues":1,"stars":1391,"watchers":1}
+{"forks":1261,"full_name":"ersinkoc/phonebox","node_id":"R_kgDOVmZZOQ","open_issues":11,"stars":12491,"watchers":45}
+{"forks":602,"full_name":"CallMeGuLab/dsh-purge-safe","node_id":"R_kgDOVmbdjw","open_issues":3,"stars":1418,"watchers":6}
+{"forks":67,"full_name":"21stware/bowel","meta":{"archived":false,"created_at":"2026-11-07T17:45:52Z","description":"Native mihomo (Clash Meta) client for macOS, Windows, Linux & Android: GPU-rendered Go UI, no Electron or WebView. Rules, TUN, gateway mode, CLI/TUI and a built-in MCP server.","language":"Go","topics":["android","clash","clash-meta","linux","macos","mcp","mihomo","proxy-client","windows","flutter","golang","gui","hysteria2","mcp-server","proxy","shadowsocks","tui","tun","vless","vpn"]},"node_id":"R_kgDOVmcYFQ","open_issues":8,"stars":1336,"watchers":3}
+{"forks":243,"full_name":"gelenmedya/rustyfiles","node_id":"R_kgDOVmiY_g","open_issues":215,"stars":3794,"watchers":13}
+{"forks":238,"full_name":"Moh4696/cinematic-skill","node_id":"R_kgDOVn3KAw","open_issues":3,"stars":1445,"watchers":8}
+{"forks":206,"full_name":"Koimsurai/Arke","node_id":"R_kgDOVnVEdg","open_issues":258,"stars":4112,"watchers":17}
+{"forks":70,"full_name":"imnotsharingmyname/pcportastrobot","node_id":"R_kgDOVnbnXg","open_issues":115,"stars":1432,"watchers":10}
+{"forks":135,"full_name":"serveroshq/panel","node_id":"R_kgDOVnlXhw","open_issues":11,"stars":1342,"watchers":3}
+{"forks":467,"full_name":"agentes-chat/agentes-chat","node_id":"R_kgDOVnleRw","open_issues":254,"stars":2212,"watchers":5}
+{"forks":2797,"full_name":"huami1314/GestaltX","node_id":"R_kgDOVnvzgw","open_issues":119,"stars":9351,"watchers":27}
+{"forks":532,"full_name":"Kianuni/Erosion-CN","node_id":"R_kgDOVo2lNQ","open_issues":54,"stars":3254,"watchers":6}
+{"forks":556,"full_name":"simplexai-labs/linger","node_id":"R_kgDOVo5wFA","open_issues":31,"stars":6203,"watchers":24}
+{"forks":122,"full_name":"kolbicz/WQFiles","node_id":"R_kgDOVoLodw","open_issues":3,"stars":1565,"watchers":6}
+{"forks":166,"full_name":"adriadam10/mkw-recomp","node_id":"R_kgDOVoT2EA","open_issues":155,"stars":2068,"watchers":21}
+{"forks":275,"full_name":"erkamyaman/unslop-anything","node_id":"R_kgDOVojBmg","open_issues":53,"stars":3069,"watchers":2}
+{"forks":229,"full_name":"HolyArrs/HolyArrs","node_id":"R_kgDOVovjIg","open_issues":144,"stars":3394,"watchers":12}
+{"forks":63,"full_name":"laravel/go","meta":{"archived":false,"created_at":"2026-11-10T00:28:49Z","description":"Laravel Go is a full-stack web framework for ambitious applications.","language":"TypeScript","topics":[]},"node_id":"R_kgDOVoxA4g","open_issues":0,"stars":1629,"watchers":16}
+{"forks":403,"full_name":"FrigadeHQ/yogurt","node_id":"R_kgDOVp0Log","open_issues":63,"stars":4237,"watchers":12}
+{"forks":207,"full_name":"JDhruv14/line-art-animation","node_id":"R_kgDOVpKjqg","open_issues":1,"stars":1540,"watchers":8}
+{"forks":196,"full_name":"HybridRobotics/supermimic","node_id":"R_kgDOVpPffg","open_issues":7,"stars":2252,"watchers":4}
+{"forks":101,"full_name":"Wow-CaiCai/Coda","meta":{"archived":false,"created_at":"2026-11-10T12:33:25Z","description":"好的音乐，没有“围墙”。面向 Mac、iPhone 与 iPad 的原生 SwiftUI 音乐客户端，在同一界面搜索、收藏、播放网易云音乐、QQ 音乐、酷狗音乐与汽水音乐。","language":"Swift","topics":[]},"node_id":"R_kgDOVpWEYQ","open_issues":39,"stars":1380,"watchers":4}
+{"forks":118,"full_name":"fengyiqicoder/awesome-fable-5.2","node_id":"R_kgDOVpbzlw","open_issues":9,"stars":1956,"watchers":10}
+{"forks":286,"full_name":"XinaTian/MROffice","node_id":"R_kgDOVpsdPQ","open_issues":2,"stars":5068,"watchers":134}
+{"forks":78,"full_name":"apex-compute/ANR","node_id":"R_kgDOVqLsKw","open_issues":54,"stars":3285,"watchers":44}
+{"forks":372,"full_name":"Eynnzerr/TelemetryCleaner","node_id":"R_kgDOVqQ_bw","open_issues":5,"stars":5835,"watchers":12}
+{"forks":263,"full_name":"igawa6/peanuts-native","node_id":"R_kgDOVr7YpA","open_issues":436,"stars":2377,"watchers":39}
+{"forks":472,"full_name":"Noniv/abyssal-garden","node_id":"R_kgDOVr8_yw","open_issues":7,"stars":3214,"watchers":28}
+{"forks":1380,"full_name":"deepseek-ai/chat-demo","node_id":"R_kgDOVrmjdg","open_issues":0,"stars":5669,"watchers":21}
+{"forks":593,"full_name":"ZiChuanLan/freebie-radar","node_id":"R_kgDOVrqNtQ","open_issues":0,"stars":4282,"watchers":13}
+{"forks":152,"full_name":"huggingface/pybot","node_id":"R_kgDOVrzVgQ","open_issues":8,"stars":1302,"watchers":8}
+{"forks":503,"full_name":"pithings/unkernel","node_id":"R_kgDOVsb0Wg","open_issues":56,"stars":6514,"watchers":22}
+{"forks":414,"full_name":"Immortal-Protocols/lastbook","node_id":"R_kgDOVsgSPQ","open_issues":72,"stars":3235,"watchers":8}
+{"forks":152,"full_name":"zephyr4123/snug","node_id":"R_kgDOVspn0Q","open_issues":3,"stars":1830,"watchers":1}
+{"forks":662,"full_name":"CzzzzzzJ/mdldm-maitian","node_id":"R_kgDOVt2VFA","open_issues":1,"stars":2743,"watchers":11}
+{"forks":391,"full_name":"opensetlabs/openset-llm","node_id":"R_kgDOVtHPiQ","open_issues":15,"stars":3490,"watchers":59}
+{"forks":94,"full_name":"ybblab/Jiumi","node_id":"R_kgDOVtVeEg","open_issues":3,"stars":2159,"watchers":6}
+{"forks":134,"full_name":"Forward-Future/scarlet","meta":{"archived":false,"created_at":"2026-11-13T17:02:31Z","description":"Scarlet is an AI video editor for macOS and Windows.","language":"TypeScript","topics":[]},"node_id":"R_kgDOVtYWtg","open_issues":0,"stars":1298,"watchers":3}
+{"forks":649,"full_name":"haziqahmedqasmi/PeakCut","meta":{"archived":false,"created_at":"2026-11-14T07:38:20Z","description":"AI clipping for long videos and live streams: captioned 9:16 clips for Shorts, Reels and TikTok. Self-hosted with your own AI key, or the full version at peakcut.live.","language":"Python","topics":["ai","ai-video","captions","clipping","content-creation","fastapi","ffmpeg","instagram-reels","kick","live-streaming","python","self-hosted","shorts","tiktok","twitch","video-editing","youtube-shorts"]},"node_id":"R_kgDOVt_S_g","open_issues":7,"stars":2211,"watchers":21}
+{"forks":233,"full_name":"xmz28/CarWithin","node_id":"R_kgDOVuEw4g","open_issues":105,"stars":1404,"watchers":8}
+{"forks":4,"full_name":"scottsturrock/mate-wayland-desktop","node_id":"R_kgDOVv38lA","open_issues":0,"stars":1284,"watchers":16}
+{"forks":278,"full_name":"robbietilton/Editroom","node_id":"R_kgDOVv4DuQ","open_issues":4,"stars":2027,"watchers":6}
+{"forks":1589,"full_name":"Hut-hzf/ung220z-tool","node_id":"R_kgDOVvJNBQ","open_issues":39,"stars":7387,"watchers":22}
+{"forks":182,"full_name":"margbug01/MyDouyin","node_id":"R_kgDOVvYMCA","open_issues":22,"stars":1953,"watchers":5}
+{"forks":47,"full_name":"joshpuckett/allo","node_id":"R_kgDOVveLqw","open_issues":7,"stars":1877,"watchers":1}
+{"forks":148,"full_name":"finktheartist/sakuga-vfx","node_id":"R_kgDOVvptgw","open_issues":0,"stars":1474,"watchers":3}
+{"forks":541,"full_name":"krisgfx9/Wireless-Device-Battery-Monitor","node_id":"R_kgDOVw0AMg","open_issues":3549,"stars":6315,"watchers":6}
+{"forks":235,"full_name":"WhiteBr1ck/agy-powertools","node_id":"R_kgDOVw71lQ","open_issues":15,"stars":4811,"watchers":6}
+{"forks":121,"full_name":"siliconjungle/shapeshift-labs-ink-studio","node_id":"R_kgDOVwFB8w","open_issues":1,"stars":1568,"watchers":1}
+{"forks":1221,"full_name":"erkamyaman/rust-anything","node_id":"R_kgDOVwVmZA","open_issues":126,"stars":14419,"watchers":42}
+{"forks":313,"full_name":"sybil-solutions/inference-optimisation-skill","node_id":"R_kgDOVww0hA","open_issues":5,"stars":3251,"watchers":12}
+{"forks":411,"full_name":"pierridotite/mobile-agent-testers","node_id":"R_kgDOVwy9GQ","open_issues":8,"stars":3707,"watchers":10}
+{"forks":161,"full_name":"Lemxy/WinRust","node_id":"R_kgDOVx0QFg","open_issues":41,"stars":2637,"watchers":17}
+{"forks":100,"full_name":"zheznanohana/nekodrop","meta":{"archived":false,"created_at":"2026-11-17T00:12:03Z","description":"用笔记本自带无线网卡在 Windows 上原生收发 AirDrop（Intel、Realtek RTL8852CE、MediaTek MT7902），Wi-Fi 照常上网，无需 USB 网卡、虚拟机或 Mac ｜ AirDrop on Windows with your laptop's built-in Wi-Fi card (Intel, Realtek RTL8852CE, MediaTek MT7902) — no dongle, no VM, no Mac","language":"C++","topics":["airdrop","awdl","windows","cpp20","csharp","iwlwifi","wifi"]},"node_id":"R_kgDOVxDCYg","open_issues":46,"stars":1377,"watchers":0}
+{"forks":222,"full_name":"RMvdesi/obsidian-prism","node_id":"R_kgDOVxKSlw","open_issues":49,"stars":4639,"watchers":5}
+{"forks":198,"full_name":"microsoft/FreeHand","node_id":"R_kgDOVxeWWg","open_issues":22,"stars":2570,"watchers":9}
+{"forks":214,"full_name":"INK-Q/agy-fast","node_id":"R_kgDOVz4IQg","open_issues":5,"stars":4190,"watchers":5}
+{"forks":236,"full_name":"mxhm11cr/WSM","node_id":"R_kgDOWD3gPw","open_issues":21,"stars":3785,"watchers":21}
+{"forks":88,"full_name":"openai/mcpfs","meta":{"archived":false,"created_at":"2026-12-01T22:52:12Z","description":"MCP Filesystem Tools","language":"Rust","topics":[]},"node_id":"R_kgDOWDaUMw","open_issues":3,"stars":1750,"watchers":4}
+{"forks":792,"full_name":"wrong-nebula/forma","node_id":"R_kgDOWEgLcw","open_issues":51,"stars":9904,"watchers":36}
+{"forks":184,"full_name":"luka0x12/Lyra","node_id":"R_kgDOWEqofw","open_issues":4,"stars":1646,"watchers":20}
+{"forks":395,"full_name":"gamingwithhomie/larp","meta":{"archived":false,"created_at":"2026-12-05T11:09:19Z","description":"larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.","language":"HLSL","topics":[]},"node_id":"R_kgDOWH0Nxg","open_issues":316,"stars":2324,"watchers":22}

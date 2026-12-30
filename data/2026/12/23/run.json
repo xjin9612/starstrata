@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-23",
+  "finished_at": "2026-12-23T01:23:35.368848+00:00",
+  "merged": {
+    "repos_missing": [],
+    "search_ok": true,
+    "trending_missing": []
+  },
+  "node_errors": [],
+  "rate_remaining": {
+    "graphql": 4985,
+    "search": 29
+  },
+  "sources": {
+    "repos": {
+      "count": 1334,
+      "errors": [],
+      "gone": 1,
+      "status": "ok"
+    },
+    "search": {
+      "count": 100,
+      "errors": [],
+      "status": "ok"
+    },
+    "trending": {
+      "count": 380,
+      "errors": [],
+      "status": "ok"
+    }
+  },
+  "started_at": "2026-12-23T01:20:45.289859+00:00",
+  "tracking_fresh": true,
+  "unavailable_repos": [],
+  "unresolved_trending_repos": []
+}
