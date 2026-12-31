@@ -27,7 +27,7 @@ jobs:
           require-checksums: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "26"
       # 建置 starstrata 本身用的 setuptools 由 uv 另外下載，不在 uv.lock 的 hash 驗證範圍內。
       - name: 安裝相依套件（依 uv.lock 驗證 hash）
         run: uv sync --locked
