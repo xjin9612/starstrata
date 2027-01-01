@@ -15,25 +15,28 @@ starstrata collects GitHub trends every day and keeps them as a long-term histor
 
 **Live dashboard: <https://xjin9612.github.io/starstrata/>** (interface in Traditional Chinese)
 
-- Daily snapshots of GitHub Trending (overall plus six languages; daily, weekly and monthly), newly created repos from the Search API, and star counts of every tracked repo.
-- A dashboard with trending cards (rank changes, 7-day sparklines, sort by stars gained, filters by language and topic), new entries, daily gainers, breakout alerts, streak history, the list of tracked repos, weekly and monthly reports, and per-repo star history with optional author notes and starcore review links. New entries, daily gainers and tracked repos can also be filtered by language and topic, and the header search covers repo names, descriptions and topics. The interface, Telegram messages and reports are available in Traditional Chinese or English.
-- A Telegram daily summary, breakout alerts and notices for repos that stay at #1 for days in a row; weekly and monthly reports with AI summaries.
-- Repo descriptions translated into the language set in `translation.target` (Traditional Chinese here). Runs entirely on GitHub Actions: no server and no database host.
+- **Daily snapshots**: GitHub Trending (overall plus six languages; daily, weekly and monthly), recently created repos that reached the star threshold, and star counts of every tracked repo.
+- **Dashboard**: trending cards, new entries, daily gainers, breakout alerts, streak history, weekly and monthly reports, and the star history of every repo. Filter by language and topic, or search for a repo.
+- **Telegram**: a daily summary, breakout alerts and streak notices. Weekly and monthly reports include AI summaries.
+- **Languages**: the interface, messages and reports are in Traditional Chinese or English, and repo descriptions are translated into the language set in `translation.target`.
+- Runs entirely on GitHub Actions: no server and no database host.
 
 ![Trending page](docs/screenshots/trending.png)
 
 ## Before you start
 
 - **Cost**: standard GitHub-hosted runners are free in public repositories ([GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)). Keep your fork public.
-- **API rate limit**: `GH_PAT` shares the 5,000 requests per hour limit with every other personal access token of your account ([rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)). One daily run uses up to about 1,000 REST requests, set by `backfill.daily_request_budget`, plus a few GraphQL and Search requests.
+- **API rate limit**: `GH_PAT` shares the 5,000 requests per hour limit with every other personal access token of your account ([rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)). One run uses up to about 1,000 REST requests, set by `backfill.daily_request_budget`, plus a few others.
 - **Gemini free tier**: Google uses content sent through unpaid services to improve its products, and human reviewers may read it ([Gemini API terms](https://aistudio.google.com/docs/terms)). starstrata only sends public repo descriptions and READMEs.
 
 ## Deploy your own
 
 1. Fork this repo and keep it public. If the Actions tab asks you to enable workflows, enable them.
-2. In `config.toml`, set `notify.site_url` to `https://<your-user>.github.io/<repo>/`. Use an HTTPS URL without a query string or fragment. Set it to `""` to omit the dashboard button in Telegram and the page URL and image in the share preview tags. The footer link to the GitHub project is filled in automatically. `starcore.url` and `starfault.url` are the sibling sites in the footer; set them to `""` to hide them.
-   Set `translation.target` to the language for repo descriptions (for example `ja`), or to `""` to skip translation. Set `i18n.locale` to `en` for an English dashboard, Telegram messages and reports.
-   Empty `notes.toml`: its notes are the original author's personal comments.
+2. Edit `config.toml`, and empty `notes.toml` (it holds the original author's personal notes):
+   - Set `notify.site_url` to `https://<your-user>.github.io/<repo>/`. With `""`, Telegram messages have no dashboard button, and the share preview tags have no URL or image.
+   - Set `i18n.locale` to `zh-TW` or `en` for the dashboard, Telegram messages and reports.
+   - Set `translation.target` to the language for repo descriptions (for example `ja`); `""` turns translation off.
+   - `starcore.url` and `starfault.url` are the sibling sites in the footer; set them to `""` if you don't want them.
 3. Create repository secrets in Settings → Secrets and variables → Actions:
 
    | Name | Required | Purpose |
@@ -44,25 +47,28 @@ starstrata collects GitHub trends every day and keeps them as a long-term histor
    | `GEMINI_API_KEY` | No | Description translation and report summaries (default provider). Create one for free in [Google AI Studio](https://aistudio.google.com). Without it, original descriptions are shown and reports have no summaries |
    | `ANTHROPIC_API_KEY` | No | Used instead of Gemini when `reports.provider` is `anthropic` |
 
-   To send to one topic of a group, also create the repository variable `TELEGRAM_THREAD_ID` on the Variables tab of the same page; see [Telegram](#telegram). It is a variable, not a secret: GitHub hides secret values in logs, and a short number like `3` would hide every matching number in the logs.
+   To send to one topic of a group, also create the repository variable `TELEGRAM_THREAD_ID` on the Variables tab of the same page; see [Telegram](#telegram).
 
 4. In Settings → Pages → Build and deployment, set Source to **GitHub Actions**.
 5. Run the first collection in Actions → `Daily` → Run workflow, or with `gh workflow run daily.yml -R <owner>/<repo>`.
 
-The `Daily` workflow then runs every day at 21:17 UTC (05:17 in `Asia/Taipei`). GitHub may delay scheduled runs under high load, or drop them when the load is high enough, so there is a backup run at 03:47 UTC (11:47 in `Asia/Taipei`). A scheduled run is skipped when that day's data has already been collected completely. Each run:
+After that, `Daily` runs every day at 21:17 UTC (05:17 in `Asia/Taipei`) with a backup run at 03:47 UTC, which is skipped when the day's data is already complete. GitHub delays or drops scheduled runs under load. Each collection run commits snapshots and reports to the repo, updates the SQLite database in the release tagged `db`, sends the Telegram messages and deploys the dashboard.
 
-- commits the day's snapshots to `data/` and reports to `reports/`;
-- uploads the SQLite database to the release tagged `db`;
-- sends the Telegram summary and alerts;
-- deploys the dashboard to GitHub Pages.
+The first day only sets the baseline. New entries, daily gainers and breakout alerts appear from the second day.
 
-The first day only sets the baseline. New entries, daily gainers and alerts appear from the second day.
+Pushing to `main` does not redeploy the dashboard. You can start a run by hand with one of these inputs, or fill them in under Run workflow:
 
-Pushing to `main` does not redeploy the dashboard. To publish changes under `web/` without collecting again, run `gh workflow run daily.yml -R <owner>/<repo> -f site_only=true`, or tick `site_only` in Run workflow.
+```sh
+gh workflow run daily.yml -R <owner>/<repo> -f <input>
+```
 
-To collect at an exact time, have an external cron service [trigger `Daily`](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) with `scheduled` set to `true`. That run is also skipped when the day's data is complete, so it works alongside the GitHub schedule, which stays as the backup. The equivalent command is `gh workflow run daily.yml -R <owner>/<repo> -f scheduled=true`. A run you start by hand without `scheduled` always collects.
+| Input | Use |
+|---|---|
+| `site_only=true` | Publish changes under `web/` without collecting again |
+| `report_period=weekly/2026-W48` | Regenerate the report of a week or month that has ended (`monthly/2026-11` for a month) without collecting again. Whether it has ended depends on `schedule.timezone` |
+| `scheduled=true` | Skip the run when the day's data is complete. To collect on time, have an external cron service [trigger the workflow](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event) with this input |
 
-You can regenerate a report once its week or month has ended in `schedule.timezone`. To do so, run `gh workflow run daily.yml -R <owner>/<repo> -f report_period=weekly/2026-W48`, or fill `report_period` in Run workflow with `weekly/2026-W48` or `monthly/2026-11`. The run regenerates the selected report, generates any due reports and deploys the dashboard. It skips data collection.
+A run started by hand without an input always collects.
 
 ## Telegram
 
@@ -78,13 +84,13 @@ You can regenerate a report once its week or month has ended in `schedule.timezo
 
 To send messages to one topic of a group with Topics enabled:
 
-1. Turn on Topics in the group settings. A group with topics is a supergroup ([`is_forum`](https://core.telegram.org/bots/api#chat)), so a basic group becomes a supergroup and its chat ID changes. Update `TELEGRAM_CHAT_ID`.
+1. Turn on Topics in the group settings. A basic group becomes a supergroup and its chat ID changes ([`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)), so update `TELEGRAM_CHAT_ID`.
 2. Send `/start@<bot username>` in the target topic.
 3. In the `getUpdates` response above, `message.message_thread_id` of that message is the topic ID. Save it as the repository variable `TELEGRAM_THREAD_ID`.
 
-Without `TELEGRAM_THREAD_ID`, messages go to General. Any value that is not a positive integer makes `notify` exit with code `2` without sending anything.
+Without `TELEGRAM_THREAD_ID`, messages go to General. If the value is not a positive integer, nothing is sent and the exit code is `2`.
 
-If collection is interrupted or the tracking list is stale, Telegram sends a silent reminder. A successful retry that day sends the daily summary. The summary is silent. Breakout alerts and streak notices (the same repo gained the most stars on overall Trending for `streak_min_days` or more days) notify with sound and include GitHub and dashboard buttons. If the group is later upgraded to a supergroup, its chat ID changes ([`migrate_to_chat_id`](https://core.telegram.org/bots/api#message)); update `TELEGRAM_CHAT_ID`.
+The daily summary is silent. Breakout alerts make a sound, and so do streak notices, sent when the same repo gains the most stars on overall Trending for `notify.streak_min_days` or more days. If collection is interrupted or the tracking list is stale, a silent reminder comes first, and the summary follows after a successful retry that day.
 
 ## Configuration
 
@@ -107,7 +113,7 @@ All settings live in `config.toml`, with a comment on every key. Save the file a
 
 The run time is the `cron` line in `.github/workflows/daily.yml`.
 
-`notes.toml` holds optional one-line author notes. An icon on the card indicates that a note is available. Open the repo page to read it. Invalid entries stop `starstrata site` with exit code `2`. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) (Traditional Chinese).
+`notes.toml` holds optional one-line notes shown on repo pages. The format is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#作者短評) (Traditional Chinese).
 
 ## Running locally
 
@@ -122,9 +128,7 @@ uv run starstrata report due                # weekly / monthly reports that are 
 uv run starstrata site                      # build the dashboard into _site/
 ```
 
-`report` only generates reports for completed weeks and months. Even when you select a period with `--date`, the cutoff is today in `schedule.timezone`.
-
-`notify` sends the Telegram messages and needs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`; `TELEGRAM_THREAD_ID` is optional. `rebuild` recreates SQLite from all snapshots.
+Other commands and options are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#命令列) (Traditional Chinese).
 
 | Exit code | Meaning |
 |---|---|
@@ -132,15 +136,13 @@ uv run starstrata site                      # build the dashboard into _site/
 | `1` | Partial failure: a data source failed, the API rate limit ran out, a report summary failed, or Telegram failed. Data already fetched is kept |
 | `2` | Invalid arguments, configuration or data file format, or a missing required environment variable |
 
-`translate` exits with `2` if it reads a malformed `data/translations.jsonl` or `data/translation_failures.json`. Model failures produce warnings and leave the exit code at `0`.
-
 ## Troubleshooting and known limitations
 
-- **Descriptions stay in English**: Gemini's free tier often answers `503 UNAVAILABLE` under load. Untranslated descriptions show the original text, and each daily run retries them. Descriptions that fail repeatedly move to the back of the queue. After you change `translation.target`, the new language starts from scratch at `translation.max_per_run` descriptions per run.
+- **Descriptions stay in English**: text without a translation is shown as is and retried every day, at most `translation.max_per_run` per run. Gemini's free tier often answers `503` under load. After you change `translation.target`, translation starts from scratch.
 - **Trending stops updating**: Trending has no official API, so starstrata parses the HTML page. A GitHub page redesign can break it until the parser is updated; Search and repo snapshots keep working.
 - **Star history looks lower than expected**: the star history API only counts users who still star the repo. Backfill is limited per run, so older repos fill in over several days.
-- **A repo page shows "not found"**: after a rename, search for the current `owner/name` and update your bookmark. Historical reports link to the current name when the repo can be identified unambiguously.
-- **The workflow failed**: when Telegram is configured, failures in `daily` or `deploy` send the group a message with the run link. Failures in the `site` build job during `site_only` runs do not send a notification.
+- **A repo page shows "not found"**: old bookmarks break after a rename; search for the current `owner/name`.
+- **The workflow failed**: when Telegram is set up, the group gets a message with the run link. Failed `site_only` builds are not reported.
 - Archiving old snapshots is not implemented yet. Removing a day from `data/` removes that day from the database on the next rebuild.
 
 ## Development
